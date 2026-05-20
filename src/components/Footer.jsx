@@ -79,10 +79,7 @@ function Footer() {
         }}
       >
         <p style={{ color: "#888", fontSize: "12.5px", margin: 0 }}>
-          {t("footer.rights", "© FerroWorks. All Rights Reserved")}{" "}
-          <a href="https://leadi.nl" target="_blank" rel="noopener noreferrer" style={{ color: "#888", textDecoration: "underline" }}>
-            Leadi
-          </a>
+          {t("footer.rights", "© FerroWorks. All Rights Reserved")}
         </p>
 
         <nav style={{ display: "flex", gap: "32px", flexWrap: "wrap" }}>

@@ -144,7 +144,7 @@ export const translations = {
       certAccent: "VCA, EN-1090 & CE",
       certs: [
         { code: "VCA", label: "Veiligheid, gezondheid & milieu" },
-        { code: "EN-1090", label: "Staal- en aluminiumconstructies" },
+        { code: "EN-1090", label: "Staalconstructies" },
         { code: "CE", label: "Conformiteit & veiligheidsstandaard" },
       ],
       sectors: [
