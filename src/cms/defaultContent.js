@@ -409,6 +409,7 @@ export const DEFAULT_CMS = {
     robotsText: "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml",
     extraHeadHtml: "",
     logoImage: "",
+    faviconImage: "",
     defaultOgImage: "",
     googleAnalyticsId: "",
     googleTagManagerId: "",

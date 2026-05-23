@@ -318,7 +318,7 @@ function SecondaryButton({ children, ...props }) {
   );
 }
 
-function ImageUpload({ label = "Afbeelding", value, onChange }) {
+function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
   const [uploading, setUploading] = useState(false);
 
   const handleFile = async (event) => {
@@ -348,10 +348,10 @@ function ImageUpload({ label = "Afbeelding", value, onChange }) {
           <>
             <SvgIcon d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4 M17 8l-5-5-5 5 M12 3v12" size={28} stroke="var(--fw-dashboard-primary)" strokeWidth={1.8} />
             <span style={{ fontSize: "13px", color: "#aaa" }}>{uploading ? "Uploaden..." : "Klik om afbeelding te uploaden"}</span>
-            <span style={{ fontSize: "11px", color: "#ccc" }}>PNG, JPG, WEBP</span>
+            <span style={{ fontSize: "11px", color: "#ccc" }}>{helper}</span>
           </>
         )}
-        <input type="file" accept="image/*" onChange={handleFile} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }} />
+        <input type="file" accept={accept} onChange={handleFile} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }} />
       </label>
       {value ? (
         <button type="button" onClick={() => onChange("")} style={{ marginTop: "8px", fontSize: "11px", color: "#dc2626", background: "none", border: "none", cursor: "pointer", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, padding: 0 }}>
@@ -2383,6 +2383,16 @@ function SettingsPage() {
                   Upload hier het hoofdlogo voor de publieke website. Als dit veld leeg blijft, gebruikt de site automatisch het standaard FerroWorks-woordmerk.
                 </div>
                 <ImageUpload label="Website logo" value={websiteSettings.logoImage || ""} onChange={(value) => setWebsiteSettings((prev) => ({ ...prev, logoImage: value }))} accept="image/*" />
+                <div style={{ color: "#666", fontSize: "13px", lineHeight: 1.6, marginTop: "8px" }}>
+                  Upload hier het favicon (browser tab-icoon). Aanbevolen formaat: vierkant, minimaal 32x32 pixels. Ondersteunt PNG, SVG en ICO.
+                </div>
+                <ImageUpload
+                  label="Favicon"
+                  value={websiteSettings.faviconImage || ""}
+                  onChange={(value) => setWebsiteSettings((prev) => ({ ...prev, faviconImage: value }))}
+                  accept="image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,.ico"
+                  helper="PNG, SVG, ICO"
+                />
               </div>
             </Card>
             <FormField label="Default OG image URL" value={websiteSettings.defaultOgImage || ""} onChange={(value) => setWebsiteSettings((prev) => ({ ...prev, defaultOgImage: value }))} />

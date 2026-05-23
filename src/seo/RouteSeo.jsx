@@ -3,6 +3,36 @@ import { useLocation } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
 import { DEFAULT_LOCALE, getCanonicalPathname, localizePath } from "../i18n/i18n.js";
 import { getActiveLocales } from "../i18n/content-localization.js";
+import { resolveMediaUrl } from "../utils/media.js";
+
+function guessFaviconMime(url) {
+  const lower = url.toLowerCase().split("?")[0];
+  if (lower.endsWith(".svg")) return "image/svg+xml";
+  if (lower.endsWith(".ico")) return "image/x-icon";
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".webp")) return "image/webp";
+  return "image/x-icon";
+}
+
+function applyFavicon(faviconUrl) {
+  const links = Array.from(document.head.querySelectorAll('link[rel~="icon"]'));
+  if (!faviconUrl) {
+    return;
+  }
+  const resolved = resolveMediaUrl(faviconUrl);
+  if (!resolved) return;
+  const mime = guessFaviconMime(resolved);
+  let link = links[0];
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "icon");
+    document.head.appendChild(link);
+  }
+  link.setAttribute("type", mime);
+  link.setAttribute("href", resolved);
+  links.slice(1).forEach((extra) => extra.remove());
+}
 
 function upsertMeta(name, value, property = false) {
   if (!value) return;
@@ -107,6 +137,7 @@ export default function RouteSeo() {
     syncAlternateLinks(getActiveLocales(cms.websiteSettings || {}), origin, canonicalPath);
 
     const website = cms.websiteSettings || {};
+    applyFavicon(website.faviconImage || "");
     if (website.googleAnalyticsId && typeof window.gtag === "function") {
       window.gtag("config", website.googleAnalyticsId, { page_path: path, page_location: `${origin}${path}` });
     }

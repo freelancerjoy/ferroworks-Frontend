@@ -124,7 +124,7 @@ function FaqSection() {
             letterSpacing: "-0.3px",
           }}
         >
-          VRAGEN DIE INKOPERS ONS STELLEN
+          WAT KLANTEN ONS VAAK VRAGEN
         </h2>
 
         {/* FAQ items â€” centered column */}
