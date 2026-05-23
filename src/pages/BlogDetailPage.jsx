@@ -407,9 +407,9 @@ function PostHero({ post, imgSrc }) {
         {/* Breadcrumb */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
           <Link to={localizePath("/")} style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("common.home", "Home")}</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>â€º</span>
+          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
           <Link to={localizePath("/blog")} style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("nav.blog", "Blog")}</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>â€º</span>
+          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
           <span style={{ color: "#888", fontSize: "12px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{post.category}</span>
         </div>
 
@@ -577,8 +577,8 @@ function Sidebar({ post, allPosts }) {
         <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", color: "#1c1c1c", margin: "0 0 16px 0" }}>DIRECT CONTACT</h4>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {[
-            { label: "Telefoon", val: "+31 (0)165 205 601", href: "tel:+31165205601" },
-            { label: "E-mail", val: "info@ferroworks.nl", href: "mailto:info@ferroworks.nl" },
+            { label: "Telefoon", val: "+31 (6)20 87 50 37", href: "tel:+31620875037" },
+            { label: "E-mail", val: "info@ferro.works", href: "mailto:info@ferro.works" },
           ].map((item, i) => (
             <div key={i}>
               <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "#aaa", marginBottom: "2px" }}>{item.label}</div>
@@ -673,7 +673,7 @@ function MorePosts({ currentId, allPosts }) {
                   {/* <span style={{ color: "#666", fontSize: "12px" }}>{p.date}</span> */}
                 </div>
                 <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "13px", textTransform: "uppercase", color: "#fff", margin: "0 0 10px 0", lineHeight: 1.3, letterSpacing: "-0.1px" }}>{p.title}</h3>
-                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>LEES MEER â†’</span>
+                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>LEES MEER →</span>
               </div>
             </Link>
           ))}

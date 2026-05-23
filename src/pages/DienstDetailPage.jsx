@@ -323,15 +323,15 @@ function DienstHero({ dienst }) {
         {/* Breadcrumb */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
           <Link to="/" style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>Home</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>â€º</span>
+          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
           <Link to="/diensten" style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>Diensten</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>â€º</span>
+          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
           <span style={{ color: "#888", fontSize: "12px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{dienst.title}</span>
         </div>
 
         {/* Number badge */}
         <div style={{ marginBottom: "16px" }}>
-          <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#1c1c1c", padding: "5px 12px" }}>{dienst.nr} â€” DIENST</span>
+          <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#1c1c1c", padding: "5px 12px" }}>{dienst.nr} — DIENST</span>
         </div>
 
         {/* Title */}
@@ -590,7 +590,7 @@ function MeerDiensten({ currentId, allDiensten }) {
                 </div>
                 <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", textTransform: "uppercase", color: "#fff", margin: "0 0 10px 0", lineHeight: 1.3, letterSpacing: "-0.1px" }}>{d.title}</h3>
                 <p style={{ color: "#777", fontSize: "12.5px", lineHeight: 1.6, margin: "0 0 14px 0" }}>{d.excerpt.substring(0, 90)}...</p>
-                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>MEER INFORMATIE â†’</span>
+                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>MEER INFORMATIE →</span>
               </div>
             </Link>
           ))}

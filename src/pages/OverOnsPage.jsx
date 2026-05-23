@@ -315,7 +315,7 @@ function SectorenOverzicht() {
 /* 8. CERTIFICERINGEN */
 const certs = [
   { code: "VCA",     label: "Veiligheid, gezondheid & milieu" },
-  { code: "EN-1090", label: "Staal- en aluminiumconstructies" },
+  { code: "EN-1090", label: "Staalconstructies" },
   { code: "CE",      label: "Conformiteit & veiligheidsstandaard" },
 ];
 
