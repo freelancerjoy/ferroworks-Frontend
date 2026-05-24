@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, useLocation, Navigate } from 'react-router-dom'
 import { CmsProvider } from './cms/CmsContext'
 import { useCms } from './cms/CmsContext'
@@ -65,6 +65,14 @@ function PublicLayout() {
   const { cms } = useCms()
   const location = useLocation()
   const localizationEnabled = isLocalizationEnabled(cms.websiteSettings || {})
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname])
 
   if (!localizationEnabled && getLocaleFromPathname(location.pathname) !== 'nl') {
     return <Navigate to={localizePath(getCanonicalPathname(location.pathname), 'nl')} replace />
