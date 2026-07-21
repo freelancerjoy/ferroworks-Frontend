@@ -28,6 +28,7 @@ import { localizeCmsContent } from "../i18n/content-localization.js";
 import { DEFAULT_THEME_SETTINGS, FONT_OPTIONS } from "../theme/themeConfig";
 import { resolveMediaUrl } from "../utils/media";
 import BrandLogo from "../components/BrandLogo.jsx";
+import SeoToolsPage from "./SeoToolsPage.jsx";
 
 const DEFAULT_LOCALIZATION_SETTINGS = {
   enabled: false,
@@ -463,6 +464,12 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: "Marketing",
+    items: [
+      { to: "/admin/seo", label: "SEO Toolkit", permission: "settings.manage", d: "M3 3v18h18 M7 16l4-4 3 3 5-7 M16 8h3v3" },
+    ],
+  },
+  {
     label: "Platform",
     items: [
       { to: "/admin/staff", label: "Staff", permission: "staff.manage", d: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2 M9 7a4 4 0 100-8 4 4 0 000 8z M23 21v-2a4 4 0 00-3-3.87 M16 3.13a4 4 0 010 7.75" },
@@ -481,6 +488,7 @@ function pageMeta(pathname) {
     { match: "/admin/homepage", title: "Homepage Blocks", sub: "Bewerk homepage-secties zonder het design te wijzigen" },
     { match: "/admin/over-ons", title: "Over Ons", sub: "Bewerk de content van de Over Ons-pagina" },
     { match: "/admin/pages", title: "Pages", sub: "Beheer pagina-meta, indexatie en statische pagina-inhoud" },
+    { match: "/admin/seo", title: "SEO Toolkit", sub: "Optimaliseer zoekresultaten, social previews en technische SEO" },
     { match: "/admin/staff", title: "Staff", sub: "Beheer accounts, rollen en toegangsrechten" },
     { match: "/admin/instellingen", title: "Settings", sub: "Website, robots en e-mailconfiguratie" },
   ];
@@ -491,7 +499,7 @@ function pageMeta(pathname) {
 function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const location = useLocation();
   const { can } = useAuth();
-  const [openGroups, setOpenGroups] = useState(() => ({ Content: true, Collections: true, Platform: true, Overzicht: true }));
+  const [openGroups, setOpenGroups] = useState(() => ({ Content: true, Collections: true, Marketing: true, Platform: true, Overzicht: true }));
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
     items: group.items.filter((item) => !item.permission || can(item.permission)),
@@ -760,7 +768,7 @@ function DashboardPage() {
     { label: "Nieuwe dienst", to: "/admin/diensten/new", permission: "collections.services" },
     { label: "Nieuwe sector", to: "/admin/sectoren/new", permission: "collections.sectors" },
     { label: "Bekijk leads", to: "/admin/leads", permission: "leads.view" },
-    { label: "SEO instellingen", to: "/admin/instellingen", permission: "settings.manage" },
+    { label: "SEO Toolkit", to: "/admin/seo", permission: "settings.manage" },
     { label: "Staff beheren", to: "/admin/staff", permission: "staff.manage" },
   ].filter((item) => can(item.permission));
 
@@ -2554,6 +2562,7 @@ export default function AdminPage() {
         <Route path="homepage" element={<PermissionRoute permission="content.homepage"><HomepageEditorPage /></PermissionRoute>} />
         <Route path="over-ons" element={<PermissionRoute permission="content.about"><AboutPage /></PermissionRoute>} />
         <Route path="pages" element={<PermissionRoute permission="content.pages"><PagesPage /></PermissionRoute>} />
+        <Route path="seo" element={<PermissionRoute permission="settings.manage"><SeoToolsPage /></PermissionRoute>} />
         <Route path="staff" element={<PermissionRoute permission="staff.manage"><StaffPage /></PermissionRoute>} />
         <Route path="instellingen" element={<PermissionRoute permission="settings.manage"><SettingsPage /></PermissionRoute>} />
         <Route path="*" element={<DefaultAdminRedirect />} />

@@ -414,6 +414,114 @@ li {
   z-index: 150;
 }
 
+/* SEO Toolkit */
+.seo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.seo-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.seo-workspace {
+  display: grid;
+  grid-template-columns: 285px minmax(0, 1fr);
+  gap: 18px;
+}
+.seo-page-list {
+  max-height: calc(100vh - 335px);
+  overflow-y: auto;
+}
+.seo-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+}
+.seo-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 18px;
+}
+.seo-global-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 18px;
+}
+.seo-two-columns,
+.seo-image-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.seo-primary-button,
+.seo-secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 17px;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: var(--fw-dashboard-heading-font);
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.seo-primary-button {
+  color: var(--fw-dashboard-secondary);
+  background: var(--fw-dashboard-primary);
+}
+.seo-secondary-button {
+  color: #555;
+  background: #fff;
+  border: 1px solid #dedede;
+}
+
+@media (max-width: 1220px) {
+  .seo-editor-grid {
+    grid-template-columns: 1fr;
+  }
+  .seo-editor-grid > aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  .seo-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seo-workspace,
+  .seo-global-grid {
+    grid-template-columns: 1fr;
+  }
+  .seo-page-list {
+    max-height: 330px;
+  }
+}
+
+@media (max-width: 640px) {
+  .seo-metrics,
+  .seo-two-columns,
+  .seo-image-picker,
+  .seo-editor-grid > aside {
+    grid-template-columns: 1fr;
+  }
+  .seo-header > div:last-child,
+  .seo-primary-button,
+  .seo-secondary-button {
+    width: 100%;
+  }
+}
+
 /* Admin Dashboard Mobile Grid Classes */
 .admin-stats-grid {
   display: grid;

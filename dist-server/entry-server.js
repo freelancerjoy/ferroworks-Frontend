@@ -1,4 +1,4 @@
-import { A as api, C as over_ons2_default, D as useCms, E as CmsProvider, F as localizePath, M as isLocalizationEnabled, N as getCanonicalPathname, O as LanguageProvider, P as getLocaleFromPathname, S as over_ons3_default, T as hero_background_default, _ as StatsSection, a as RichTextContent, b as ClientLogosSection, c as Offshore_constructie_300x190_default, d as Afwerking_staalconstructie_met_natlak_300x225_default, f as UwProjectSection, g as OnzeSectoren, h as about_us1_default, i as getFontOption, j as getActiveLocales, k as useLanguage, l as lascertificaat_verplicht_featured_300x158_default, m as about_us2_default, n as AuthProvider, o as FaqSection, p as about_us3_default, r as DEFAULT_THEME_SETTINGS, s as ProjectenSlider, u as kwaliteitscontrole_lassen_featured_300x225_default, v as WatOnsAndersMaakt, w as HeroBanner, x as WatFernaSection, y as over_ons1_default } from "./assets/admin-Bp1cyg8M.js";
+import { A as useLanguage, C as HeroBanner, D as useCms, E as CmsProvider, F as getLocaleFromPathname, I as localizePath, L as normalizePathname, M as getActiveLocales, N as isLocalizationEnabled, O as resolveMediaUrl, P as getCanonicalPathname, S as over_ons2_default, T as BrandLogo, _ as WatOnsAndersMaakt, a as RichTextContent, b as WatFernaSection, c as Offshore_constructie_300x190_default, d as Afwerking_staalconstructie_met_natlak_300x225_default, f as UwProjectSection, g as OnzeSectoren, h as about_us1_default, i as getFontOption, j as api, k as LanguageProvider, l as lascertificaat_verplicht_featured_300x158_default, m as about_us2_default, n as AuthProvider, o as FaqSection, p as about_us3_default, r as DEFAULT_THEME_SETTINGS, s as ProjectenSlider, u as kwaliteitscontrole_lassen_featured_300x225_default, v as over_ons1_default, x as over_ons3_default, y as ClientLogosSection } from "./assets/admin-DG6lHxKs.js";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, StaticRouter, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -39,44 +39,10 @@ function Navbar() {
 			className: "w-full max-w-7xl mx-auto px-6 md:px-8 flex items-center justify-between",
 			style: { height: "78px" },
 			children: [
-				/* @__PURE__ */ jsxs(Link, {
+				/* @__PURE__ */ jsx(Link, {
 					to: localizePath("/"),
-					className: "flex items-center gap-2 shrink-0 no-underline",
-					style: { maxWidth: "calc(100% - 56px)" },
-					children: [/* @__PURE__ */ jsxs("svg", {
-						width: "36",
-						height: "36",
-						viewBox: "0 0 36 36",
-						fill: "none",
-						xmlns: "http://www.w3.org/2000/svg",
-						children: [/* @__PURE__ */ jsx("rect", {
-							width: "36",
-							height: "36",
-							rx: "4",
-							fill: "var(--fw-website-primary)"
-						}), /* @__PURE__ */ jsx("path", {
-							d: "M7 28 L11 14 L16 22 L21 14 L25 28",
-							stroke: "#1a1a1a",
-							strokeWidth: "2.5",
-							fill: "none",
-							strokeLinejoin: "round"
-						})]
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "flex flex-col leading-none",
-						children: [/* @__PURE__ */ jsxs("div", {
-							className: "flex items-baseline",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "site-title text-[24px] font-black text-gray-900 tracking-tight",
-								children: "FERRO"
-							}), /* @__PURE__ */ jsx("span", {
-								className: "site-title text-[24px] font-black tracking-tight theme-primary-text",
-								children: "WORKS"
-							})]
-						}), /* @__PURE__ */ jsx("span", {
-							className: "text-[13px] italic text-gray-500 font-normal",
-							children: t("nav.brandTagline", "metalwork")
-						})]
-					})]
+					className: "shrink-0 no-underline",
+					children: /* @__PURE__ */ jsx(BrandLogo, { variant: "header" })
 				}),
 				/* @__PURE__ */ jsx("ul", {
 					className: "hidden lg:flex items-center gap-7 xl:gap-9 list-none flex-1 justify-center m-0 p-0",
@@ -91,44 +57,45 @@ function Navbar() {
 				/* @__PURE__ */ jsxs("div", {
 					className: "hidden lg:flex items-center gap-5 xl:gap-6 shrink-0",
 					children: [
+						/* @__PURE__ */ jsx("a", {
+							href: `tel:${phone.replace(/[\s()]/g, "")}`,
+							className: "text-gray-800 text-[16px] font-medium no-underline hover:text-[var(--fw-website-primary-strong)] transition-colors duration-200 whitespace-nowrap",
+							children: phone
+						}),
 						localizationEnabled ? /* @__PURE__ */ jsx("div", {
 							style: {
 								display: "inline-flex",
 								alignItems: "center",
-								gap: "6px",
+								gap: "2px",
 								border: "1px solid #ececec",
 								borderRadius: "999px",
-								padding: "4px"
+								padding: "2px"
 							},
 							"aria-label": t("nav.languageLabel", "Language"),
 							children: visibleLanguages.map((item) => /* @__PURE__ */ jsx("button", {
 								type: "button",
 								onClick: () => setLanguage(item.code),
 								style: {
-									minWidth: "42px",
+									minWidth: "32px",
 									border: "none",
 									borderRadius: "999px",
 									background: language === item.code ? "var(--fw-website-primary)" : "transparent",
 									color: language === item.code ? "var(--fw-website-secondary)" : "#556070",
-									fontSize: "11px",
-									fontWeight: 800,
-									letterSpacing: "0.6px",
-									padding: "8px 10px",
+									fontSize: "10px",
+									fontWeight: 700,
+									letterSpacing: "0.4px",
+									padding: "4px 8px",
 									cursor: "pointer",
-									textTransform: "uppercase"
+									textTransform: "uppercase",
+									lineHeight: 1
 								},
 								children: item.shortLabel || item.code
 							}, item.code))
 						}) : null,
-						/* @__PURE__ */ jsx("a", {
-							href: `tel:${phone.replace(/[\s()]/g, "")}`,
-							className: "text-gray-800 text-[16px] font-medium no-underline hover:text-[var(--fw-website-primary-strong)] transition-colors duration-200 whitespace-nowrap",
-							children: phone
-						}),
 						/* @__PURE__ */ jsx(Link, {
 							to: localizePath("/contact"),
 							className: "site-heading no-underline text-white text-[14px] font-bold tracking-wide px-6 py-3 rounded-full whitespace-nowrap transition-colors duration-200 theme-primary-bg",
-							style: { color: "var(--fw-website-secondary)" },
+							style: { color: "#fff" },
 							onMouseEnter: (e) => e.currentTarget.style.filter = "brightness(0.94)",
 							onMouseLeave: (e) => e.currentTarget.style.filter = "none",
 							children: t("nav.cta", "CONTACT US")
@@ -198,9 +165,135 @@ function Navbar() {
 				/* @__PURE__ */ jsx(Link, {
 					to: localizePath("/contact"),
 					className: "site-heading no-underline text-[14px] font-bold tracking-wide px-6 py-3 rounded-full text-center theme-primary-bg",
-					style: { color: "var(--fw-website-secondary)" },
+					style: { color: "#fff" },
 					onClick: () => setMenuOpen(false),
 					children: t("nav.cta", "CONTACT US")
+				})
+			]
+		})]
+	});
+}
+//#endregion
+//#region src/components/CtaSection.jsx
+function CtaSection() {
+	const { cms } = useCms();
+	const { localizePath } = useLanguage();
+	const ref = useRef(null);
+	const [vis, setVis] = useState(false);
+	const cta = cms.cta || {};
+	useEffect(() => {
+		const obs = new IntersectionObserver(([e]) => {
+			if (e.isIntersecting) setVis(true);
+		}, { threshold: .15 });
+		if (ref.current) obs.observe(ref.current);
+		return () => obs.disconnect();
+	}, []);
+	return /* @__PURE__ */ jsxs("section", {
+		style: {
+			background: "#141616",
+			padding: "96px 0",
+			overflow: "hidden"
+		},
+		children: [/* @__PURE__ */ jsx("style", { children: `
+        .cta-wrap { opacity:0; transform:translateY(24px); transition: opacity .65s ease, transform .65s ease; }
+        .cta-vis  { opacity:1; transform:none; }
+        .cta-btn:hover { background: var(--fw-website-primary) !important; }
+      ` }), /* @__PURE__ */ jsxs("div", {
+			ref,
+			className: "max-w-7xl mx-auto px-6 md:px-8 cta-wrap " + (vis ? "cta-vis" : ""),
+			style: { textAlign: "center" },
+			children: [
+				/* @__PURE__ */ jsx("p", {
+					style: {
+						fontFamily: "Arial Black, Arial, sans-serif",
+						fontWeight: 900,
+						fontSize: "12px",
+						textTransform: "uppercase",
+						letterSpacing: "3px",
+						color: "var(--fw-website-primary)",
+						margin: "0 0 20px 0"
+					},
+					children: cta.eyebrow || "KLAAR OM TE STARTEN?"
+				}),
+				/* @__PURE__ */ jsxs("h2", {
+					style: {
+						fontFamily: "Arial Black, Arial, sans-serif",
+						fontWeight: 900,
+						fontSize: "clamp(28px, 4vw, 54px)",
+						lineHeight: 1.08,
+						letterSpacing: "-0.5px",
+						margin: "0 0 24px 0"
+					},
+					children: [/* @__PURE__ */ jsxs("span", {
+						style: { color: "#ffffff" },
+						children: [cta.titleMain || "MAAK VAN UW IDEE", " "]
+					}), /* @__PURE__ */ jsx("span", {
+						style: { color: "var(--fw-website-primary)" },
+						children: cta.titleAccent || "EEN PROJECT"
+					})]
+				}),
+				/* @__PURE__ */ jsx("p", {
+					style: {
+						fontSize: "16px",
+						color: "#999",
+						lineHeight: 1.7,
+						maxWidth: "560px",
+						margin: "0 auto 44px auto"
+					},
+					children: cta.text || "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot realisatie begeleidt."
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					style: {
+						display: "flex",
+						gap: "16px",
+						justifyContent: "center",
+						flexWrap: "wrap"
+					},
+					children: [/* @__PURE__ */ jsx(Link, {
+						to: cta.ctaLink || localizePath("/contact"),
+						className: "cta-btn",
+						style: {
+							display: "inline-block",
+							background: "var(--fw-website-primary-strong)",
+							color: "#fff",
+							fontFamily: "Arial Black, Arial, sans-serif",
+							fontWeight: 900,
+							fontSize: "13px",
+							textTransform: "uppercase",
+							letterSpacing: "0.8px",
+							padding: "18px 44px",
+							borderRadius: "50px",
+							textDecoration: "none",
+							transition: "background 0.2s"
+						},
+						children: cta.ctaLabel || "NEEM CONTACT OP"
+					}), /* @__PURE__ */ jsx(Link, {
+						to: cta.secondaryLink || localizePath("/diensten"),
+						style: {
+							display: "inline-block",
+							background: "transparent",
+							color: "#ccc",
+							fontFamily: "Arial Black, Arial, sans-serif",
+							fontWeight: 900,
+							fontSize: "13px",
+							textTransform: "uppercase",
+							letterSpacing: "0.8px",
+							padding: "18px 44px",
+							borderRadius: "50px",
+							textDecoration: "none",
+							border: "1.5px solid #444",
+							transition: "border-color 0.2s, color 0.2s"
+						},
+						onMouseEnter: (e) => {
+							e.currentTarget.style.borderColor = "var(--fw-website-primary)";
+							e.currentTarget.style.color = "var(--fw-website-primary)";
+						},
+						onMouseLeave: (e) => {
+							e.currentTarget.style.borderColor = "#444";
+							e.currentTarget.style.color = "#ccc";
+						},
+						children: cta.secondaryLabel || "ONZE DIENSTEN"
+					})]
 				})
 			]
 		})]
@@ -231,76 +324,16 @@ function Footer() {
 					gap: "28px"
 				},
 				children: [
-					/* @__PURE__ */ jsxs("div", {
+					/* @__PURE__ */ jsx("img", {
+						src: "/whitelogo.png",
+						alt: site.naam || "FerroWorks",
 						style: {
-							display: "flex",
-							alignItems: "center",
-							gap: "10px",
-							flexShrink: 0
-						},
-						children: [/* @__PURE__ */ jsxs("svg", {
-							width: "36",
-							height: "36",
-							viewBox: "0 0 36 36",
-							fill: "none",
-							children: [
-								/* @__PURE__ */ jsx("rect", {
-									width: "36",
-									height: "36",
-									fill: "var(--fw-website-primary)"
-								}),
-								/* @__PURE__ */ jsx("rect", {
-									x: "7",
-									y: "7",
-									width: "10",
-									height: "22",
-									fill: "#1c1c1c"
-								}),
-								/* @__PURE__ */ jsx("rect", {
-									x: "19",
-									y: "7",
-									width: "10",
-									height: "10",
-									fill: "#1c1c1c"
-								})
-							]
-						}), /* @__PURE__ */ jsxs("div", {
-							style: { lineHeight: 1 },
-							children: [/* @__PURE__ */ jsxs("div", {
-								style: {
-									display: "flex",
-									alignItems: "baseline",
-									gap: "1px"
-								},
-								children: [/* @__PURE__ */ jsx("span", {
-									className: "site-title",
-									style: {
-										fontWeight: 900,
-										fontSize: "22px",
-										color: "#fff",
-										letterSpacing: "-0.5px"
-									},
-									children: "FERRO"
-								}), /* @__PURE__ */ jsx("span", {
-									className: "site-title theme-primary-text",
-									style: {
-										fontWeight: 900,
-										fontSize: "22px",
-										letterSpacing: "-0.5px"
-									},
-									children: "WORKS"
-								})]
-							}), /* @__PURE__ */ jsx("div", {
-								className: "theme-primary-text",
-								style: {
-									fontStyle: "italic",
-									fontSize: "11px",
-									marginTop: "1px",
-									letterSpacing: "0.5px"
-								},
-								children: site.tagline || t("nav.brandTagline", "metalwork")
-							})]
-						})]
+							height: "42px",
+							width: "auto",
+							maxWidth: "200px",
+							objectFit: "contain",
+							display: "block"
+						}
 					}),
 					/* @__PURE__ */ jsx("div", {
 						style: {
@@ -431,50 +464,26 @@ function Footer() {
 					flexWrap: "wrap",
 					gap: "16px"
 				},
-				children: [/* @__PURE__ */ jsxs("p", {
+				children: [/* @__PURE__ */ jsx("p", {
 					style: {
 						color: "#888",
 						fontSize: "12.5px",
 						margin: 0
 					},
-					children: [
-						t("footer.rights", "© FerroWorks. All Rights Reserved | Marketing by"),
-						" ",
-						/* @__PURE__ */ jsx("a", {
-							href: "https://leadi.nl",
-							target: "_blank",
-							rel: "noopener noreferrer",
-							style: {
-								color: "#888",
-								textDecoration: "underline"
-							},
-							children: "Leadi"
-						})
-					]
+					children: t("footer.rights", "© FerroWorks. All Rights Reserved")
 				}), /* @__PURE__ */ jsx("nav", {
 					style: {
 						display: "flex",
 						gap: "32px",
 						flexWrap: "wrap"
 					},
-					children: [
-						{
-							label: t("footer.vacancies", "VACATURES"),
-							href: "#"
-						},
-						{
-							label: t("footer.machinePark", "MACHINEPARK"),
-							href: "#"
-						},
-						{
-							label: t("footer.privacy", "PRIVACY POLICY"),
-							href: localizePath("/privacy-policy")
-						},
-						{
-							label: t("footer.terms", "ALGEMENE VOORWAARDEN"),
-							href: localizePath("/algemene-voorwaarden")
-						}
-					].map((link) => /* @__PURE__ */ jsx("a", {
+					children: [{
+						label: t("footer.privacy", "PRIVACY POLICY"),
+						href: localizePath("/privacy-policy")
+					}, {
+						label: t("footer.terms", "ALGEMENE VOORWAARDEN"),
+						href: localizePath("/algemene-voorwaarden")
+					}].map((link) => /* @__PURE__ */ jsx("a", {
 						href: link.href,
 						style: {
 							color: "#ccc",
@@ -539,6 +548,10 @@ function CheckIcon$2() {
 }
 function PageHero$4() {
 	const { t, localizePath } = useLanguage();
+	const { cms } = useCms();
+	const cmsPage = (cms.pages || []).find((p) => p.key === "about") || {};
+	const cmsTitle = cmsPage.heroTitle || "";
+	const cmsText = cmsPage.heroSubtitle || "";
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -553,7 +566,7 @@ function PageHero$4() {
 			/* @__PURE__ */ jsx("div", { style: {
 				position: "absolute",
 				inset: 0,
-				backgroundImage: `url(${hero_background_default})`,
+				backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 				backgroundSize: "cover",
 				backgroundPosition: "center right"
 			} }),
@@ -608,7 +621,7 @@ function PageHero$4() {
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("h1", {
+					/* @__PURE__ */ jsx("h1", {
 						style: {
 							margin: "0 0 16px 0",
 							fontFamily: "Arial Black, Arial, sans-serif",
@@ -618,13 +631,16 @@ function PageHero$4() {
 							letterSpacing: "-0.5px",
 							textTransform: "uppercase"
 						},
-						children: [/* @__PURE__ */ jsx("span", {
+						children: cmsTitle ? /* @__PURE__ */ jsx("span", {
+							style: { color: "var(--fw-website-primary)" },
+							children: cmsTitle
+						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
 							style: { color: "var(--fw-website-primary)" },
 							children: t("aboutPage.heroTitle", "METAL ")
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#fff" },
 							children: t("aboutPage.heroAccent", "MAKERS")
-						})]
+						})] })
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -634,7 +650,7 @@ function PageHero$4() {
 							lineHeight: 1.6,
 							maxWidth: "520px"
 						},
-						children: t("aboutPage.heroText", "FerroWorks guides metal projects from design and engineering to production and installation. Specialists in custom Steel, Stainless Steel and Aluminium.")
+						children: cmsText || t("aboutPage.heroText", "FerroWorks guides metal projects from design and engineering to production and installation. Specialists in custom Steel, Stainless Steel and Aluminium.")
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -745,124 +761,54 @@ function OnsVerhaal() {
 					position: "relative",
 					height: "380px"
 				},
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "ov-sq",
-						style: {
-							position: "absolute",
-							top: 0,
-							right: 0,
-							width: "80px",
-							height: "80px",
-							background: "var(--fw-website-primary)",
-							zIndex: 1
-						}
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "ov-img1",
-						style: {
-							position: "absolute",
-							top: "40px",
-							left: 0,
-							width: "56%",
-							height: "65%",
-							overflow: "hidden",
-							zIndex: 2,
-							boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: v.image1 || "/assets/over-ons2-Cfi8JRv3.png",
-							alt: "FerroWorks productie",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "center",
-								display: "block"
-							}
-						})
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "ov-img2",
-						style: {
-							position: "absolute",
-							bottom: 0,
-							right: 0,
-							width: "52%",
-							height: "60%",
-							overflow: "hidden",
-							zIndex: 3,
-							boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: v.image2 || "/assets/over-ons3-B7TQ4OxP.png",
-							alt: "FerroWorks medewerker",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "top",
-								display: "block"
-							}
-						})
-					})
-				]
-			})]
-		})]
-	});
-}
-function StatsRow() {
-	const [ref, vis] = useInView$6(.15);
-	const { cms } = useCms();
-	const stats = cms.stats || [];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "60px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `
-        .st2-item { opacity:0; transform:translateY(20px); transition: opacity .5s ease, transform .5s ease; }
-        .st2-on .st2-item:nth-child(1) { opacity:1; transform:none; transition-delay:.0s; }
-        .st2-on .st2-item:nth-child(2) { opacity:1; transform:none; transition-delay:.12s; }
-        .st2-on .st2-item:nth-child(3) { opacity:1; transform:none; transition-delay:.24s; }
-        .st2-on .st2-item:nth-child(4) { opacity:1; transform:none; transition-delay:.36s; }
-      ` }), /* @__PURE__ */ jsx("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 st2-grid " + (vis ? "st2-on" : ""),
-			style: {
-				display: "grid",
-				gridTemplateColumns: `repeat(${stats.length || 4}, 1fr)`,
-				gap: "32px"
-			},
-			children: stats.map((s, i) => /* @__PURE__ */ jsxs("div", {
-				className: "st2-item",
-				style: {
-					borderLeft: "3px solid var(--fw-website-primary)",
-					paddingLeft: "20px"
-				},
 				children: [/* @__PURE__ */ jsx("div", {
+					className: "ov-img1",
 					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(28px, 3vw, 40px)",
-						color: "var(--fw-website-primary)",
-						lineHeight: 1,
-						letterSpacing: "-0.5px"
+						position: "absolute",
+						top: 0,
+						left: 0,
+						width: "42%",
+						height: "75%",
+						overflow: "hidden",
+						zIndex: 2,
+						boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
 					},
-					children: s.number
+					children: /* @__PURE__ */ jsx("img", {
+						src: v.image1 || "/assets/over-ons2-Cfi8JRv3.png",
+						alt: "FerroWorks productie",
+						style: {
+							width: "100%",
+							height: "100%",
+							objectFit: "cover",
+							objectPosition: "center",
+							display: "block"
+						}
+					})
 				}), /* @__PURE__ */ jsx("div", {
+					className: "ov-img2",
 					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "13px",
-						color: "#fff",
-						textTransform: "uppercase",
-						letterSpacing: "0.3px",
-						marginTop: "6px"
+						position: "absolute",
+						bottom: 0,
+						right: 0,
+						width: "56%",
+						height: "62%",
+						overflow: "hidden",
+						zIndex: 3,
+						boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
 					},
-					children: s.desc
+					children: /* @__PURE__ */ jsx("img", {
+						src: v.image2 || "/assets/over-ons3-B7TQ4OxP.png",
+						alt: "FerroWorks medewerker",
+						style: {
+							width: "100%",
+							height: "100%",
+							objectFit: "cover",
+							objectPosition: "top",
+							display: "block"
+						}
+					})
 				})]
-			}, i))
+			})]
 		})]
 	});
 }
@@ -960,21 +906,10 @@ function WatWeDoen() {
 						}, i))
 					})
 				]
-			}), /* @__PURE__ */ jsxs("div", {
+			}), /* @__PURE__ */ jsx("div", {
 				className: "wwd-right",
 				style: { position: "relative" },
-				children: [/* @__PURE__ */ jsx("div", {
-					className: "wwd-accent",
-					style: {
-						position: "absolute",
-						bottom: "-16px",
-						right: "-16px",
-						width: "64px",
-						height: "64px",
-						background: "var(--fw-website-primary)",
-						zIndex: 0
-					}
-				}), /* @__PURE__ */ jsx("div", {
+				children: /* @__PURE__ */ jsx("div", {
 					style: {
 						position: "relative",
 						zIndex: 1,
@@ -993,7 +928,7 @@ function WatWeDoen() {
 							display: "block"
 						}
 					})
-				})]
+				})
 			})]
 		})]
 	});
@@ -1078,381 +1013,26 @@ function WatOnsAnders() {
 						padding: "36px 28px",
 						borderBottom: "4px solid var(--fw-website-primary)"
 					},
-					children: [
-						/* @__PURE__ */ jsx("div", {
-							style: {
-								width: "40px",
-								height: "40px",
-								background: "var(--fw-website-primary)",
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								marginBottom: "20px"
-							},
-							children: /* @__PURE__ */ jsx(CheckIcon$2, {})
-						}),
-						/* @__PURE__ */ jsx("h3", {
-							style: {
-								fontFamily: "Arial Black, Arial, sans-serif",
-								fontWeight: 900,
-								fontSize: "14px",
-								textTransform: "uppercase",
-								letterSpacing: "0.2px",
-								color: "#1c1c1c",
-								margin: "0 0 12px 0",
-								lineHeight: 1.25
-							},
-							children: d.title
-						}),
-						/* @__PURE__ */ jsx("p", {
-							style: {
-								fontSize: "14px",
-								color: "#666",
-								lineHeight: 1.7,
-								margin: 0
-							},
-							children: d.desc
-						})
-					]
-				}, i))
-			})]
-		})]
-	});
-}
-function TeamSection() {
-	const [ref, vis] = useInView$6();
-	const { cms } = useCms();
-	const { t } = useLanguage();
-	const team = cms.overOns && cms.overOns.team || {};
-	const teamItems = team.items ? typeof team.items === "string" ? team.items.split("\n").filter(Boolean) : team.items : [
-		"Ruim 15 jaar ervaring in metaalmaatwerk",
-		"Maakbaar, praktisch en doordacht",
-		"Reparatie en onderhoud op locatie"
-	];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#fff",
-			padding: "80px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `
-        .tm2-right { opacity:0; transform:translateX(36px); transition: opacity .65s ease, transform .65s ease; }
-        .tm2-img1  { opacity:0; transform:translateX(-28px); transition: opacity .65s .15s ease, transform .65s .15s ease; }
-        .tm2-img2  { opacity:0; transform:translateY(-20px); transition: opacity .65s .3s ease, transform .65s .3s ease; }
-        .tm2-img3  { opacity:0; transform:translateY(28px);  transition: opacity .65s .45s ease, transform .65s .45s ease; }
-        .tm2-sq    { opacity:0; transform:scale(0.4);        transition: opacity .5s .6s ease, transform .5s .6s ease; }
-        .tm2-on .tm2-right, .tm2-on .tm2-img1, .tm2-on .tm2-img2, .tm2-on .tm2-img3, .tm2-on .tm2-sq { opacity:1; transform:none; }
-        @media (max-width: 768px) { .tm2-grid { grid-template-columns: 1fr !important; } .tm2-photos { height: 340px !important; } }
-      ` }), /* @__PURE__ */ jsxs("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 tm2-grid " + (vis ? "tm2-on" : ""),
-			style: {
-				display: "grid",
-				gridTemplateColumns: "1fr 1fr",
-				gap: "80px",
-				alignItems: "center"
-			},
-			children: [/* @__PURE__ */ jsxs("div", {
-				className: "tm2-photos",
-				style: {
-					position: "relative",
-					height: "480px"
-				},
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "tm2-sq",
-						style: {
-							position: "absolute",
-							bottom: 0,
-							left: "6%",
-							width: "84px",
-							height: "84px",
-							background: "var(--fw-website-primary)",
-							zIndex: 1
-						}
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "tm2-img1",
-						style: {
-							position: "absolute",
-							top: "60px",
-							left: 0,
-							width: "44%",
-							height: "66%",
-							overflow: "hidden",
-							zIndex: 2,
-							boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: team.image1 || "/assets/about-us2-Dd2z2xke.jpeg",
-							alt: "FerroWorks medewerker",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "top",
-								display: "block"
-							}
-						})
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "tm2-img2",
-						style: {
-							position: "absolute",
-							top: 0,
-							left: "36%",
-							width: "30%",
-							height: "30%",
-							overflow: "hidden",
-							zIndex: 3,
-							boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: team.image2 || "/assets/about-us1-Fdlmxb8O.jpeg",
-							alt: "FerroWorks werkplaats",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "center",
-								display: "block"
-							}
-						})
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "tm2-img3",
-						style: {
-							position: "absolute",
-							bottom: 0,
-							right: 0,
-							width: "54%",
-							height: "60%",
-							overflow: "hidden",
-							zIndex: 4,
-							boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: team.image3 || "/assets/about-us3-De6QPg3_.jpeg",
-							alt: "FerroWorks team",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "top",
-								display: "block"
-							}
-						})
-					})
-				]
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "tm2-right",
-				children: [
-					/* @__PURE__ */ jsx("p", {
-						style: {
-							margin: "0 0 12px 0",
-							color: "var(--fw-website-primary)",
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "11px",
-							letterSpacing: "2px",
-							textTransform: "uppercase"
-						},
-						children: t("aboutPage.teamEyebrow", "OUR TEAM")
-					}),
-					/* @__PURE__ */ jsxs("h2", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "clamp(22px, 2.6vw, 34px)",
-							textTransform: "uppercase",
-							lineHeight: 1.1,
-							letterSpacing: "-0.3px",
-							margin: "0 0 24px 0"
-						},
-						children: [/* @__PURE__ */ jsx("span", {
-							style: { color: "#1c1c1c" },
-							children: team.title1 || "VAKMANNEN MET "
-						}), /* @__PURE__ */ jsx("span", {
-							style: { color: "var(--fw-website-primary)" },
-							children: team.title2 || "EÃ‰N DOEL"
-						})]
-					}),
-					/* @__PURE__ */ jsx("p", {
-						style: {
-							color: "#555",
-							fontSize: "15px",
-							lineHeight: 1.75,
-							margin: "0 0 18px 0"
-						},
-						children: team.tekst1 || "Ons team bestaat uit gespecialiseerde metaalbewerkers, lassers, engineers en projectleiders. Elk met diepgaande kennis van staal, RVS en aluminium."
-					}),
-					/* @__PURE__ */ jsx("p", {
-						style: {
-							color: "#555",
-							fontSize: "15px",
-							lineHeight: 1.75,
-							margin: "0 0 32px 0"
-						},
-						children: team.tekst2 || "Wij werken nauw samen met onze klanten: van de eerste tekening tot de laatste bout op locatie. Altijd Ã©Ã©n aanspreekpunt, altijd persoonlijk."
-					}),
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							display: "flex",
-							flexDirection: "column",
-							gap: "14px"
-						},
-						children: teamItems.map((item, i) => /* @__PURE__ */ jsxs("div", {
-							style: {
-								display: "flex",
-								alignItems: "flex-start",
-								gap: "10px"
-							},
-							children: [/* @__PURE__ */ jsx(CheckIcon$2, {}), /* @__PURE__ */ jsx("span", {
-								style: {
-									color: "#555",
-									fontSize: "15px",
-									lineHeight: 1.6
-								},
-								children: item
-							})]
-						}, i))
-					})
-				]
-			})]
-		})]
-	});
-}
-function SectorenOverzicht() {
-	const [ref, vis] = useInView$6();
-	const { t } = useLanguage();
-	const sectoren = [
-		...t("aboutPage.sectors.0.naam") ? [{
-			naam: t("aboutPage.sectors.0.naam"),
-			diensten: [
-				t("aboutPage.sectors.0.diensten.0"),
-				t("aboutPage.sectors.0.diensten.1"),
-				t("aboutPage.sectors.0.diensten.2")
-			]
-		}] : [],
-		...t("aboutPage.sectors.1.naam") ? [{
-			naam: t("aboutPage.sectors.1.naam"),
-			diensten: [
-				t("aboutPage.sectors.1.diensten.0"),
-				t("aboutPage.sectors.1.diensten.1"),
-				t("aboutPage.sectors.1.diensten.2"),
-				t("aboutPage.sectors.1.diensten.3")
-			]
-		}] : [],
-		...t("aboutPage.sectors.2.naam") ? [{
-			naam: t("aboutPage.sectors.2.naam"),
-			diensten: [t("aboutPage.sectors.2.diensten.0"), t("aboutPage.sectors.2.diensten.1")]
-		}] : [],
-		...t("aboutPage.sectors.3.naam") ? [{
-			naam: t("aboutPage.sectors.3.naam"),
-			diensten: [t("aboutPage.sectors.3.diensten.0")]
-		}] : []
-	];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "80px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `
-        .so-head { opacity:0; transform:translateY(-20px); transition: opacity .5s ease, transform .5s ease; }
-        .so-card { opacity:0; transform:translateY(24px); transition: opacity .5s ease, transform .5s ease; }
-        .so-on .so-head { opacity:1; transform:none; }
-        .so-on .so-card:nth-child(1) { opacity:1; transform:none; transition-delay:.08s; }
-        .so-on .so-card:nth-child(2) { opacity:1; transform:none; transition-delay:.18s; }
-        .so-on .so-card:nth-child(3) { opacity:1; transform:none; transition-delay:.28s; }
-        .so-on .so-card:nth-child(4) { opacity:1; transform:none; transition-delay:.38s; }
-      ` }), /* @__PURE__ */ jsxs("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 " + (vis ? "so-on" : ""),
-			children: [/* @__PURE__ */ jsxs("div", {
-				className: "so-head",
-				style: { marginBottom: "48px" },
-				children: [/* @__PURE__ */ jsx("p", {
-					style: {
-						margin: "0 0 10px 0",
-						color: "var(--fw-website-primary)",
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "11px",
-						letterSpacing: "2px",
-						textTransform: "uppercase"
-					},
-					children: t("aboutPage.sectorsEyebrow", "WHAT WE BUILD")
-				}), /* @__PURE__ */ jsxs("h2", {
-					style: {
-						margin: 0,
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(22px, 2.6vw, 34px)",
-						textTransform: "uppercase",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px",
-						color: "#fff"
-					},
-					children: [t("aboutPage.sectorsTitle", "OUR "), /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-website-primary)" },
-						children: t("aboutPage.sectorsAccent", "SECTORS")
-					})]
-				})]
-			}), /* @__PURE__ */ jsx("div", {
-				className: "fw-four-col-grid",
-				style: {
-					display: "grid",
-					gridTemplateColumns: "repeat(4, 1fr)",
-					gap: "24px"
-				},
-				children: sectoren.map((s, i) => /* @__PURE__ */ jsxs("div", {
-					className: "so-card",
-					style: {
-						background: "#2a2a2a",
-						padding: "32px 24px",
-						borderTop: "4px solid var(--fw-website-primary)"
-					},
 					children: [/* @__PURE__ */ jsx("h3", {
 						style: {
 							fontFamily: "Arial Black, Arial, sans-serif",
 							fontWeight: 900,
-							fontSize: "16px",
+							fontSize: "14px",
 							textTransform: "uppercase",
-							color: "#fff",
-							margin: "0 0 20px 0",
-							letterSpacing: "-0.2px",
-							lineHeight: 1.2
+							letterSpacing: "0.2px",
+							color: "#1c1c1c",
+							margin: "0 0 12px 0",
+							lineHeight: 1.25
 						},
-						children: s.naam
-					}), /* @__PURE__ */ jsx("ul", {
+						children: d.title
+					}), /* @__PURE__ */ jsx("p", {
 						style: {
-							listStyle: "none",
-							margin: 0,
-							padding: 0,
-							display: "flex",
-							flexDirection: "column",
-							gap: "8px"
+							fontSize: "14px",
+							color: "#666",
+							lineHeight: 1.7,
+							margin: 0
 						},
-						children: s.diensten.map((d, j) => /* @__PURE__ */ jsxs("li", {
-							style: {
-								display: "flex",
-								alignItems: "flex-start",
-								gap: "8px"
-							},
-							children: [/* @__PURE__ */ jsx("div", { style: {
-								width: "6px",
-								height: "6px",
-								background: "var(--fw-website-primary)",
-								flexShrink: 0,
-								marginTop: "6px"
-							} }), /* @__PURE__ */ jsx("span", {
-								style: {
-									color: "#bbb",
-									fontSize: "13px",
-									lineHeight: 1.5
-								},
-								children: d
-							})]
-						}, j))
+						children: d.desc
 					})]
 				}, i))
 			})]
@@ -1581,112 +1161,15 @@ function Certificeringen() {
 		})]
 	});
 }
-function CtaSection$2() {
-	const { t, localizePath } = useLanguage();
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "80px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "56px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "28px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(20px, 2.4vw, 30px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 10px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [
-						t("common.startProject", "READY TO"),
-						" ",
-						/* @__PURE__ */ jsx("span", {
-							style: { color: "var(--fw-website-primary)" },
-							children: t("common.startProjectAccent", "GET STARTED?")
-						})
-					]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#999",
-						fontSize: "15px",
-						margin: 0,
-						lineHeight: 1.5
-					},
-					children: t("common.startProjectText", "Send your drawing or contact us - we respond within 24 hours.")
-				})] }), /* @__PURE__ */ jsxs("div", {
-					className: "fw-cta-actions",
-					style: {
-						display: "flex",
-						gap: "16px",
-						flexWrap: "wrap"
-					},
-					children: [/* @__PURE__ */ jsx(Link, {
-						to: localizePath("/contact"),
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#1c1c1c",
-							background: "var(--fw-website-primary)",
-							padding: "16px 32px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-						onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-						children: t("common.contactUs", "CONTACT US")
-					}), /* @__PURE__ */ jsx("a", {
-						href: "tel:+31165205617",
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#fff",
-							background: "transparent",
-							border: "2px solid #555",
-							padding: "14px 28px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.borderColor = "var(--fw-website-primary)",
-						onMouseLeave: (e) => e.currentTarget.style.borderColor = "#555",
-						children: t("common.callUs", "CALL US")
-					})]
-				})]
-			})
-		})
-	});
-}
 function OverOnsPage() {
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsx(PageHero$4, {}),
 		/* @__PURE__ */ jsx(OnsVerhaal, {}),
-		/* @__PURE__ */ jsx(StatsRow, {}),
 		/* @__PURE__ */ jsx(WatWeDoen, {}),
 		/* @__PURE__ */ jsx(WatOnsAnders, {}),
-		/* @__PURE__ */ jsx(TeamSection, {}),
-		/* @__PURE__ */ jsx(SectorenOverzicht, {}),
+		/* @__PURE__ */ jsx(UwProjectSection, {}),
 		/* @__PURE__ */ jsx(Certificeringen, {}),
-		/* @__PURE__ */ jsx(CtaSection$2, {})
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 //#endregion
@@ -1707,6 +1190,9 @@ function PageHero$3() {
 	const { cms } = useCms();
 	const { t, localizePath } = useLanguage();
 	const hero = (cms.contact || {}).hero || {};
+	const cmsPage = (cms.pages || []).find((p) => p.key === "contactPage") || {};
+	const cmsTitle = cmsPage.heroTitle || "";
+	const cmsText = cmsPage.heroSubtitle || "";
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -1721,7 +1207,7 @@ function PageHero$3() {
 			/* @__PURE__ */ jsx("div", { style: {
 				position: "absolute",
 				inset: 0,
-				backgroundImage: `url(${hero_background_default})`,
+				backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 				backgroundSize: "cover",
 				backgroundPosition: "center right"
 			} }),
@@ -1776,7 +1262,7 @@ function PageHero$3() {
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("h1", {
+					/* @__PURE__ */ jsx("h1", {
 						style: {
 							margin: "0 0 16px 0",
 							fontFamily: "Arial Black, Arial, sans-serif",
@@ -1786,13 +1272,16 @@ function PageHero$3() {
 							letterSpacing: "-0.5px",
 							textTransform: "uppercase"
 						},
-						children: [/* @__PURE__ */ jsxs("span", {
+						children: cmsTitle ? /* @__PURE__ */ jsx("span", {
+							style: { color: "var(--fw-website-primary)" },
+							children: cmsTitle
+						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("span", {
 							style: { color: "var(--fw-website-primary)" },
 							children: [hero.title1 || "NEEM", " "]
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#fff" },
 							children: hero.title2 || "CONTACT OP"
-						})]
+						})] })
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -1802,7 +1291,7 @@ function PageHero$3() {
 							lineHeight: 1.6,
 							maxWidth: "520px"
 						},
-						children: hero.subtitle || "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur."
+						children: cmsText || hero.subtitle || "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur."
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -1835,7 +1324,7 @@ function ContactMain() {
 	const [error, setError] = useState("");
 	const tel = site.tel || c.tel || "+31 (0)165 205 601";
 	const email = site.email || c.email || "info@ferroworks.nl";
-	const adres = site.adres || c.adres || "Westelijke Havendijk 31\n4703 RL Roosendaal";
+	const adres = site.adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
 	const openingstijden = c.openingstijden ? c.openingstijden.split("\n").map((line) => {
 		const parts = line.split(":");
 		const time = parts.slice(1).join(":").trim();
@@ -2380,8 +1869,8 @@ function MapSection() {
 	const { cms } = useCms();
 	const { t } = useLanguage();
 	const c = cms.contact || {};
-	const adres = (cms.site || {}).adres || c.adres || "Westelijke Havendijk 31\n4703 RL Roosendaal";
-	const mapSrc = c.mapEmbed || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2478.8!2d4.4630!3d51.5300!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c417d4d3e40000%3A0x0!2sWestelijke+Havendijk+31%2C+4703+RL+Roosendaal!5e0!3m2!1snl!2snl!4v1";
+	const adres = (cms.site || {}).adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
+	const mapSrc = c.mapEmbed || "https://www.google.com/maps?q=Rijneveld+83a,+2771+XW+Boskoop,+Netherlands&z=17&output=embed";
 	return /* @__PURE__ */ jsx("section", {
 		style: {
 			background: "#f4f4f4",
@@ -2447,7 +1936,7 @@ function ContactStrip() {
 	const site = cms.site || {};
 	const tel = site.tel || c.tel || "+31 (0)165 205 601";
 	const email = site.email || c.email || "info@ferroworks.nl";
-	const adres = site.adres || c.adres || "Westelijke Havendijk 31\nRoosendaal";
+	const adres = site.adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
 	const items = [
 		{
 			icon: /* @__PURE__ */ jsx("svg", {
@@ -2676,6 +2165,10 @@ var FALLBACK_POSTS$1 = [
 ];
 function PageHero$2() {
 	const { t, localizePath } = useLanguage();
+	const { cms } = useCms();
+	const blogPage = (cms.pages || []).find((p) => p.key === "blog") || {};
+	const cmsTitle = blogPage.heroTitle || "";
+	const cmsText = blogPage.heroSubtitle || "";
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -2690,7 +2183,7 @@ function PageHero$2() {
 			/* @__PURE__ */ jsx("div", { style: {
 				position: "absolute",
 				inset: 0,
-				backgroundImage: `url(${hero_background_default})`,
+				backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 				backgroundSize: "cover",
 				backgroundPosition: "center right"
 			} }),
@@ -2741,11 +2234,11 @@ function PageHero$2() {
 									letterSpacing: "0.5px",
 									textTransform: "uppercase"
 								},
-								children: "Blog"
+								children: t("nav.blog", "Project")
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("h1", {
+					/* @__PURE__ */ jsx("h1", {
 						style: {
 							margin: "0 0 16px 0",
 							fontFamily: "Arial Black, Arial, sans-serif",
@@ -2755,13 +2248,16 @@ function PageHero$2() {
 							letterSpacing: "-0.5px",
 							textTransform: "uppercase"
 						},
-						children: [/* @__PURE__ */ jsx("span", {
+						children: cmsTitle ? /* @__PURE__ */ jsx("span", {
 							style: { color: "var(--fw-website-primary)" },
-							children: t("blogPage.heroTitle", "KNOWLEDGE & ")
+							children: cmsTitle
+						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
+							style: { color: "var(--fw-website-primary)" },
+							children: t("blogPage.heroTitle", "KENNIS & ")
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#fff" },
-							children: t("blogPage.heroAccent", "INSIGHTS")
-						})]
+							children: t("blogPage.heroAccent", "INZICHTEN")
+						})] })
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -2771,7 +2267,7 @@ function PageHero$2() {
 							lineHeight: 1.6,
 							maxWidth: "520px"
 						},
-						children: t("blogPage.heroText", "Industry articles, project stories and technical insights from FerroWorks' day-to-day practice.")
+						children: cmsText || t("blogPage.heroText", "Vakartikelen, projectverhalen en technische inzichten vanuit de dagelijkse praktijk van FerroWorks.")
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -2862,7 +2358,7 @@ function FeaturedPost({ post, imgSrc }) {
 			}), /* @__PURE__ */ jsxs("div", {
 				className: "fp-right",
 				children: [
-					/* @__PURE__ */ jsxs("div", {
+					/* @__PURE__ */ jsx("div", {
 						className: "fp-meta",
 						style: {
 							display: "flex",
@@ -2870,40 +2366,19 @@ function FeaturedPost({ post, imgSrc }) {
 							gap: "12px",
 							marginBottom: "16px"
 						},
-						children: [
-							/* @__PURE__ */ jsx("span", {
-								style: {
-									background: "#1c1c1c",
-									color: "var(--fw-website-primary)",
-									fontFamily: "Arial Black, Arial, sans-serif",
-									fontWeight: 900,
-									fontSize: "10px",
-									letterSpacing: "1.5px",
-									textTransform: "uppercase",
-									padding: "4px 10px"
-								},
-								children: post.category
-							}),
-							/* @__PURE__ */ jsx("span", {
-								style: {
-									color: "#aaa",
-									fontSize: "13px"
-								},
-								children: post.date
-							}),
-							/* @__PURE__ */ jsxs("span", {
-								style: {
-									color: "#aaa",
-									fontSize: "13px"
-								},
-								children: [
-									"· ",
-									post.readTime,
-									" ",
-									t("blogPage.readTime", "read time")
-								]
-							})
-						]
+						children: /* @__PURE__ */ jsx("span", {
+							style: {
+								background: "#1c1c1c",
+								color: "var(--fw-website-primary)",
+								fontFamily: "Arial Black, Arial, sans-serif",
+								fontWeight: 900,
+								fontSize: "10px",
+								letterSpacing: "1.5px",
+								textTransform: "uppercase",
+								padding: "4px 10px"
+							},
+							children: post.category
+						})
 					}),
 					/* @__PURE__ */ jsx("h2", {
 						style: {
@@ -3017,32 +2492,6 @@ function BlogCard({ post, imgSrc, delay = 0 }) {
 				flex: 1
 			},
 			children: [
-				/* @__PURE__ */ jsxs("div", {
-					className: "blog-meta",
-					style: {
-						display: "flex",
-						gap: "12px",
-						marginBottom: "12px"
-					},
-					children: [/* @__PURE__ */ jsx("span", {
-						style: {
-							color: "#aaa",
-							fontSize: "12px"
-						},
-						children: post.date
-					}), /* @__PURE__ */ jsxs("span", {
-						style: {
-							color: "#aaa",
-							fontSize: "12px"
-						},
-						children: [
-							"· ",
-							post.readTime,
-							" ",
-							t("blogPage.readTime", "read time")
-						]
-					})]
-				}),
 				/* @__PURE__ */ jsx("h3", {
 					style: {
 						fontFamily: "Arial Black, Arial, sans-serif",
@@ -3215,224 +2664,6 @@ function BlogGrid({ posts }) {
 		})]
 	});
 }
-function NewsletterCta() {
-	const [ref, vis] = useInView$4(.2);
-	const { t } = useLanguage();
-	const [email, setEmail] = useState("");
-	const [done, setDone] = useState(false);
-	const [error, setError] = useState("");
-	async function handleSubmit(e) {
-		e.preventDefault();
-		try {
-			await api.subscribeNewsletter(email);
-			setDone(true);
-			setError("");
-		} catch (err) {
-			setError(err.message || t("blogPage.newsletterError", "Subscription failed."));
-		}
-	}
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "72px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `
-        .nl-inner { opacity:0; transform:translateY(20px); transition: opacity .6s ease, transform .6s ease; }
-        .nl-on .nl-inner { opacity:1; transform:none; }
-      ` }), /* @__PURE__ */ jsx("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 " + (vis ? "nl-on" : ""),
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "nl-inner",
-				style: {
-					maxWidth: "600px",
-					margin: "0 auto",
-					textAlign: "center"
-				},
-				children: [
-					/* @__PURE__ */ jsx("p", {
-						style: {
-							margin: "0 0 12px 0",
-							color: "var(--fw-website-primary)",
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "11px",
-							letterSpacing: "2px",
-							textTransform: "uppercase"
-						},
-						children: t("blogPage.newsletterEyebrow", "STAY INFORMED")
-					}),
-					/* @__PURE__ */ jsxs("h2", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "clamp(22px, 2.4vw, 30px)",
-							textTransform: "uppercase",
-							lineHeight: 1.1,
-							letterSpacing: "-0.3px",
-							color: "#fff",
-							margin: "0 0 16px 0"
-						},
-						children: [t("blogPage.newsletterTitle", "RECEIVE OUR "), /* @__PURE__ */ jsx("span", {
-							style: { color: "var(--fw-website-primary)" },
-							children: t("blogPage.newsletterAccent", "NEWSLETTER")
-						})]
-					}),
-					/* @__PURE__ */ jsx("p", {
-						style: {
-							color: "#888",
-							fontSize: "15px",
-							lineHeight: 1.6,
-							margin: "0 0 32px 0"
-						},
-						children: t("blogPage.newsletterText", "New articles, project updates and technical tips - straight to your inbox.")
-					}),
-					done ? /* @__PURE__ */ jsx("div", {
-						style: {
-							background: "#252525",
-							borderLeft: "4px solid var(--fw-website-primary)",
-							padding: "20px 24px",
-							textAlign: "left"
-						},
-						children: /* @__PURE__ */ jsx("span", {
-							style: {
-								fontFamily: "Arial Black, Arial, sans-serif",
-								fontWeight: 900,
-								fontSize: "14px",
-								color: "#fff",
-								textTransform: "uppercase"
-							},
-							children: t("blogPage.newsletterSuccess", "Subscription successful! ✓")
-						})
-					}) : /* @__PURE__ */ jsxs("form", {
-						className: "nl-form",
-						onSubmit: handleSubmit,
-						style: {
-							display: "flex",
-							gap: "0",
-							maxWidth: "480px",
-							margin: "0 auto"
-						},
-						children: [/* @__PURE__ */ jsx("input", {
-							type: "email",
-							value: email,
-							onChange: (e) => setEmail(e.target.value),
-							placeholder: "uw@email.nl",
-							required: true,
-							style: {
-								flex: 1,
-								background: "#2a2a2a",
-								border: "1.5px solid #444",
-								borderRight: "none",
-								padding: "16px 18px",
-								fontSize: "14px",
-								color: "#fff",
-								fontFamily: "Arial, sans-serif",
-								outline: "none"
-							},
-							onFocus: (e) => e.currentTarget.style.borderColor = "var(--fw-website-primary)",
-							onBlur: (e) => e.currentTarget.style.borderColor = "#444"
-						}), /* @__PURE__ */ jsx("button", {
-							type: "submit",
-							style: {
-								background: "var(--fw-website-primary)",
-								border: "none",
-								padding: "16px 28px",
-								fontFamily: "Arial Black, Arial, sans-serif",
-								fontWeight: 900,
-								fontSize: "12px",
-								textTransform: "uppercase",
-								letterSpacing: "0.8px",
-								color: "#1c1c1c",
-								cursor: "pointer",
-								transition: "background .2s",
-								flexShrink: 0
-							},
-							onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-							onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-							children: t("blogPage.newsletterCta", "SUBSCRIBE")
-						})]
-					}),
-					error && /* @__PURE__ */ jsx("p", {
-						style: {
-							color: "#fca5a5",
-							fontSize: "13px",
-							marginTop: "14px"
-						},
-						children: error
-					})
-				]
-			})
-		})]
-	});
-}
-function CtaStrip$2() {
-	const { t, localizePath } = useLanguage();
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "72px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "48px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "24px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(18px, 2.2vw, 26px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 8px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [t("blogPage.ctaTitle", "HAVE A PROJECT "), /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-website-primary)" },
-						children: t("blogPage.ctaAccent", "IN MIND?")
-					})]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#888",
-						fontSize: "14px",
-						margin: 0
-					},
-					children: t("blogPage.ctaText", "Get in touch - we would love to think along with you.")
-				})] }), /* @__PURE__ */ jsx(Link, {
-					to: localizePath("/contact"),
-					className: "fw-primary-action",
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "13px",
-						textTransform: "uppercase",
-						letterSpacing: "0.5px",
-						color: "#1c1c1c",
-						background: "var(--fw-website-primary)",
-						padding: "16px 32px",
-						textDecoration: "none",
-						display: "inline-block",
-						transition: "background .2s",
-						flexShrink: 0
-					},
-					onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-					onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-					children: t("common.contactUs", "CONTACT US")
-				})]
-			})
-		})
-	});
-}
 function BlogPage() {
 	const { cms } = useCms();
 	const posts = cms.blog && cms.blog.length ? cms.blog : FALLBACK_POSTS$1;
@@ -3446,8 +2677,7 @@ function BlogPage() {
 			imgSrc: featuredImgSrc
 		}),
 		/* @__PURE__ */ jsx(BlogGrid, { posts }),
-		/* @__PURE__ */ jsx(NewsletterCta, {}),
-		/* @__PURE__ */ jsx(CtaStrip$2, {})
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 //#endregion
@@ -3813,6 +3043,7 @@ var FALLBACK_POSTS = [
 	}
 ];
 function PostHero({ post, imgSrc }) {
+	const { t, localizePath } = useLanguage();
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -3853,7 +3084,7 @@ function PostHero({ post, imgSrc }) {
 						},
 						children: [
 							/* @__PURE__ */ jsx(Link, {
-								to: "/",
+								to: localizePath("/"),
 								style: {
 									color: "var(--fw-website-primary)",
 									fontSize: "12px",
@@ -3862,17 +3093,17 @@ function PostHero({ post, imgSrc }) {
 									letterSpacing: "0.5px",
 									textTransform: "uppercase"
 								},
-								children: "Home"
+								children: t("common.home", "Home")
 							}),
 							/* @__PURE__ */ jsx("span", {
 								style: {
 									color: "#555",
 									fontSize: "12px"
 								},
-								children: "â€º"
+								children: "›"
 							}),
 							/* @__PURE__ */ jsx(Link, {
-								to: "/blog",
+								to: localizePath("/blog"),
 								style: {
 									color: "var(--fw-website-primary)",
 									fontSize: "12px",
@@ -3881,14 +3112,14 @@ function PostHero({ post, imgSrc }) {
 									letterSpacing: "0.5px",
 									textTransform: "uppercase"
 								},
-								children: "Blog"
+								children: t("nav.blog", "Blog")
 							}),
 							/* @__PURE__ */ jsx("span", {
 								style: {
 									color: "#555",
 									fontSize: "12px"
 								},
-								children: "â€º"
+								children: "›"
 							}),
 							/* @__PURE__ */ jsx("span", {
 								style: {
@@ -3931,37 +3162,6 @@ function PostHero({ post, imgSrc }) {
 							maxWidth: "820px"
 						},
 						children: post.title
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						style: {
-							display: "flex",
-							alignItems: "center",
-							gap: "20px",
-							flexWrap: "wrap"
-						},
-						children: [
-							/* @__PURE__ */ jsx("span", {
-								style: {
-									color: "#888",
-									fontSize: "13px"
-								},
-								children: post.date
-							}),
-							/* @__PURE__ */ jsx("span", { style: {
-								width: "4px",
-								height: "4px",
-								background: "var(--fw-website-primary)",
-								borderRadius: "50%",
-								flexShrink: 0
-							} }),
-							/* @__PURE__ */ jsxs("span", {
-								style: {
-									color: "#888",
-									fontSize: "13px"
-								},
-								children: [post.readTime, " leestijd"]
-							})
-						]
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -4164,7 +3364,7 @@ function Sidebar$1({ post, allPosts }) {
 							fontSize: "12px",
 							textTransform: "uppercase",
 							letterSpacing: "0.5px",
-							color: "#1c1c1c",
+							color: "#fff",
 							background: "var(--fw-website-primary)",
 							padding: "14px 20px",
 							textDecoration: "none",
@@ -4201,12 +3401,12 @@ function Sidebar$1({ post, allPosts }) {
 					},
 					children: [{
 						label: "Telefoon",
-						val: "+31 (0)165 205 601",
-						href: "tel:+31165205601"
+						val: "+31 (6)20 87 50 37",
+						href: "tel:+31620875037"
 					}, {
 						label: "E-mail",
-						val: "info@ferroworks.nl",
-						href: "mailto:info@ferroworks.nl"
+						val: "info@ferro.works",
+						href: "mailto:info@ferro.works"
 					}].map((item, i) => /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
 						style: {
 							fontSize: "10px",
@@ -4414,13 +3614,13 @@ function MorePosts({ currentId, allPosts }) {
 					}), /* @__PURE__ */ jsxs("div", {
 						style: { padding: "22px 20px" },
 						children: [
-							/* @__PURE__ */ jsxs("div", {
+							/* @__PURE__ */ jsx("div", {
 								style: {
 									display: "flex",
 									gap: "10px",
 									marginBottom: "10px"
 								},
-								children: [/* @__PURE__ */ jsx("span", {
+								children: /* @__PURE__ */ jsx("span", {
 									style: {
 										background: "var(--fw-website-primary)",
 										fontFamily: "Arial Black, Arial, sans-serif",
@@ -4432,13 +3632,7 @@ function MorePosts({ currentId, allPosts }) {
 										padding: "3px 8px"
 									},
 									children: p.category
-								}), /* @__PURE__ */ jsx("span", {
-									style: {
-										color: "#666",
-										fontSize: "12px"
-									},
-									children: p.date
-								})]
+								})
 							}),
 							/* @__PURE__ */ jsx("h3", {
 								style: {
@@ -4462,79 +3656,13 @@ function MorePosts({ currentId, allPosts }) {
 									textTransform: "uppercase",
 									letterSpacing: "0.5px"
 								},
-								children: "LEES MEER â†’"
+								children: "LEES MEER →"
 							})
 						]
 					})]
 				}, p.id))
 			})]
 		})]
-	});
-}
-function CtaStrip$1() {
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "72px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "48px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "24px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(18px, 2.2vw, 26px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 8px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: ["KLAAR VOOR UW ", /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-website-primary)" },
-						children: "METAALPROJECT?"
-					})]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#888",
-						fontSize: "14px",
-						margin: 0
-					},
-					children: "Stuur uw tekening op of bel ons direct â€” wij reageren binnen 24 uur."
-				})] }), /* @__PURE__ */ jsx(Link, {
-					to: "/contact",
-					className: "fw-primary-action",
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "13px",
-						textTransform: "uppercase",
-						letterSpacing: "0.5px",
-						color: "#1c1c1c",
-						background: "var(--fw-website-primary)",
-						padding: "16px 32px",
-						textDecoration: "none",
-						display: "inline-block",
-						transition: "background .2s",
-						flexShrink: 0
-					},
-					onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-					onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-					children: "NEEM CONTACT OP"
-				})]
-			})
-		})
 	});
 }
 function BlogDetailPage() {
@@ -4551,11 +3679,7 @@ function BlogDetailPage() {
 			top: 0,
 			behavior: "instant"
 		});
-	}, [
-		id,
-		post,
-		navigate
-	]);
+	}, [post, navigate]);
 	if (!post) return null;
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsx(PostHero, {
@@ -4570,7 +3694,7 @@ function BlogDetailPage() {
 			currentId: post.id,
 			allPosts
 		}),
-		/* @__PURE__ */ jsx(CtaStrip$1, {})
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 //#endregion
@@ -4615,6 +3739,10 @@ function CheckIcon$1() {
 }
 function PageHero$1() {
 	const { t, localizePath } = useLanguage();
+	const { cms } = useCms();
+	const cmsPage = (cms.pages || []).find((p) => p.key === "services") || {};
+	const cmsTitle = cmsPage.heroTitle || "";
+	const cmsText = cmsPage.heroSubtitle || "";
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -4629,7 +3757,7 @@ function PageHero$1() {
 			/* @__PURE__ */ jsx("div", { style: {
 				position: "absolute",
 				inset: 0,
-				backgroundImage: `url(${hero_background_default})`,
+				backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 				backgroundSize: "cover",
 				backgroundPosition: "center right"
 			} }),
@@ -4684,7 +3812,7 @@ function PageHero$1() {
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("h1", {
+					/* @__PURE__ */ jsx("h1", {
 						style: {
 							margin: "0 0 16px 0",
 							fontFamily: "Arial Black, Arial, sans-serif",
@@ -4694,13 +3822,16 @@ function PageHero$1() {
 							letterSpacing: "-0.5px",
 							textTransform: "uppercase"
 						},
-						children: [/* @__PURE__ */ jsx("span", {
+						children: cmsTitle ? /* @__PURE__ */ jsx("span", {
+							style: { color: "var(--fw-website-primary)" },
+							children: cmsTitle
+						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
 							style: { color: "var(--fw-website-primary)" },
 							children: t("servicesPage.heroTitle", "OUR ")
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#fff" },
 							children: t("servicesPage.heroAccent", "SERVICES")
-						})]
+						})] })
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -4710,7 +3841,7 @@ function PageHero$1() {
 							lineHeight: 1.6,
 							maxWidth: "560px"
 						},
-						children: t("servicesPage.heroText", "From design and engineering to production, coating and installation - FerroWorks supports your custom metal project from A to Z.")
+						children: cmsText || t("servicesPage.heroText", "From design and engineering to production, coating and installation - FerroWorks supports your custom metal project from A to Z.")
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -4724,106 +3855,27 @@ function PageHero$1() {
 		]
 	});
 }
-function IntroStrip$1() {
-	const [ref, vis] = useInView$2(.2);
-	const { t } = useLanguage();
-	const items = [
-		{
-			num: "15+",
-			...t("servicesPage.stats.0.label") ? {
-				label: t("servicesPage.stats.0.label"),
-				sub: t("servicesPage.stats.0.sub")
-			} : {
-				label: "Years of experience",
-				sub: "in custom metalwork"
-			}
-		},
-		{
-			num: "100%",
-			...t("servicesPage.stats.1.label") ? {
-				label: t("servicesPage.stats.1.label"),
-				sub: t("servicesPage.stats.1.sub")
-			} : {
-				label: "In-house production",
-				sub: "without subcontractors"
-			}
-		},
-		{
-			num: "A-Z",
-			...t("servicesPage.stats.2.label") ? {
-				label: t("servicesPage.stats.2.label"),
-				sub: t("servicesPage.stats.2.sub")
-			} : {
-				label: "Complete support",
-				sub: "from design to installation"
-			}
-		}
-	];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "48px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `.is-d{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}.is-d-on .is-d{opacity:1;transform:none}` }), /* @__PURE__ */ jsx("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 is-d-grid " + (vis ? "is-d-on" : ""),
-			style: {
-				display: "grid",
-				gridTemplateColumns: "repeat(3,1fr)",
-				borderLeft: "3px solid var(--fw-website-primary)"
-			},
-			children: items.map((item, i) => /* @__PURE__ */ jsxs("div", {
-				className: "is-d",
-				style: {
-					padding: "8px 32px",
-					borderRight: i < 2 ? "1px solid #333" : "none"
-				},
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "clamp(26px,3vw,38px)",
-							color: "var(--fw-website-primary)",
-							lineHeight: 1,
-							letterSpacing: "-0.5px"
-						},
-						children: item.num
-					}),
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							color: "#fff",
-							textTransform: "uppercase",
-							letterSpacing: "0.3px",
-							marginTop: "4px"
-						},
-						children: item.label
-					}),
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontSize: "12px",
-							color: "#777",
-							marginTop: "2px"
-						},
-						children: item.sub
-					})
-				]
-			}, i))
-		})]
-	});
-}
 function DienstBlock({ dienst, index }) {
 	const [ref, vis] = useInView$2();
 	const { t, localizePath } = useLanguage();
 	const isEven = index % 2 === 0;
+	const hideMarkedTag = [
+		"engineering",
+		"productie",
+		"montage",
+		"reparatie"
+	].includes(dienst.id);
+	const hideMarkedAccent = [
+		"engineering",
+		"productie",
+		"montage",
+		"reparatie"
+	].includes(dienst.id);
 	const bg = isEven ? "#f4f4f4" : "#fff";
 	const img = dienst.image || FALLBACK_IMAGES$2[index % FALLBACK_IMAGES$2.length];
 	const checkItems = dienst.checklist ? dienst.checklist.split("\n").filter(Boolean) : [];
 	const textBlock = /* @__PURE__ */ jsxs("div", { children: [
-		/* @__PURE__ */ jsx("div", {
+		!hideMarkedTag && /* @__PURE__ */ jsx("div", {
 			style: {
 				display: "inline-block",
 				background: isEven ? "var(--fw-website-primary)" : "#1c1c1c",
@@ -4899,43 +3951,11 @@ function DienstBlock({ dienst, index }) {
 					children: item
 				})]
 			}, i))
-		}),
-		/* @__PURE__ */ jsxs(Link, {
-			to: localizePath(`/diensten/${dienst.id}`),
-			style: {
-				display: "inline-flex",
-				alignItems: "center",
-				gap: "8px",
-				fontFamily: "Arial Black, Arial, sans-serif",
-				fontWeight: 900,
-				fontSize: "13px",
-				textTransform: "uppercase",
-				letterSpacing: "0.5px",
-				color: "#1c1c1c",
-				background: "var(--fw-website-primary)",
-				padding: "14px 28px",
-				textDecoration: "none"
-			},
-			onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-			onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-			children: [t("servicesPage.moreInfo", "MORE INFORMATION"), /* @__PURE__ */ jsx("svg", {
-				width: "14",
-				height: "14",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				children: /* @__PURE__ */ jsx("path", {
-					d: "M5 12h14M12 5l7 7-7 7",
-					stroke: "#1c1c1c",
-					strokeWidth: "2.5",
-					strokeLinecap: "round",
-					strokeLinejoin: "round"
-				})
-			})]
 		})
 	] });
 	const imageBlock = /* @__PURE__ */ jsxs("div", {
 		style: { position: "relative" },
-		children: [/* @__PURE__ */ jsx("div", {
+		children: [!hideMarkedAccent && /* @__PURE__ */ jsx("div", {
 			className: "service-accent",
 			style: {
 				position: "absolute",
@@ -5002,101 +4022,6 @@ function DienstBlock({ dienst, index }) {
 		})]
 	});
 }
-function CtaSection$1() {
-	const { t, localizePath } = useLanguage();
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "80px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "56px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "28px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(20px,2.4vw,30px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 10px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [
-						t("common.startProject", "READY TO"),
-						" ",
-						/* @__PURE__ */ jsx("span", {
-							style: { color: "var(--fw-website-primary)" },
-							children: t("common.startProjectAccent", "GET STARTED?")
-						})
-					]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#999",
-						fontSize: "15px",
-						margin: 0,
-						lineHeight: 1.5
-					},
-					children: t("common.startProjectText", "Send your drawing or contact us - we respond within 24 hours.")
-				})] }), /* @__PURE__ */ jsxs("div", {
-					className: "fw-cta-actions",
-					style: {
-						display: "flex",
-						gap: "16px",
-						flexWrap: "wrap"
-					},
-					children: [/* @__PURE__ */ jsx(Link, {
-						to: localizePath("/contact"),
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#1c1c1c",
-							background: "var(--fw-website-primary)",
-							padding: "16px 32px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-						onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-						children: t("common.getQuote", "REQUEST A QUOTE")
-					}), /* @__PURE__ */ jsx("a", {
-						href: "tel:+31165205617",
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#fff",
-							background: "transparent",
-							border: "2px solid #555",
-							padding: "14px 28px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.borderColor = "var(--fw-website-primary)",
-						onMouseLeave: (e) => e.currentTarget.style.borderColor = "#555",
-						children: t("common.callUs", "CALL US")
-					})]
-				})]
-			})
-		})
-	});
-}
 function DienstenPage() {
 	const { cms } = useCms();
 	useEffect(() => {
@@ -5104,12 +4029,11 @@ function DienstenPage() {
 	}, []);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsx(PageHero$1, {}),
-		/* @__PURE__ */ jsx(IntroStrip$1, {}),
-		(cms.diensten || []).map((dienst, i) => /* @__PURE__ */ jsx(DienstBlock, {
+		(cms.diensten || []).filter((d) => d.id !== "coating").map((dienst, i) => /* @__PURE__ */ jsx(DienstBlock, {
 			dienst,
 			index: i
 		}, dienst.id)),
-		/* @__PURE__ */ jsx(CtaSection$1, {})
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 //#endregion
@@ -5495,7 +4419,7 @@ function DienstHero({ dienst }) {
 									color: "#555",
 									fontSize: "12px"
 								},
-								children: "â€º"
+								children: "›"
 							}),
 							/* @__PURE__ */ jsx(Link, {
 								to: "/diensten",
@@ -5514,7 +4438,7 @@ function DienstHero({ dienst }) {
 									color: "#555",
 									fontSize: "12px"
 								},
-								children: "â€º"
+								children: "›"
 							}),
 							/* @__PURE__ */ jsx("span", {
 								style: {
@@ -5541,7 +4465,7 @@ function DienstHero({ dienst }) {
 								color: "#1c1c1c",
 								padding: "5px 12px"
 							},
-							children: [dienst.nr, " â€” DIENST"]
+							children: [dienst.nr, " — DIENST"]
 						})
 					}),
 					/* @__PURE__ */ jsx("h1", {
@@ -5828,7 +4752,7 @@ function Sidebar({ dienst, allDiensten = [] }) {
 							fontSize: "12px",
 							textTransform: "uppercase",
 							letterSpacing: "0.5px",
-							color: "#1c1c1c",
+							color: "#fff",
 							background: "var(--fw-website-primary)",
 							padding: "14px 20px",
 							textDecoration: "none",
@@ -6096,106 +5020,13 @@ function MeerDiensten({ currentId, allDiensten }) {
 									textTransform: "uppercase",
 									letterSpacing: "0.5px"
 								},
-								children: "MEER INFORMATIE â†’"
+								children: "MEER INFORMATIE →"
 							})
 						]
 					})]
 				}, d.id))
 			})]
 		})]
-	});
-}
-function CtaStrip() {
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "72px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "48px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "24px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(18px, 2.2vw, 26px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 8px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: ["KLAAR VOOR UW ", /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-website-primary)" },
-						children: "PROJECT?"
-					})]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#888",
-						fontSize: "14px",
-						margin: 0
-					},
-					children: "Stuur uw tekening op of bel ons direct â€” wij reageren binnen 24 uur."
-				})] }), /* @__PURE__ */ jsxs("div", {
-					className: "fw-cta-actions",
-					style: {
-						display: "flex",
-						gap: "14px",
-						flexWrap: "wrap"
-					},
-					children: [/* @__PURE__ */ jsx(Link, {
-						to: "/contact",
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#1c1c1c",
-							background: "var(--fw-website-primary)",
-							padding: "16px 32px",
-							textDecoration: "none",
-							display: "inline-block",
-							transition: "background .2s",
-							flexShrink: 0
-						},
-						onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-						onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-						children: "NEEM CONTACT OP"
-					}), /* @__PURE__ */ jsx("a", {
-						href: "tel:+31165205601",
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#fff",
-							background: "transparent",
-							border: "2px solid #555",
-							padding: "14px 28px",
-							textDecoration: "none",
-							display: "inline-block",
-							transition: "border-color .2s",
-							flexShrink: 0
-						},
-						onMouseEnter: (e) => e.currentTarget.style.borderColor = "var(--fw-website-primary)",
-						onMouseLeave: (e) => e.currentTarget.style.borderColor = "#555",
-						children: "BEL ONS"
-					})]
-				})]
-			})
-		})
 	});
 }
 function DienstDetailPage() {
@@ -6226,7 +5057,7 @@ function DienstDetailPage() {
 			currentId: dienst.id,
 			allDiensten
 		}),
-		/* @__PURE__ */ jsx(CtaStrip, {})
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 //#endregion
@@ -6271,6 +5102,10 @@ function CheckIcon() {
 }
 function PageHero() {
 	const { t, localizePath } = useLanguage();
+	const { cms } = useCms();
+	const cmsPage = (cms.pages || []).find((p) => p.key === "sectors") || {};
+	const cmsTitle = cmsPage.heroTitle || "";
+	const cmsText = cmsPage.heroSubtitle || "";
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			position: "relative",
@@ -6285,7 +5120,7 @@ function PageHero() {
 			/* @__PURE__ */ jsx("div", { style: {
 				position: "absolute",
 				inset: 0,
-				backgroundImage: `url(${hero_background_default})`,
+				backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 				backgroundSize: "cover",
 				backgroundPosition: "center right"
 			} }),
@@ -6340,7 +5175,7 @@ function PageHero() {
 							})
 						]
 					}),
-					/* @__PURE__ */ jsxs("h1", {
+					/* @__PURE__ */ jsx("h1", {
 						style: {
 							margin: "0 0 16px 0",
 							fontFamily: "Arial Black, Arial, sans-serif",
@@ -6350,13 +5185,16 @@ function PageHero() {
 							letterSpacing: "-0.5px",
 							textTransform: "uppercase"
 						},
-						children: [/* @__PURE__ */ jsx("span", {
+						children: cmsTitle ? /* @__PURE__ */ jsx("span", {
+							style: { color: "var(--fw-website-primary)" },
+							children: cmsTitle
+						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
 							style: { color: "var(--fw-website-primary)" },
 							children: t("sectorsPage.heroTitle", "STEEL, STAINLESS & ALU ")
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#fff" },
 							children: t("sectorsPage.heroAccent", "FOR EVERY SECTOR")
-						})]
+						})] })
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -6366,7 +5204,7 @@ function PageHero() {
 							lineHeight: 1.6,
 							maxWidth: "540px"
 						},
-						children: t("sectorsPage.heroText", "FerroWorks delivers custom metal solutions for construction, industry, architecture and maritime applications. Always skilled, always tailored.")
+						children: cmsText || t("sectorsPage.heroText", "FerroWorks delivers custom metal solutions for construction, industry, architecture and maritime applications. Always skilled, always tailored.")
 					}),
 					/* @__PURE__ */ jsx("div", { style: {
 						width: "56px",
@@ -6380,68 +5218,6 @@ function PageHero() {
 		]
 	});
 }
-function IntroStrip() {
-	const [ref, vis] = useInView(.15);
-	const { cms } = useCms();
-	const stats = cms.stats || [];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "56px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `.is-sp{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease}.is-sp-on .is-sp{opacity:1;transform:none}` }), /* @__PURE__ */ jsx("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 is-sp-grid " + (vis ? "is-sp-on" : ""),
-			style: {
-				display: "grid",
-				gridTemplateColumns: `repeat(${stats.length},1fr)`,
-				gap: "24px"
-			},
-			children: stats.map((item, i) => /* @__PURE__ */ jsxs("div", {
-				className: "is-sp",
-				style: {
-					borderLeft: "3px solid var(--fw-website-primary)",
-					paddingLeft: "20px",
-					transitionDelay: `${i * .1}s`
-				},
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "clamp(28px,3vw,40px)",
-							color: "var(--fw-website-primary)",
-							lineHeight: 1,
-							letterSpacing: "-0.5px"
-						},
-						children: item.number
-					}),
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							color: "#fff",
-							textTransform: "uppercase",
-							letterSpacing: "0.3px",
-							marginTop: "6px"
-						},
-						children: item.desc.split(" ").slice(0, 2).join(" ")
-					}),
-					/* @__PURE__ */ jsx("div", {
-						style: {
-							fontSize: "12px",
-							color: "#888",
-							marginTop: "4px",
-							lineHeight: 1.4
-						},
-						children: item.desc
-					})
-				]
-			}, i))
-		})]
-	});
-}
 function SectorBlock({ sector, index }) {
 	const [ref, vis] = useInView();
 	const { t, localizePath } = useLanguage();
@@ -6450,21 +5226,7 @@ function SectorBlock({ sector, index }) {
 	const img = sector.image || FALLBACK_IMAGES[index % FALLBACK_IMAGES.length];
 	const checkItems = sector.items ? sector.items.split("\n").filter(Boolean) : [];
 	const textBlock = /* @__PURE__ */ jsxs("div", { children: [
-		/* @__PURE__ */ jsxs("span", {
-			style: {
-				fontFamily: "Arial Black, Arial, sans-serif",
-				fontWeight: 900,
-				fontSize: "11px",
-				color: "var(--fw-website-primary)",
-				textTransform: "uppercase",
-				letterSpacing: "1.5px"
-			},
-			children: [
-				sector.nr,
-				" - ",
-				t("sectorsPage.sectorLabel", "SECTOR")
-			]
-		}),
+		false,
 		/* @__PURE__ */ jsx("h2", {
 			style: {
 				margin: "12px 0 16px 0",
@@ -6517,59 +5279,11 @@ function SectorBlock({ sector, index }) {
 					children: item
 				})]
 			}, i))
-		}),
-		/* @__PURE__ */ jsxs(Link, {
-			to: localizePath("/contact"),
-			style: {
-				display: "inline-flex",
-				alignItems: "center",
-				gap: "8px",
-				fontFamily: "Arial Black, Arial, sans-serif",
-				fontWeight: 900,
-				fontSize: "13px",
-				textTransform: "uppercase",
-				letterSpacing: "0.5px",
-				color: "#1c1c1c",
-				background: "var(--fw-website-primary)",
-				padding: "14px 28px",
-				textDecoration: "none"
-			},
-			onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-			onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-			children: [t("common.getQuote", "REQUEST A QUOTE"), /* @__PURE__ */ jsx("svg", {
-				width: "14",
-				height: "14",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				children: /* @__PURE__ */ jsx("path", {
-					d: "M5 12h14M12 5l7 7-7 7",
-					stroke: "#1c1c1c",
-					strokeWidth: "2.5",
-					strokeLinecap: "round",
-					strokeLinejoin: "round"
-				})
-			})]
 		})
 	] });
-	const imageBlock = /* @__PURE__ */ jsxs("div", {
+	const imageBlock = /* @__PURE__ */ jsx("div", {
 		style: { position: "relative" },
-		children: [/* @__PURE__ */ jsx("div", {
-			className: "sector-accent",
-			style: {
-				position: "absolute",
-				...isEven ? {
-					top: "-16px",
-					right: "-16px"
-				} : {
-					bottom: "-16px",
-					left: "-16px"
-				},
-				width: "72px",
-				height: "72px",
-				background: "var(--fw-website-primary)",
-				zIndex: 0
-			}
-		}), /* @__PURE__ */ jsx("div", {
+		children: /* @__PURE__ */ jsx("div", {
 			style: {
 				position: "relative",
 				zIndex: 1,
@@ -6588,7 +5302,7 @@ function SectorBlock({ sector, index }) {
 					display: "block"
 				}
 			})
-		})]
+		})
 	});
 	return /* @__PURE__ */ jsxs("section", {
 		id: sector.id,
@@ -6620,206 +5334,6 @@ function SectorBlock({ sector, index }) {
 		})]
 	});
 }
-function DienstenBanner() {
-	const [ref, vis] = useInView(.15);
-	const { t, localizePath } = useLanguage();
-	const items = [
-		{
-			title: "Engineering & Ontwerp",
-			to: localizePath("/diensten/engineering")
-		},
-		{
-			title: "Productie in eigen beheer",
-			to: localizePath("/diensten/productie")
-		},
-		{
-			title: "Coating & Afwerking",
-			to: localizePath("/diensten/coating")
-		},
-		{
-			title: "Montage op locatie",
-			to: localizePath("/diensten/montage")
-		},
-		{
-			title: "Reparatie & Onderhoud",
-			to: localizePath("/diensten/reparatie")
-		}
-	];
-	return /* @__PURE__ */ jsxs("section", {
-		style: {
-			background: "#1c1c1c",
-			padding: "72px 0"
-		},
-		children: [/* @__PURE__ */ jsx("style", { children: `.db-card{opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}.db-on .db-card{opacity:1;transform:none}` }), /* @__PURE__ */ jsxs("div", {
-			ref,
-			className: "max-w-7xl mx-auto px-6 md:px-8 " + (vis ? "db-on" : ""),
-			children: [/* @__PURE__ */ jsxs("div", {
-				style: { marginBottom: "40px" },
-				children: [/* @__PURE__ */ jsx("p", {
-					style: {
-						margin: "0 0 10px 0",
-						color: "var(--fw-website-primary)",
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "11px",
-						letterSpacing: "2px",
-						textTransform: "uppercase"
-					},
-					children: t("sectorsPage.relatedEyebrow", "ALSO INTERESTING")
-				}), /* @__PURE__ */ jsxs("h2", {
-					style: {
-						margin: 0,
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(22px,2.6vw,34px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [t("sectorsPage.relatedTitle", "OUR "), /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-website-primary)" },
-						children: t("sectorsPage.relatedAccent", "SERVICES")
-					})]
-				})]
-			}), /* @__PURE__ */ jsx("div", {
-				className: "fw-five-col-grid",
-				style: {
-					display: "grid",
-					gridTemplateColumns: "repeat(5,1fr)",
-					gap: "16px"
-				},
-				children: items.map((item, i) => /* @__PURE__ */ jsxs(Link, {
-					to: item.to,
-					className: "db-card",
-					style: {
-						background: "#252525",
-						padding: "24px 20px",
-						display: "block",
-						textDecoration: "none",
-						borderTop: "3px solid var(--fw-website-primary)",
-						transitionDelay: `${i * .08}s`
-					},
-					onMouseEnter: (e) => e.currentTarget.style.background = "#2e2e2e",
-					onMouseLeave: (e) => e.currentTarget.style.background = "#252525",
-					children: [/* @__PURE__ */ jsx("div", {
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "12.5px",
-							textTransform: "uppercase",
-							color: "#fff",
-							lineHeight: 1.3
-						},
-						children: item.title
-					}), /* @__PURE__ */ jsx("div", {
-						style: {
-							marginTop: "10px",
-							color: "var(--fw-website-primary)",
-							fontSize: "12px"
-						},
-						children: t("sectorsPage.moreInfo", "→ More info")
-					})]
-				}, i))
-			})]
-		})]
-	});
-}
-function CtaSection() {
-	const { t, localizePath } = useLanguage();
-	return /* @__PURE__ */ jsx("section", {
-		style: {
-			background: "#f4f4f4",
-			padding: "80px 0"
-		},
-		children: /* @__PURE__ */ jsx("div", {
-			className: "max-w-7xl mx-auto px-6 md:px-8",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-cta-box",
-				style: {
-					background: "#1c1c1c",
-					padding: "56px 48px",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					flexWrap: "wrap",
-					gap: "28px"
-				},
-				children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h2", {
-					style: {
-						fontFamily: "Arial Black, Arial, sans-serif",
-						fontWeight: 900,
-						fontSize: "clamp(20px,2.4vw,30px)",
-						textTransform: "uppercase",
-						color: "#fff",
-						margin: "0 0 10px 0",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [
-						t("common.startProject", "READY TO"),
-						" ",
-						/* @__PURE__ */ jsx("span", {
-							style: { color: "var(--fw-website-primary)" },
-							children: t("common.startProjectAccent", "GET STARTED?")
-						})
-					]
-				}), /* @__PURE__ */ jsx("p", {
-					style: {
-						color: "#999",
-						fontSize: "15px",
-						margin: 0,
-						lineHeight: 1.5
-					},
-					children: t("common.startProjectText", "Send your drawing or contact us - we respond within 24 hours.")
-				})] }), /* @__PURE__ */ jsxs("div", {
-					className: "fw-cta-actions",
-					style: {
-						display: "flex",
-						gap: "16px",
-						flexWrap: "wrap"
-					},
-					children: [/* @__PURE__ */ jsx(Link, {
-						to: localizePath("/contact"),
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#1c1c1c",
-							background: "var(--fw-website-primary)",
-							padding: "16px 32px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-						onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
-						children: t("common.getQuote", "REQUEST A QUOTE")
-					}), /* @__PURE__ */ jsx("a", {
-						href: "tel:+31165205617",
-						style: {
-							fontFamily: "Arial Black, Arial, sans-serif",
-							fontWeight: 900,
-							fontSize: "13px",
-							textTransform: "uppercase",
-							letterSpacing: "0.5px",
-							color: "#fff",
-							background: "transparent",
-							border: "2px solid #555",
-							padding: "14px 28px",
-							textDecoration: "none",
-							display: "inline-block"
-						},
-						onMouseEnter: (e) => e.currentTarget.style.borderColor = "var(--fw-website-primary)",
-						onMouseLeave: (e) => e.currentTarget.style.borderColor = "#555",
-						children: t("common.callUs", "CALL US")
-					})]
-				})]
-			})
-		})
-	});
-}
 function SectorenPage() {
 	const { cms } = useCms();
 	useEffect(() => {
@@ -6827,12 +5341,10 @@ function SectorenPage() {
 	}, []);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsx(PageHero, {}),
-		/* @__PURE__ */ jsx(IntroStrip, {}),
 		(cms.sectoren || []).map((sector, i) => /* @__PURE__ */ jsx(SectorBlock, {
 			sector,
 			index: i
 		}, sector.id)),
-		/* @__PURE__ */ jsx(DienstenBanner, {}),
 		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
@@ -6844,6 +5356,11 @@ function ManagedContentPage() {
 	const location = useLocation();
 	const page = (cms.pages || []).find((item) => item.path === location.pathname);
 	if (!page) return null;
+	const pdfUrl = page.pdfUrl ? resolveMediaUrl(page.pdfUrl) : "";
+	const pdfLabel = page.pdfLabel || t("managedPage.pdfLabel", "Bekijk document");
+	const pdfDownloadOnly = Boolean(page.pdfDownloadOnly);
+	const isLegalPage = ["privacy", "terms"].includes(page.key);
+	const pdfFilename = pdfUrl ? pdfUrl.split("/").pop() : "";
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsxs("section", {
 			style: {
@@ -6859,7 +5376,7 @@ function ManagedContentPage() {
 				/* @__PURE__ */ jsx("div", { style: {
 					position: "absolute",
 					inset: 0,
-					backgroundImage: `url(${hero_background_default})`,
+					backgroundImage: `url(${cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg"})`,
 					backgroundSize: "cover",
 					backgroundPosition: "center right"
 				} }),
@@ -6948,9 +5465,9 @@ function ManagedContentPage() {
 				background: "#f4f4f4",
 				padding: "80px 0"
 			},
-			children: /* @__PURE__ */ jsx("div", {
+			children: /* @__PURE__ */ jsxs("div", {
 				className: "max-w-5xl mx-auto px-6 md:px-8",
-				children: /* @__PURE__ */ jsx("div", {
+				children: [/* @__PURE__ */ jsx("div", {
 					style: {
 						background: "#fff",
 						padding: "48px",
@@ -6960,7 +5477,103 @@ function ManagedContentPage() {
 						html: page.body || `<p>${t("managedPage.noContent", "No content configured yet.")}</p>`,
 						className: "managed-content-page"
 					})
-				})
+				}), pdfUrl ? /* @__PURE__ */ jsxs("div", {
+					style: {
+						background: "#fff",
+						padding: "28px 32px",
+						boxShadow: "0 10px 35px rgba(0,0,0,0.05)",
+						marginTop: "24px",
+						display: "grid",
+						gap: "20px"
+					},
+					children: [/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "flex",
+							alignItems: "flex-start",
+							justifyContent: "space-between",
+							gap: "16px",
+							flexWrap: "wrap"
+						},
+						children: [/* @__PURE__ */ jsxs("div", {
+							style: {
+								display: "grid",
+								gap: "8px"
+							},
+							children: [
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										fontFamily: "Arial Black, Arial, sans-serif",
+										fontSize: "12px",
+										textTransform: "uppercase",
+										color: "#1c1c1c",
+										marginBottom: "2px"
+									},
+									children: isLegalPage ? "Officieel document" : "Document"
+								}),
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										fontSize: "14px",
+										color: "#666",
+										lineHeight: 1.7
+									},
+									children: pdfDownloadOnly ? t("managedPage.pdfDownloadDescription", "Download the attached PDF document for this page.") : t("managedPage.pdfDescription", "Open or download the attached PDF document for this page.")
+								}),
+								/* @__PURE__ */ jsx("div", {
+									style: {
+										fontSize: "12px",
+										color: "#999",
+										wordBreak: "break-all"
+									},
+									children: pdfFilename
+								})
+							]
+						}), /* @__PURE__ */ jsx("div", {
+							style: {
+								display: "flex",
+								gap: "10px",
+								flexWrap: "wrap"
+							},
+							children: /* @__PURE__ */ jsx("a", {
+								href: pdfUrl,
+								target: "_blank",
+								rel: "noreferrer",
+								style: {
+									display: "inline-flex",
+									alignItems: "center",
+									justifyContent: "center",
+									padding: "12px 22px",
+									borderRadius: "999px",
+									background: "var(--fw-website-primary)",
+									color: "var(--fw-website-secondary)",
+									textDecoration: "none",
+									fontWeight: 800,
+									fontSize: "13px",
+									letterSpacing: "0.4px",
+									textTransform: "uppercase",
+									whiteSpace: "nowrap"
+								},
+								children: pdfLabel
+							})
+						})]
+					}), !pdfDownloadOnly ? /* @__PURE__ */ jsx("div", {
+						style: {
+							border: "1px solid #ececec",
+							borderRadius: "10px",
+							overflow: "hidden",
+							background: "#f9f9f9"
+						},
+						children: /* @__PURE__ */ jsx("iframe", {
+							src: pdfUrl,
+							title: `${page.name} PDF`,
+							style: {
+								width: "100%",
+								minHeight: "720px",
+								border: "none",
+								display: "block"
+							}
+						})
+					}) : null]
+				}) : null]
 			})
 		}),
 		/* @__PURE__ */ jsx("style", { children: `
@@ -6989,14 +5602,45 @@ function ManagedContentPage() {
 }
 //#endregion
 //#region src/seo/RouteSeo.jsx
+function guessFaviconMime(url) {
+	const lower = url.toLowerCase().split("?")[0];
+	if (lower.endsWith(".svg")) return "image/svg+xml";
+	if (lower.endsWith(".ico")) return "image/x-icon";
+	if (lower.endsWith(".png")) return "image/png";
+	if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+	if (lower.endsWith(".webp")) return "image/webp";
+	return "image/x-icon";
+}
+function absoluteUrl(value, origin) {
+	if (!value) return "";
+	if (/^https?:\/\//i.test(value)) return value;
+	return `${origin}${value.startsWith("/") ? value : `/${value}`}`;
+}
+function applyFavicon(faviconUrl) {
+	const links = Array.from(document.head.querySelectorAll("link[rel~=\"icon\"]"));
+	if (!faviconUrl) return;
+	const resolved = resolveMediaUrl(faviconUrl);
+	if (!resolved) return;
+	let link = links[0];
+	if (!link) {
+		link = document.createElement("link");
+		link.setAttribute("rel", "icon");
+		document.head.appendChild(link);
+	}
+	link.setAttribute("type", guessFaviconMime(resolved));
+	link.setAttribute("href", resolved);
+	links.slice(1).forEach((extra) => extra.remove());
+}
 function upsertMeta(name, value, property = false) {
-	if (!value) return;
 	const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
 	let element = document.head.querySelector(selector);
+	if (!value) {
+		element?.remove();
+		return;
+	}
 	if (!element) {
 		element = document.createElement("meta");
-		if (property) element.setAttribute("property", name);
-		else element.setAttribute("name", name);
+		element.setAttribute(property ? "property" : "name", name);
 		document.head.appendChild(element);
 	}
 	element.setAttribute("content", value);
@@ -7023,72 +5667,181 @@ function upsertAlternate(locale, href) {
 }
 function syncAlternateLinks(activeLocales, origin, canonicalPath) {
 	const allowed = new Set([...activeLocales, "x-default"]);
-	Array.from(document.head.querySelectorAll("link[rel=\"alternate\"][hreflang]")).forEach((link) => {
-		const locale = link.getAttribute("hreflang");
-		if (locale && !allowed.has(locale)) link.remove();
+	document.head.querySelectorAll("link[rel=\"alternate\"][hreflang]").forEach((link) => {
+		if (!allowed.has(link.getAttribute("hreflang"))) link.remove();
 	});
-	activeLocales.forEach((locale) => {
-		upsertAlternate(locale, `${origin}${localizePath(canonicalPath, locale)}`);
-	});
+	activeLocales.forEach((locale) => upsertAlternate(locale, `${origin}${localizePath(canonicalPath, locale)}`));
 	upsertAlternate("x-default", `${origin}${localizePath(canonicalPath, "nl")}`);
+}
+function syncStructuredData(items) {
+	document.head.querySelectorAll("script[data-fw-seo]").forEach((script) => script.remove());
+	items.filter(Boolean).forEach((item) => {
+		const script = document.createElement("script");
+		script.type = "application/ld+json";
+		script.dataset.fwSeo = "true";
+		script.textContent = JSON.stringify(item).replace(/</g, "\\u003c");
+		document.head.appendChild(script);
+	});
+}
+function findSeoOverride(cms, path) {
+	const normalized = normalizePathname(path);
+	return (cms.seoSettings?.pages || []).find((item) => normalizePathname(item.path || "/") === normalized) || {};
+}
+function getPageContent(cms, canonicalPath, actualPath, site) {
+	const pageConfig = (cms.pages || []).find((item) => [
+		actualPath,
+		canonicalPath,
+		localizePath(canonicalPath, "nl")
+	].includes(normalizePathname(item.path || "/")));
+	let title = pageConfig?.metaTitle || site.metaTitle || site.naam || "FerroWorks";
+	let description = pageConfig?.metaDescription || site.metaDesc || "";
+	let image = "";
+	let schemaType = "WebPage";
+	let ogType = "website";
+	if (canonicalPath === "/over-ons") {
+		title = pageConfig?.metaTitle || `Over Ons | ${site.naam || "FerroWorks"}`;
+		description = pageConfig?.metaDescription || cms.overOns?.verhaal?.tekst1 || description;
+		schemaType = "AboutPage";
+	} else if (canonicalPath === "/diensten") title = pageConfig?.metaTitle || `Diensten | ${site.naam || "FerroWorks"}`;
+	else if (canonicalPath.startsWith("/diensten/")) {
+		const slug = canonicalPath.split("/").pop();
+		const service = (cms.diensten || []).find((item) => item.id === slug);
+		title = service?.seoTitle || `${service?.title || "Dienst"} | ${site.naam || "FerroWorks"}`;
+		description = service?.seoDescription || service?.excerpt || description;
+		image = service?.image || "";
+		schemaType = "Service";
+	} else if (canonicalPath === "/sectoren") title = pageConfig?.metaTitle || `Sectoren | ${site.naam || "FerroWorks"}`;
+	else if (canonicalPath === "/blog") title = pageConfig?.metaTitle || `Blog | ${site.naam || "FerroWorks"}`;
+	else if (canonicalPath.startsWith("/blog/")) {
+		const slug = canonicalPath.split("/").pop();
+		const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
+		title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
+		description = post?.seoDescription || post?.excerpt || description;
+		image = post?.image || "";
+		schemaType = "Article";
+		ogType = "article";
+	} else if (canonicalPath === "/contact") {
+		title = pageConfig?.metaTitle || `Contact | ${site.naam || "FerroWorks"}`;
+		description = pageConfig?.metaDescription || cms.contact?.hero?.subtitle || description;
+		schemaType = "ContactPage";
+	}
+	return {
+		title,
+		description,
+		image,
+		schemaType,
+		ogType,
+		indexed: pageConfig?.isIndexed !== false
+	};
 }
 function RouteSeo() {
 	const { cms } = useCms();
-	const location = useLocation();
-	const site = cms.site || {};
-	const path = location.pathname;
+	const path = normalizePathname(useLocation().pathname);
 	useEffect(() => {
 		const origin = window.location.origin;
 		const canonicalPath = getCanonicalPathname(path);
-		const pageConfig = (cms.pages || []).find((item) => item.path === path);
-		let title = site.metaTitle || site.naam || "FerroWorks";
-		let description = site.metaDesc || "";
-		if (pageConfig?.metaTitle) {
-			title = pageConfig.metaTitle;
-			description = pageConfig.metaDescription || description;
-		} else if (canonicalPath === "/over-ons") {
-			title = `Over Ons | ${site.naam || "FerroWorks"}`;
-			description = cms.overOns?.verhaal?.tekst1 || description;
-		} else if (canonicalPath === "/diensten") {
-			title = `Diensten | ${site.naam || "FerroWorks"}`;
-			description = "Engineering, productie, coating, montage en onderhoud voor maatwerk metaalprojecten.";
-		} else if (canonicalPath.startsWith("/diensten/")) {
-			const slug = canonicalPath.split("/").pop();
-			const service = (cms.diensten || []).find((item) => item.id === slug);
-			title = service?.seoTitle || `${service?.title || "Dienst"} | ${site.naam || "FerroWorks"}`;
-			description = service?.seoDescription || service?.excerpt || description;
-		} else if (canonicalPath === "/sectoren") {
-			title = `Sectoren | ${site.naam || "FerroWorks"}`;
-			description = "Metaalmaatwerk voor bouw, industrie, architectuur en maritieme toepassingen.";
-		} else if (canonicalPath === "/blog") {
-			title = `Blog | ${site.naam || "FerroWorks"}`;
-			description = "Kennisartikelen, projectverhalen en technische inzichten van FerroWorks.";
-		} else if (canonicalPath.startsWith("/blog/")) {
-			const slug = canonicalPath.split("/").pop();
-			const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
-			title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
-			description = post?.seoDescription || post?.excerpt || description;
+		const site = cms.site || {};
+		const website = cms.websiteSettings || {};
+		const global = cms.seoSettings?.global || {};
+		const override = findSeoOverride(cms, path);
+		const fallback = getPageContent(cms, canonicalPath, path, site);
+		const automaticTitle = global.titleSeparator && global.titleSeparator !== "|" ? fallback.title.replace(/\s\|\s(?=[^|]+$)/, ` ${global.titleSeparator} `) : fallback.title;
+		const title = override.metaTitle || automaticTitle;
+		const description = override.metaDescription || fallback.description;
+		const canonical = absoluteUrl(override.canonicalUrl || path, origin);
+		const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), origin);
+		const robots = `${(override.robotsIndex ?? fallback.indexed) === false ? "noindex" : "index"}, ${override.robotsFollow === false ? "nofollow" : "follow"}`;
+		const schemaType = override.schemaType || fallback.schemaType;
+		const socialTitle = override.ogTitle || title;
+		const socialDescription = override.ogDescription || description;
+		const organizationName = global.organizationName || site.naam || "FerroWorks";
+		const siteUrl = site.website?.startsWith("http") ? site.website : origin;
+		const structuredData = [];
+		if (path === "/") {
+			structuredData.push({
+				"@context": "https://schema.org",
+				"@type": global.organizationType || "Organization",
+				name: organizationName,
+				url: siteUrl,
+				logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), origin) || void 0,
+				email: site.email || void 0,
+				telephone: site.tel || void 0,
+				address: site.adres || void 0,
+				sameAs: [
+					site.linkedin,
+					site.instagram,
+					site.facebook
+				].filter(Boolean)
+			});
+			structuredData.push({
+				"@context": "https://schema.org",
+				"@type": "WebSite",
+				name: organizationName,
+				url: siteUrl
+			});
 		}
+		if (schemaType && schemaType !== "None") {
+			const pageSchema = {
+				"@context": "https://schema.org",
+				"@type": schemaType,
+				name: title,
+				headline: schemaType === "Article" ? title : void 0,
+				description,
+				url: canonical,
+				image: ogImage || void 0,
+				provider: schemaType === "Service" ? {
+					"@type": global.organizationType || "Organization",
+					name: organizationName
+				} : void 0,
+				publisher: schemaType === "Article" ? {
+					"@type": "Organization",
+					name: organizationName
+				} : void 0
+			};
+			structuredData.push(pageSchema);
+		}
+		if (path !== "/") structuredData.push({
+			"@context": "https://schema.org",
+			"@type": "BreadcrumbList",
+			itemListElement: [{
+				"@type": "ListItem",
+				position: 1,
+				name: "Home",
+				item: origin
+			}, {
+				"@type": "ListItem",
+				position: 2,
+				name: title,
+				item: canonical
+			}]
+		});
 		document.title = title;
 		upsertMeta("description", description);
-		upsertMeta("og:title", title, true);
-		upsertMeta("og:description", description, true);
-		upsertMeta("og:url", `${origin}${path}`, true);
-		upsertCanonical(`${origin}${path}`);
-		syncAlternateLinks(getActiveLocales(cms.websiteSettings || {}), origin, canonicalPath);
-		const website = cms.websiteSettings || {};
+		upsertMeta("keywords", override.focusKeyword || "");
+		upsertMeta("robots", robots);
+		upsertMeta("google-site-verification", global.googleVerification || "");
+		upsertMeta("msvalidate.01", global.bingVerification || "");
+		upsertMeta("og:title", socialTitle, true);
+		upsertMeta("og:description", socialDescription, true);
+		upsertMeta("og:type", fallback.ogType, true);
+		upsertMeta("og:url", canonical, true);
+		upsertMeta("og:image", ogImage, true);
+		upsertMeta("og:site_name", organizationName, true);
+		upsertMeta("twitter:card", ogImage ? "summary_large_image" : "summary");
+		upsertMeta("twitter:title", socialTitle);
+		upsertMeta("twitter:description", socialDescription);
+		upsertMeta("twitter:image", ogImage);
+		upsertMeta("twitter:site", global.twitterUsername || "");
+		upsertCanonical(canonical);
+		syncAlternateLinks(getActiveLocales(website), origin, canonicalPath);
+		syncStructuredData(structuredData);
+		applyFavicon(website.faviconImage || "");
 		if (website.googleAnalyticsId && typeof window.gtag === "function") window.gtag("config", website.googleAnalyticsId, {
 			page_path: path,
 			page_location: `${origin}${path}`
 		});
 		if (website.metaPixelId && typeof window.fbq === "function") window.fbq("track", "PageView");
-	}, [
-		cms,
-		path,
-		site.metaDesc,
-		site.metaTitle,
-		site.naam
-	]);
+	}, [cms, path]);
 	return null;
 }
 //#endregion
@@ -7245,7 +5998,7 @@ function ThemeStyles() {
 }
 //#endregion
 //#region src/App.jsx
-var AdminPage = lazy(() => import("./assets/admin-Bp1cyg8M.js").then((n) => n.t));
+var AdminPage = lazy(() => import("./assets/admin-DG6lHxKs.js").then((n) => n.t));
 function AdminRoute() {
 	return /* @__PURE__ */ jsx(Suspense, {
 		fallback: /* @__PURE__ */ jsx("div", {
@@ -7271,24 +6024,37 @@ function HomePage() {
 		/* @__PURE__ */ jsx(WatFernaSection, {}),
 		/* @__PURE__ */ jsx(ClientLogosSection, {}),
 		/* @__PURE__ */ jsx(WatOnsAndersMaakt, {}),
-		/* @__PURE__ */ jsx(StatsSection, {}),
 		/* @__PURE__ */ jsx(OnzeSectoren, {}),
 		/* @__PURE__ */ jsx(ProjectenSlider, {}),
 		/* @__PURE__ */ jsx(UwProjectSection, {}),
-		/* @__PURE__ */ jsx(FaqSection, {})
+		/* @__PURE__ */ jsx(FaqSection, {}),
+		/* @__PURE__ */ jsx(CtaSection, {})
 	] });
 }
 function PublicLayout() {
 	const { cms } = useCms();
 	const location = useLocation();
-	if (!isLocalizationEnabled(cms.websiteSettings || {}) && getLocaleFromPathname(location.pathname) !== "nl") return /* @__PURE__ */ jsx(Navigate, {
+	const localizationEnabled = isLocalizationEnabled(cms.websiteSettings || {});
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+		window.scrollTo({
+			top: 0,
+			left: 0,
+			behavior: "instant"
+		});
+	}, [location.pathname]);
+	if (!localizationEnabled && getLocaleFromPathname(location.pathname) !== "nl") return /* @__PURE__ */ jsx(Navigate, {
 		to: localizePath(getCanonicalPathname(location.pathname), "nl"),
 		replace: true
 	});
 	return /* @__PURE__ */ jsxs(Fragment, { children: [
 		/* @__PURE__ */ jsx(RouteSeo, {}),
 		/* @__PURE__ */ jsx(Navbar, {}),
-		/* @__PURE__ */ jsx(Outlet, {}),
+		/* @__PURE__ */ jsx("main", {
+			className: "fw-page",
+			children: /* @__PURE__ */ jsx(Outlet, {})
+		}, location.pathname),
 		/* @__PURE__ */ jsx(Footer, {})
 	] });
 }

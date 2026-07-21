@@ -405,6 +405,21 @@ export const DEFAULT_CMS = {
     { key: "terms", name: "Algemene Voorwaarden", path: "/algemene-voorwaarden", metaTitle: "Algemene Voorwaarden | FerroWorks", metaDescription: "De algemene voorwaarden van FerroWorks.", heroTitle: "ALGEMENE VOORWAARDEN", heroSubtitle: "De voorwaarden die van toepassing zijn op offertes, leveringen en opdrachten.", body: "<h2>1. Toepasselijkheid</h2><p>Deze voorwaarden zijn van toepassing op alle offertes, overeenkomsten en leveringen van FerroWorks.</p><h2>2. Offertes en opdrachten</h2><p>Offertes zijn vrijblijvend tenzij uitdrukkelijk anders vermeld. Een opdracht komt tot stand na schriftelijke bevestiging.</p><h2>3. Levering en uitvoering</h2><p>Opgegeven levertijden zijn indicatief. FerroWorks spant zich in om afspraken zorgvuldig na te komen.</p><h2>4. Betaling</h2><p>Facturen dienen te worden voldaan binnen de overeengekomen betaaltermijn. Bij overschrijding kunnen aanvullende kosten in rekening worden gebracht.</p><h2>5. Aansprakelijkheid</h2><p>Onze aansprakelijkheid is beperkt tot directe schade en tot het bedrag dat in het betreffende geval door onze verzekering wordt gedekt of anderszins contractueel is overeengekomen.</p>", isIndexed: true },
   ],
 
+  seoSettings: {
+    global: {
+      titleSeparator: "|",
+      defaultOgImage: "",
+      twitterUsername: "",
+      organizationType: "Organization",
+      organizationName: "FerroWorks",
+      organizationLogo: "",
+      googleVerification: "",
+      bingVerification: "",
+      defaultChangefreq: "weekly",
+      defaultPriority: "0.5",
+    },
+    pages: [],
+  },
   websiteSettings: {
     robotsText: "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml",
     extraHeadHtml: "",

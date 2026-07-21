@@ -66,12 +66,12 @@ function ensureLeadingSlash(pathname) {
 	if (!pathname) return "/";
 	return pathname.startsWith("/") ? pathname : `/${pathname}`;
 }
-function trimTrailingSlash(pathname) {
+function trimTrailingSlash$1(pathname) {
 	if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
 	return pathname;
 }
 function normalizePathname(pathname) {
-	return trimTrailingSlash(ensureLeadingSlash(pathname));
+	return trimTrailingSlash$1(ensureLeadingSlash(pathname));
 }
 function getLocaleFromPathname(pathname) {
 	const normalized = normalizePathname(pathname);
@@ -84,7 +84,7 @@ function getCanonicalPathname(pathname) {
 		if (normalized === entry.localizedBasePath) return entry.canonicalBasePath;
 		if (normalized.startsWith(`${entry.localizedBasePath}/`)) {
 			const suffix = normalized.slice(entry.localizedBasePath.length);
-			return trimTrailingSlash(`${entry.canonicalBasePath}${suffix}`);
+			return trimTrailingSlash$1(`${entry.canonicalBasePath}${suffix}`);
 		}
 	}
 	return normalized;
@@ -92,11 +92,12 @@ function getCanonicalPathname(pathname) {
 function localizePath(pathname, locale = "nl") {
 	const safeLocale = LOCALE_SET.has(locale) ? locale : "nl";
 	const canonicalPath = getCanonicalPathname(pathname);
-	for (const basePath of CANONICAL_BASES) if (canonicalPath === basePath || canonicalPath.startsWith(`${basePath}/`)) return trimTrailingSlash(`${LOCALIZED_ROUTE_MAP[basePath]?.[safeLocale] ?? LOCALIZED_ROUTE_MAP[basePath]?.["nl"] ?? basePath}${canonicalPath.slice(basePath.length)}`) || "/";
+	for (const basePath of CANONICAL_BASES) if (canonicalPath === basePath || canonicalPath.startsWith(`${basePath}/`)) return trimTrailingSlash$1(`${LOCALIZED_ROUTE_MAP[basePath]?.[safeLocale] ?? LOCALIZED_ROUTE_MAP[basePath]?.["nl"] ?? basePath}${canonicalPath.slice(basePath.length)}`) || "/";
 	if (safeLocale === "nl") return canonicalPath;
 	return canonicalPath === "/" ? `/${safeLocale}` : `/${safeLocale}${canonicalPath}`;
 }
 //#endregion
+//#region src/i18n/content-localization.js
 function isPlainObject(value) {
 	return value && typeof value === "object" && !Array.isArray(value);
 }
@@ -478,9 +479,9 @@ function localizeCmsContent(cms, locale = "nl") {
 }
 //#endregion
 //#region src/api/client.js
-var API_BASE = "http://localhost:4000";
+var API_BASE$1 = "https://feroworks-server.vercel.app";
 async function request(path, options = {}) {
-	const response = await fetch(`${API_BASE}${path}`, {
+	const response = await fetch(`${API_BASE$1}${path}`, {
 		credentials: "include",
 		headers: {
 			...options.body instanceof FormData ? {} : { "Content-Type": "application/json" },
@@ -557,7 +558,7 @@ var translations = {
 			overOns: "Over ons",
 			diensten: "Diensten",
 			sectoren: "Sectoren",
-			blog: "Blog",
+			blog: "Projecten",
 			contact: "Contact",
 			cta: "NEEM CONTACT OP",
 			brandTagline: "metaalwerk",
@@ -577,7 +578,7 @@ var translations = {
 			loading: "Laden..."
 		},
 		footer: {
-			rights: "© FerroWorks. All Rights Reserved | Marketing door",
+			rights: "© FerroWorks. All Rights Reserved",
 			vacancies: "VACATURES",
 			machinePark: "MACHINEPARK",
 			privacy: "PRIVACY POLICY",
@@ -707,7 +708,7 @@ var translations = {
 				},
 				{
 					code: "EN-1090",
-					label: "Staal- en aluminiumconstructies"
+					label: "Staalconstructies"
 				},
 				{
 					code: "CE",
@@ -1002,7 +1003,7 @@ var DEFAULT_CMS = {
 		tagline: "Metaalmaatwerk",
 		tel: "+31 (0)165 205 617",
 		email: "info@ferroworks.nl",
-		adres: "Havendijk 12, 4701 LH Roosendaal",
+		adres: "Rijneveld 83a, 2771 XW Boskoop, Netherlands",
 		kvk: "12345678",
 		btw: "NL123456789B01",
 		website: "www.ferroworks.nl",
@@ -1016,7 +1017,7 @@ var DEFAULT_CMS = {
 		line1: "VORMGEVERS IN METAAL.",
 		line2: "VAN ONTWERP TOT MONTAGE.",
 		subtitle: "FerroWorks begeleidt metaalprojecten van ontwerp en engineering\ntot productie en montage. Specialist in Staal, RVS & Aluminium.",
-		cta: "STUUR UW TEKENING OP",
+		cta: "NEEM CONTACT OP",
 		ctaLink: "/contact",
 		checkItems: [
 			"Ruim 15 jaar ervaring",
@@ -1116,6 +1117,51 @@ var DEFAULT_CMS = {
 			a: "De levertijd van 2 tot 4 weken is een belofte, geen schatting. Doordat alles in eigen werkplaats gebeurt, hebben we volledige controle over planning en kwaliteit. Bij urgente projecten denken we graag mee."
 		}
 	],
+	clientLogos: { items: [
+		{
+			alt: "Scope",
+			image: null
+		},
+		{
+			alt: "Donker Groep",
+			image: null
+		},
+		{
+			alt: "Van der Plas",
+			image: null
+		},
+		{
+			alt: "Rondeltap Tuinen",
+			image: null
+		},
+		{
+			alt: "Ivens",
+			image: null
+		},
+		{
+			alt: "VolkerWessels",
+			image: null
+		}
+	] },
+	sectorenHighlight: {
+		title: "ONZE SECTOREN",
+		subtitle: "MAATWERK VOOR ELKE SECTOR",
+		cardCtaLabel: "LEES MEER",
+		cardCtaLink: "/sectoren",
+		bottomCtaLabel: "MEER INFORMATIE",
+		bottomCtaLink: "/sectoren"
+	},
+	uwProject: {
+		titleAccent: "UW PROJECT IN",
+		titleMain: "GOEDE HANDEN",
+		text1: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, één partner voor het volledige traject.",
+		text2: "Van ontwerp en engineering tot productie, coating en montage op locatie. Specialist in maatwerk staal, RVS en aluminium projecten voor industrie, bouw, architectuur en maritiem.",
+		ctaLabel: "NEEM CONTACT OP",
+		ctaLink: "/contact",
+		image1: null,
+		image2: null,
+		image3: null
+	},
 	overOns: {
 		verhaal: {
 			title1: "GEBOUWD OP",
@@ -1347,7 +1393,7 @@ var DEFAULT_CMS = {
 			title2: "CONTACT OP",
 			subtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur."
 		},
-		adres: "Havendijk 12, 4701 LH Roosendaal",
+		adres: "Rijneveld 83a, 2771 XW Boskoop, Netherlands",
 		tel: "+31 (0)165 205 617",
 		email: "info@ferroworks.nl",
 		openingstijden: "Ma–Vr: 07:30 – 17:00",
@@ -1443,9 +1489,26 @@ var DEFAULT_CMS = {
 			isIndexed: true
 		}
 	],
+	seoSettings: {
+		global: {
+			titleSeparator: "|",
+			defaultOgImage: "",
+			twitterUsername: "",
+			organizationType: "Organization",
+			organizationName: "FerroWorks",
+			organizationLogo: "",
+			googleVerification: "",
+			bingVerification: "",
+			defaultChangefreq: "weekly",
+			defaultPriority: "0.5"
+		},
+		pages: []
+	},
 	websiteSettings: {
 		robotsText: "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml",
 		extraHeadHtml: "",
+		logoImage: "",
+		faviconImage: "",
 		defaultOgImage: "",
 		googleAnalyticsId: "",
 		googleTagManagerId: "",
@@ -1462,6 +1525,24 @@ var DEFAULT_CMS = {
 	}
 };
 //#endregion
+//#region src/utils/media.js
+var API_BASE = "https://feroworks-server.vercel.app";
+function trimTrailingSlash(value) {
+	return value.endsWith("/") ? value.slice(0, -1) : value;
+}
+function resolveMediaUrl(value) {
+	if (!value || typeof value !== "string") return value || "";
+	if (/^https?:\/\//i.test(value) || value.startsWith("data:") || value.startsWith("blob:")) return value;
+	if (value.startsWith("/")) return `${trimTrailingSlash(API_BASE)}${value}`;
+	return value;
+}
+function resolveCmsMedia(value) {
+	if (Array.isArray(value)) return value.map(resolveCmsMedia);
+	if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, entryValue]) => [key, resolveCmsMedia(entryValue)]));
+	if (typeof value === "string" && value.startsWith("/uploads/")) return resolveMediaUrl(value);
+	return value;
+}
+//#endregion
 //#region src/cms/CmsContext.jsx
 var CmsContext = createContext(null);
 function deepMerge(defaults, saved) {
@@ -1473,13 +1554,13 @@ function deepMerge(defaults, saved) {
 function CmsProvider({ children, initialCms = null }) {
 	const { language } = useLanguage();
 	const isAdminRoute = useLocation().pathname.startsWith("/admin");
-	const [rawCms, setRawCms] = useState(() => deepMerge(DEFAULT_CMS, initialCms || {}));
+	const [rawCms, setRawCms] = useState(() => resolveCmsMedia(deepMerge(DEFAULT_CMS, initialCms || {})));
 	const [loading, setLoading] = useState(!initialCms);
 	const [error, setError] = useState("");
 	const refreshCms = async () => {
 		setLoading(true);
 		try {
-			setRawCms(deepMerge(DEFAULT_CMS, await api.getCms()));
+			setRawCms(resolveCmsMedia(deepMerge(DEFAULT_CMS, await api.getCms())));
 			setError("");
 		} catch (err) {
 			setRawCms(DEFAULT_CMS);
@@ -1494,7 +1575,7 @@ function CmsProvider({ children, initialCms = null }) {
 	const updateCms = async (key, value) => {
 		try {
 			await api.updateSection(key, value);
-			setRawCms((prev) => ({
+			setRawCms((prev) => resolveCmsMedia({
 				...prev,
 				[key]: value
 			}));
@@ -1542,6 +1623,76 @@ function useCms() {
 	return ctx;
 }
 //#endregion
+//#region src/components/BrandLogo.jsx
+function BrandLogo({ variant = "header" }) {
+	const { cms } = useCms();
+	const site = cms.site || {};
+	const logoImage = resolveMediaUrl((cms.websiteSettings || {}).logoImage || "");
+	const brandName = site.naam || "FerroWorks";
+	const tagline = site.tagline || "Metaalmaatwerk";
+	if (variant === "footer") return /* @__PURE__ */ jsx("img", {
+		src: logoImage || "/whitelogo.png",
+		alt: brandName,
+		style: {
+			height: "42px",
+			width: "auto",
+			maxWidth: "240px",
+			objectFit: "contain",
+			display: "block"
+		}
+	});
+	if (logoImage) return /* @__PURE__ */ jsx("img", {
+		src: logoImage,
+		alt: brandName,
+		style: {
+			height: "38px",
+			width: "auto",
+			maxWidth: "220px",
+			objectFit: "contain",
+			display: "block"
+		}
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "flex items-center gap-2 shrink-0",
+		style: { maxWidth: "calc(100% - 56px)" },
+		children: [/* @__PURE__ */ jsxs("svg", {
+			width: "36",
+			height: "36",
+			viewBox: "0 0 36 36",
+			fill: "none",
+			xmlns: "http://www.w3.org/2000/svg",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ jsx("rect", {
+				width: "36",
+				height: "36",
+				rx: "4",
+				fill: "var(--fw-website-primary)"
+			}), /* @__PURE__ */ jsx("path", {
+				d: "M7 28 L11 14 L16 22 L21 14 L25 28",
+				stroke: "#1a1a1a",
+				strokeWidth: "2.5",
+				fill: "none",
+				strokeLinejoin: "round"
+			})]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "flex flex-col leading-none",
+			children: [/* @__PURE__ */ jsxs("div", {
+				className: "flex items-baseline",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "site-title text-[24px] font-black text-gray-900 tracking-tight",
+					children: "FERRO"
+				}), /* @__PURE__ */ jsx("span", {
+					className: "site-title text-[24px] font-black tracking-tight theme-primary-text",
+					children: "WORKS"
+				})]
+			}), /* @__PURE__ */ jsx("span", {
+				className: "text-[13px] italic text-gray-500 font-normal",
+				children: tagline
+			})]
+		})]
+	});
+}
+//#endregion
 //#region src/assets/hero-background.jpeg
 var hero_background_default = "/assets/hero-background-a4nmQpHQ.jpeg";
 //#endregion
@@ -1587,40 +1738,17 @@ function HeroBanner() {
 					paddingBottom: "60px"
 				},
 				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "hidden md:block",
-						style: {
-							position: "absolute",
-							top: "0px",
-							right: "32px"
-						},
-						children: /* @__PURE__ */ jsxs("svg", {
-							width: "96",
-							height: "108",
-							viewBox: "0 0 102 115",
-							fill: "none",
-							xmlns: "http://www.w3.org/2000/svg",
-							children: [
-								/* @__PURE__ */ jsx("path", {
-									d: "M13 13H56V28H28V87H13V13Z",
-									stroke: "var(--fw-website-primary)",
-									strokeWidth: "7"
-								}),
-								/* @__PURE__ */ jsx("path", {
-									d: "M89 102H46V87H74V28H89V102Z",
-									stroke: "var(--fw-website-primary)",
-									strokeWidth: "7"
-								}),
-								/* @__PURE__ */ jsx("path", {
-									d: "M28 28H46V68H56V28H74",
-									stroke: "var(--fw-website-primary)",
-									strokeWidth: "7",
-									fill: "none"
-								})
-							]
-						})
-					}),
+					/* @__PURE__ */ jsx("style", { children: `
+          .hero-h1 { animation: fw-fade-up .7s cubic-bezier(.22,1,.36,1) .05s both; }
+          .hero-h2 { animation: fw-fade-up .7s cubic-bezier(.22,1,.36,1) .18s both; }
+          .hero-sub { animation: fw-fade-up .65s cubic-bezier(.22,1,.36,1) .32s both; }
+          .hero-div { animation: fw-fade-in .5s ease .44s both; }
+          .hero-checks { animation: fw-fade-up .6s cubic-bezier(.22,1,.36,1) .5s both; }
+          .hero-cta { animation: fw-scale-in .55s cubic-bezier(.22,1,.36,1) .62s both; }
+          .hero-bg { animation: fw-scale-in 1.2s cubic-bezier(.22,1,.36,1) 0s both; transform-origin: center; }
+        ` }),
 					/* @__PURE__ */ jsx("h1", {
+						className: "hero-h1",
 						style: {
 							margin: 0,
 							padding: 0,
@@ -1635,6 +1763,7 @@ function HeroBanner() {
 						children: hero.line1
 					}),
 					/* @__PURE__ */ jsx("h2", {
+						className: "hero-h2",
 						style: {
 							margin: 0,
 							padding: 0,
@@ -1649,6 +1778,7 @@ function HeroBanner() {
 						children: hero.line2
 					}),
 					/* @__PURE__ */ jsx("p", {
+						className: "hero-sub",
 						style: {
 							marginTop: "32px",
 							marginBottom: "32px",
@@ -1660,12 +1790,15 @@ function HeroBanner() {
 						},
 						children: hero.subtitle.split("\n").map((line, i) => /* @__PURE__ */ jsxs("span", { children: [line, i < hero.subtitle.split("\n").length - 1 && /* @__PURE__ */ jsx("br", {})] }, i))
 					}),
-					/* @__PURE__ */ jsx("div", { style: {
-						width: "100%",
-						height: "1px",
-						backgroundColor: "rgba(255,255,255,0.18)",
-						marginBottom: "22px"
-					} }),
+					/* @__PURE__ */ jsx("div", {
+						className: "hero-div",
+						style: {
+							width: "100%",
+							height: "1px",
+							backgroundColor: "rgba(255,255,255,0.18)",
+							marginBottom: "22px"
+						}
+					}),
 					/* @__PURE__ */ jsx("div", {
 						className: "grid grid-cols-2 md:grid-cols-4 hero-checks",
 						style: {
@@ -1706,12 +1839,13 @@ function HeroBanner() {
 						}, i))
 					}),
 					/* @__PURE__ */ jsx(Link, {
-						to: "/contact",
+						to: hero.ctaLink || "/contact",
+						className: "hero-cta",
 						style: {
 							display: "inline-block",
 							textDecoration: "none",
 							backgroundColor: "var(--fw-website-primary)",
-							color: "var(--fw-website-secondary)",
+							color: "#fff",
 							borderRadius: "999px",
 							padding: "15px 32px",
 							fontSize: "13px",
@@ -1845,67 +1979,52 @@ function WatFernaSection() {
 						position: "relative",
 						height: "360px"
 					},
-					children: [
-						/* @__PURE__ */ jsx("div", {
-							className: "wf-sq",
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "wf-img1",
+						style: {
+							position: "absolute",
+							top: 0,
+							left: 0,
+							width: "67%",
+							height: "72%",
+							overflow: "hidden",
+							zIndex: 2,
+							boxShadow: "0 2px 16px rgba(0,0,0,0.13)"
+						},
+						children: /* @__PURE__ */ jsx("img", {
+							src: wf.image1 || "/assets/over-ons2-Cfi8JRv3.png",
+							alt: "Ferna werkplaats",
 							style: {
-								position: "absolute",
-								bottom: 0,
-								right: 0,
-								width: "90px",
-								height: "90px",
-								background: "var(--fw-website-primary)",
-								zIndex: 1
+								width: "100%",
+								height: "100%",
+								objectFit: "cover",
+								display: "block"
 							}
-						}),
-						/* @__PURE__ */ jsx("div", {
-							className: "wf-img1",
-							style: {
-								position: "absolute",
-								top: 0,
-								left: 0,
-								width: "67%",
-								height: "72%",
-								overflow: "hidden",
-								zIndex: 2,
-								boxShadow: "0 2px 16px rgba(0,0,0,0.13)"
-							},
-							children: /* @__PURE__ */ jsx("img", {
-								src: wf.image1 || "/assets/over-ons2-Cfi8JRv3.png",
-								alt: "Ferna werkplaats",
-								style: {
-									width: "100%",
-									height: "100%",
-									objectFit: "cover",
-									display: "block"
-								}
-							})
-						}),
-						/* @__PURE__ */ jsx("div", {
-							className: "wf-img2",
-							style: {
-								position: "absolute",
-								bottom: 0,
-								right: "36px",
-								width: "42%",
-								height: "68%",
-								overflow: "hidden",
-								zIndex: 3,
-								boxShadow: "0 2px 16px rgba(0,0,0,0.16)"
-							},
-							children: /* @__PURE__ */ jsx("img", {
-								src: wf.image2 || "/assets/over-ons3-B7TQ4OxP.png",
-								alt: "Ferna medewerker",
-								style: {
-									width: "100%",
-									height: "100%",
-									objectFit: "cover",
-									objectPosition: "top",
-									display: "block"
-								}
-							})
 						})
-					]
+					}), /* @__PURE__ */ jsx("div", {
+						className: "wf-img2",
+						style: {
+							position: "absolute",
+							bottom: 0,
+							right: "36px",
+							width: "42%",
+							height: "68%",
+							overflow: "hidden",
+							zIndex: 3,
+							boxShadow: "0 2px 16px rgba(0,0,0,0.16)"
+						},
+						children: /* @__PURE__ */ jsx("img", {
+							src: wf.image2 || "/assets/over-ons3-B7TQ4OxP.png",
+							alt: "Ferna medewerker",
+							style: {
+								width: "100%",
+								height: "100%",
+								objectFit: "cover",
+								objectPosition: "top",
+								display: "block"
+							}
+						})
+					})]
 				})]
 			}),
 			/* @__PURE__ */ jsx("style", { children: `
@@ -1918,33 +2037,38 @@ function WatFernaSection() {
 }
 //#endregion
 //#region src/components/ClientLogosSection.jsx
-var logos = [
+var fallbackLogos = [
 	{
-		src: "/assets/volkerwessels-logo-DyhTrYGo.svg",
+		image: "/assets/volkerwessels-logo-CNnh8Fe3.svg",
 		alt: "VolkerWessels"
 	},
 	{
-		src: "/assets/polytec-logo-gNLn9cuF.png",
+		image: "/assets/polytec-logo-gNLn9cuF.png",
 		alt: "Polytec"
 	},
 	{
-		src: "/assets/logo_verwater_jubileum-CF5Foz1h.svg",
+		image: "/assets/logo_verwater_jubileum-DK6lGjNl.svg",
 		alt: "Verwater"
 	},
 	{
-		src: "/assets/logo-de-kok-staalbouw-BTTth3jB.svg",
+		image: "/assets/logo-de-kok-staalbouw-CFuzvyqe.svg",
 		alt: "De Kok Staalbouw"
 	},
 	{
-		src: "/assets/ivens-logo-B1kdlLqy.png",
+		image: "/assets/ivens-logo-B1kdlLqy.png",
 		alt: "Ivens"
 	},
 	{
-		src: "/assets/actemium-vector-logo-qqk0EJat.svg",
+		image: "/assets/actemium-vector-logo-qqk0EJat.svg",
 		alt: "Actemium"
 	}
 ];
 function ClientLogosSection() {
+	const { cms } = useCms();
+	const logos = (cms.clientLogos?.items || fallbackLogos).map((item, index) => ({
+		image: item.image || fallbackLogos[index]?.image,
+		alt: item.alt || fallbackLogos[index]?.alt || `Logo ${index + 1}`
+	}));
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			background: "#fff",
@@ -1992,13 +2116,13 @@ function ClientLogosSection() {
 				children: [logos.map((logo, i) => /* @__PURE__ */ jsx("div", {
 					className: "logo-item",
 					children: /* @__PURE__ */ jsx("img", {
-						src: logo.src,
+						src: logo.image,
 						alt: logo.alt
 					})
 				}, `a-${i}`)), logos.map((logo, i) => /* @__PURE__ */ jsx("div", {
 					className: "logo-item",
 					children: /* @__PURE__ */ jsx("img", {
-						src: logo.src,
+						src: logo.image,
 						alt: logo.alt
 					})
 				}, `b-${i}`))]
@@ -2129,10 +2253,10 @@ function WatOnsAndersMaakt() {
 							})] })]
 						}, i))
 					})]
-				}), /* @__PURE__ */ jsxs("div", {
+				}), /* @__PURE__ */ jsx("div", {
 					className: "woa-right",
 					style: { position: "relative" },
-					children: [/* @__PURE__ */ jsx("div", {
+					children: /* @__PURE__ */ jsx("div", {
 						style: {
 							position: "relative",
 							zIndex: 2,
@@ -2150,18 +2274,7 @@ function WatOnsAndersMaakt() {
 							},
 							className: "woa-image"
 						})
-					}), /* @__PURE__ */ jsx("div", {
-						className: "woa-sq",
-						style: {
-							position: "absolute",
-							bottom: "-24px",
-							right: "-24px",
-							width: "80px",
-							height: "80px",
-							background: "var(--fw-website-primary)",
-							zIndex: 1
-						}
-					})]
+					})
 				})]
 			}),
 			/* @__PURE__ */ jsx("style", { children: `
@@ -2429,14 +2542,10 @@ var sectorItems = [
 		})
 	}
 ];
-function SectorCard({ item }) {
+function SectorCard({ item, section }) {
 	return /* @__PURE__ */ jsxs("div", {
 		className: "home-sector-card bg-[#f6f6f6] shadow-[0_18px_34px_rgba(0,0,0,0.06)] flex flex-col",
 		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "home-sector-icon",
-				children: item.icon
-			}),
 			/* @__PURE__ */ jsx("h3", {
 				className: "home-sector-title text-[#333333] font-black uppercase whitespace-pre-line leading-[1.08] tracking-[-0.6px]",
 				style: { fontFamily: "Arial Black, Arial, sans-serif" },
@@ -2446,20 +2555,39 @@ function SectorCard({ item }) {
 				className: "home-sector-desc text-[#7b7b7b] font-medium",
 				children: item.description
 			}),
-			/* @__PURE__ */ jsx(Link, {
-				to: "/contact",
-				className: "home-sector-link mt-auto inline-block font-black uppercase tracking-[-0.2px]",
+			/* @__PURE__ */ jsxs(Link, {
+				to: section?.cardCtaLink || "/sectoren",
+				className: "home-sector-link",
 				style: {
-					fontFamily: "var(--fw-website-heading-font)",
-					color: "var(--fw-website-primary-strong)"
+					display: "inline-flex",
+					alignItems: "center",
+					gap: "6px",
+					fontFamily: "Arial Black, Arial, sans-serif",
+					fontWeight: 900,
+					fontSize: "13px",
+					textTransform: "uppercase",
+					letterSpacing: "0.5px",
+					color: "var(--fw-website-primary)",
+					textDecoration: "none",
+					marginTop: "auto"
 				},
-				children: "LEES MEER"
+				children: [section?.cardCtaLabel || "LEES MEER", " →"]
 			})
 		]
 	});
 }
 function OnzeSectoren() {
 	const { cms } = useCms();
+	const section = cms.sectorenHighlight || {};
+	const ref = useRef(null);
+	const [vis, setVis] = useState(false);
+	useEffect(() => {
+		const obs = new IntersectionObserver(([e]) => {
+			if (e.isIntersecting) setVis(true);
+		}, { threshold: .08 });
+		if (ref.current) obs.observe(ref.current);
+		return () => obs.disconnect();
+	}, []);
 	const mergedItems = sectorItems.map((item, i) => ({
 		...item,
 		title: cms.sectoren && cms.sectoren[i] ? cms.sectoren[i].naam.replace(" & ", " &\n") : item.title,
@@ -2468,6 +2596,17 @@ function OnzeSectoren() {
 	return /* @__PURE__ */ jsxs("section", {
 		className: "w-full bg-[#f3f3f3] pt-[48px] pb-[100px]",
 		children: [/* @__PURE__ */ jsx("style", { children: `
+        .sc-head { opacity:0; transform:translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+        .sc-on .sc-head { opacity:1; transform:none; }
+        .sc-card { opacity:0; transform:translateY(28px); transition: opacity .55s ease, transform .55s ease; }
+        .sc-on .sc-card:nth-child(1) { transition-delay: .05s; }
+        .sc-on .sc-card:nth-child(2) { transition-delay: .14s; }
+        .sc-on .sc-card:nth-child(3) { transition-delay: .23s; }
+        .sc-on .sc-card:nth-child(4) { transition-delay: .32s; }
+        .sc-on .sc-card { opacity:1; transform:none; }
+        .sc-cta { opacity:0; transform:translateY(14px); transition: opacity .5s .42s ease, transform .5s .42s ease; }
+        .sc-on .sc-cta { opacity:1; transform:none; }
+
         .home-sector-grid {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2476,24 +2615,12 @@ function OnzeSectoren() {
         }
 
         .home-sector-card {
-          min-height: 382px;
+          min-height: 300px;
           padding: 42px 30px 34px;
           position: relative;
           overflow: hidden;
           border-top: 4px solid transparent;
           transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-        }
-
-        .home-sector-card::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          right: 0;
-          width: 46px;
-          height: 46px;
-          background: var(--fw-website-primary);
-          opacity: .14;
-          transform: translate(16px, -16px);
         }
 
         .home-sector-card:hover {
@@ -2502,13 +2629,8 @@ function OnzeSectoren() {
           box-shadow: 0 18px 38px rgba(0,0,0,.1);
         }
 
-        .home-sector-icon {
-          margin-bottom: 34px;
-          color: #2f2f2f;
-        }
-
         .home-sector-title {
-          font-size: 27px;
+          font-size: 20px;
           margin-bottom: 18px;
         }
 
@@ -2562,7 +2684,7 @@ function OnzeSectoren() {
           }
 
           .home-sector-title {
-            font-size: 15px;
+            font-size: 13px;
             line-height: 1.16;
             letter-spacing: 0;
             margin-bottom: 10px;
@@ -2571,12 +2693,7 @@ function OnzeSectoren() {
           .home-sector-desc {
             font-size: 12px;
             line-height: 1.45;
-            margin-bottom: 16px;
-          }
-
-          .home-sector-link {
-            font-size: 11px;
-            color: var(--fw-website-primary-strong);
+            margin-bottom: 0;
           }
         }
 
@@ -2599,35 +2716,42 @@ function OnzeSectoren() {
           }
         }
       ` }), /* @__PURE__ */ jsxs("div", {
-			className: "max-w-[1200px] mx-auto px-6",
+			ref,
+			className: "max-w-[1200px] mx-auto px-6" + (vis ? " sc-on" : ""),
 			children: [
 				/* @__PURE__ */ jsxs("div", {
-					className: "text-center mb-[44px]",
+					className: "text-center mb-[44px] sc-head",
 					children: [/* @__PURE__ */ jsx("h2", {
 						className: "site-heading text-[#333333] uppercase font-black text-[34px] leading-none tracking-[-0.8px] mb-[16px]",
 						style: { fontFamily: "var(--fw-website-heading-font)" },
-						children: "ONZE SECTOREN"
+						children: section.title || "ONZE SECTOREN"
 					}), /* @__PURE__ */ jsx("p", {
 						className: "site-heading text-[#6f6f6f] uppercase font-black text-[16px] tracking-[-0.2px]",
 						style: { fontFamily: "var(--fw-website-heading-font)" },
-						children: "MAATWERK VOOR ELKE SECTOR"
+						children: section.subtitle || "MAATWERK VOOR ELKE SECTOR"
 					})]
 				}),
 				/* @__PURE__ */ jsx("div", {
 					className: "home-sector-grid",
-					children: mergedItems.map((item, index) => /* @__PURE__ */ jsx(SectorCard, { item }, index))
+					children: mergedItems.map((item, index) => /* @__PURE__ */ jsx("div", {
+						className: "sc-card",
+						children: /* @__PURE__ */ jsx(SectorCard, {
+							item,
+							section
+						})
+					}, index))
 				}),
 				/* @__PURE__ */ jsx("div", {
-					className: "flex justify-center",
+					className: "flex justify-center sc-cta",
 					children: /* @__PURE__ */ jsx(Link, {
-						to: "/contact",
+						to: section.bottomCtaLink || "/contact",
 						className: "site-heading inline-flex items-center justify-center min-w-[188px] h-[52px] rounded-full uppercase font-black text-[14px] px-8 hover:opacity-95 transition",
 						style: {
 							fontFamily: "var(--fw-website-heading-font)",
 							background: "var(--fw-website-primary-strong)",
-							color: "var(--fw-website-secondary)"
+							color: "#fff"
 						},
-						children: "NEEM CONTACT OP"
+						children: section.bottomCtaLabel || "NEEM CONTACT OP"
 					})
 				})
 			]
@@ -2646,8 +2770,11 @@ var about_us3_default = "/assets/about-us3-De6QPg3_.jpeg";
 //#endregion
 //#region src/components/UwProjectSection.jsx
 function UwProjectSection() {
+	const { cms } = useCms();
 	const ref = useRef(null);
 	const [vis, setVis] = useState(false);
+	const section = cms.uwProject || {};
+	const team = cms.overOns && cms.overOns.team || {};
 	useEffect(() => {
 		const obs = new IntersectionObserver(([e]) => {
 			if (e.isIntersecting) setVis(true);
@@ -2691,92 +2818,53 @@ function UwProjectSection() {
 					position: "relative",
 					height: "500px"
 				},
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "up-sq",
+				children: [/* @__PURE__ */ jsx("div", {
+					className: "up-img1",
+					style: {
+						position: "absolute",
+						top: "0",
+						left: "0",
+						width: "42%",
+						height: "75%",
+						overflow: "hidden",
+						zIndex: 2,
+						boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
+					},
+					children: /* @__PURE__ */ jsx("img", {
+						src: section.image1 || team.image1 || "/assets/about-us2-Dd2z2xke.jpeg",
+						alt: "Ferna medewerker",
 						style: {
-							position: "absolute",
-							bottom: "0",
-							left: "8%",
-							width: "88px",
-							height: "88px",
-							background: "var(--fw-website-primary)",
-							zIndex: 1
+							width: "100%",
+							height: "100%",
+							objectFit: "cover",
+							objectPosition: "top",
+							display: "block"
 						}
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "up-img1",
-						style: {
-							position: "absolute",
-							top: "60px",
-							left: "0",
-							width: "44%",
-							height: "68%",
-							overflow: "hidden",
-							zIndex: 2,
-							boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: about_us2_default,
-							alt: "Ferna medewerker",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "top",
-								display: "block"
-							}
-						})
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "up-img2",
-						style: {
-							position: "absolute",
-							top: "0",
-							left: "36%",
-							width: "30%",
-							height: "30%",
-							overflow: "hidden",
-							zIndex: 3,
-							boxShadow: "0 4px 18px rgba(0,0,0,0.13)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: about_us1_default,
-							alt: "Ferna werkplaats",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "center",
-								display: "block"
-							}
-						})
-					}),
-					/* @__PURE__ */ jsx("div", {
-						className: "up-img3",
-						style: {
-							position: "absolute",
-							bottom: "0",
-							right: "0",
-							width: "56%",
-							height: "62%",
-							overflow: "hidden",
-							zIndex: 4,
-							boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
-						},
-						children: /* @__PURE__ */ jsx("img", {
-							src: about_us3_default,
-							alt: "Ferna directie",
-							style: {
-								width: "100%",
-								height: "100%",
-								objectFit: "cover",
-								objectPosition: "top",
-								display: "block"
-							}
-						})
 					})
-				]
+				}), /* @__PURE__ */ jsx("div", {
+					className: "up-img3",
+					style: {
+						position: "absolute",
+						bottom: "0",
+						right: "0",
+						width: "56%",
+						height: "62%",
+						overflow: "hidden",
+						zIndex: 4,
+						boxShadow: "0 4px 20px rgba(0,0,0,0.15)"
+					},
+					children: /* @__PURE__ */ jsx("img", {
+						src: section.image3 || team.image3 || "/assets/about-us3-De6QPg3_.jpeg",
+						alt: "Ferna directie",
+						style: {
+							width: "100%",
+							height: "100%",
+							objectFit: "cover",
+							objectPosition: "top",
+							display: "block"
+						}
+					})
+				})]
 			}), /* @__PURE__ */ jsxs("div", {
 				className: "up-right",
 				children: [
@@ -2789,12 +2877,12 @@ function UwProjectSection() {
 							margin: "0 0 28px 0",
 							letterSpacing: "-0.3px"
 						},
-						children: [/* @__PURE__ */ jsx("span", {
+						children: [/* @__PURE__ */ jsxs("span", {
 							style: { color: "var(--fw-website-primary)" },
-							children: "UW PROJECT IN "
+							children: [section.titleAccent || "UW PROJECT IN", " "]
 						}), /* @__PURE__ */ jsx("span", {
 							style: { color: "#1c1c1c" },
-							children: "GOEDE HANDEN"
+							children: section.titleMain || "GOEDE HANDEN"
 						})]
 					}),
 					/* @__PURE__ */ jsx("p", {
@@ -2804,7 +2892,7 @@ function UwProjectSection() {
 							lineHeight: 1.7,
 							margin: "0 0 20px 0"
 						},
-						children: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, Ã©Ã©n partner voor het volledige traject."
+						children: section.text1 || "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, één partner voor het volledige traject."
 					}),
 					/* @__PURE__ */ jsx("p", {
 						style: {
@@ -2813,10 +2901,10 @@ function UwProjectSection() {
 							lineHeight: 1.7,
 							margin: "0 0 36px 0"
 						},
-						children: "Van ontwerp en engineering tot productie, coating en montage op locatie. Specialist in maatwerk staal, RVS en aluminium projecten voor industrie, bouw, architectuur en maritiem."
+						children: section.text2 || "Van ontwerp en engineering tot productie, coating en montage op locatie. Specialist in maatwerk staal, RVS en aluminium projecten voor industrie, bouw, architectuur en maritiem."
 					}),
-					/* @__PURE__ */ jsx("a", {
-						href: "/contact",
+					/* @__PURE__ */ jsx(Link, {
+						to: section.ctaLink || "/contact",
 						style: {
 							display: "inline-block",
 							background: "var(--fw-website-primary-strong)",
@@ -2831,9 +2919,9 @@ function UwProjectSection() {
 							textDecoration: "none",
 							transition: "background 0.2s"
 						},
-						onMouseEnter: (e) => e.currentTarget.style.background = "#7aa318",
+						onMouseEnter: (e) => e.currentTarget.style.background = "var(--fw-website-primary)",
 						onMouseLeave: (e) => e.currentTarget.style.background = "var(--fw-website-primary-strong)",
-						children: "NEEM CONTACT OP"
+						children: section.ctaLabel || "NEEM CONTACT OP"
 					})
 				]
 			})]
@@ -2884,11 +2972,27 @@ var defaultSlides = [
 ];
 function ProjectenSlider() {
 	const { cms } = useCms();
-	const slides = cms.projecten && cms.projecten.length ? cms.projecten : defaultSlides;
+	const slides = (() => {
+		const blog = cms.blog && cms.blog.length ? cms.blog : null;
+		if (blog) {
+			const featured = blog.filter((p) => p.featured);
+			const rest = blog.filter((p) => !p.featured).slice().reverse();
+			return [...featured, ...rest].map((p) => ({
+				title: p.title,
+				desc: p.excerpt || p.body || "",
+				image: p.image || null,
+				slug: p.slug || p.id
+			}));
+		}
+		return cms.projecten && cms.projecten.length ? cms.projecten : defaultSlides;
+	})();
 	const [current, setCurrent] = useState(0);
 	const [animating, setAnimating] = useState(false);
 	const ref = useRef(null);
 	const [vis, setVis] = useState(false);
+	useEffect(() => {
+		setCurrent(0);
+	}, [slides.length]);
 	useEffect(() => {
 		const obs = new IntersectionObserver(([e]) => {
 			if (e.isIntersecting) setVis(true);
@@ -2987,7 +3091,8 @@ function ProjectenSlider() {
 									background: "#fff",
 									display: "grid",
 									gridTemplateColumns: "1.1fr 1fr",
-									minHeight: "260px",
+									height: "320px",
+									maxHeight: "320px",
 									overflow: "hidden"
 								},
 								children: [/* @__PURE__ */ jsx("div", {
@@ -3002,8 +3107,7 @@ function ProjectenSlider() {
 											width: "100%",
 											height: "100%",
 											objectFit: "cover",
-											display: "block",
-											minHeight: "240px"
+											display: "block"
 										}
 									})
 								}), /* @__PURE__ */ jsxs("div", {
@@ -3076,8 +3180,8 @@ function ProjectenSlider() {
 							textAlign: "center",
 							marginTop: "36px"
 						},
-						children: /* @__PURE__ */ jsx("a", {
-							href: "/contact",
+						children: /* @__PURE__ */ jsx(Link, {
+							to: "/contact",
 							style: {
 								display: "inline-block",
 								background: "var(--fw-website-primary-strong)",
@@ -3233,7 +3337,7 @@ function FaqSection() {
 					margin: "0 0 48px 0",
 					letterSpacing: "-0.3px"
 				},
-				children: "VRAGEN DIE INKOPERS ONS STELLEN"
+				children: "WAT KLANTEN ONS VAAK VRAGEN"
 			}), /* @__PURE__ */ jsx("div", {
 				style: {
 					maxWidth: "720px",
@@ -3502,6 +3606,1620 @@ function RichTextEditor({ label, value, onChange, placeholder = "Voeg tekst toe.
           color: #b6b6b6;
         }
       ` })
+	] });
+}
+//#endregion
+//#region src/pages/SeoToolsPage.jsx
+var DEFAULT_GLOBAL = {
+	titleSeparator: "|",
+	defaultOgImage: "",
+	twitterUsername: "",
+	organizationType: "Organization",
+	organizationName: "",
+	organizationLogo: "",
+	googleVerification: "",
+	bingVerification: "",
+	defaultChangefreq: "weekly",
+	defaultPriority: "0.5"
+};
+var EMPTY_OVERRIDE = {
+	focusKeyword: "",
+	metaTitle: "",
+	metaDescription: "",
+	canonicalUrl: "",
+	ogTitle: "",
+	ogDescription: "",
+	ogImage: "",
+	robotsIndex: true,
+	robotsFollow: true,
+	schemaType: "WebPage",
+	sitemapChangefreq: "",
+	sitemapPriority: ""
+};
+var CARD = {
+	background: "#fff",
+	border: "1px solid #ececec",
+	borderRadius: "12px",
+	boxShadow: "0 1px 4px rgba(0,0,0,0.04)"
+};
+var INPUT = {
+	width: "100%",
+	boxSizing: "border-box",
+	border: "1px solid #dedede",
+	borderRadius: "8px",
+	background: "#fff",
+	color: "#252525",
+	padding: "12px 13px",
+	fontSize: "14px",
+	outline: "none"
+};
+function cleanText(value = "") {
+	return String(value).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+}
+function normalizePath(path = "/") {
+	const value = String(path || "/").split("?")[0].split("#")[0];
+	if (value === "/") return value;
+	return `/${value.replace(/^\/+|\/+$/g, "")}`;
+}
+function getLocalizedCms(cms, locale) {
+	if (locale === "nl") return cms;
+	return localizeCmsContent(cms, locale);
+}
+function buildInventory(cms) {
+	const localization = cms.websiteSettings?.localization || {};
+	const locales = localization.enabled ? localization.locales || ["nl", "en"] : ["nl"];
+	const items = [];
+	locales.forEach((locale) => {
+		const localized = getLocalizedCms(cms, locale);
+		const localeLabel = locale.toUpperCase();
+		(localized.pages || []).forEach((page) => {
+			const canonicalSource = page.path || "/";
+			const path = normalizePath(locale === "nl" ? canonicalSource : localizePath(canonicalSource, locale));
+			items.push({
+				id: `${locale}:page:${page.key || path}`,
+				path,
+				locale: localeLabel,
+				group: "Pagina's",
+				name: page.name || path,
+				title: page.metaTitle || `${page.name || "Pagina"} | ${localized.site?.naam || "FerroWorks"}`,
+				description: page.metaDescription || localized.site?.metaDesc || "",
+				image: localized.seoSettings?.global?.defaultOgImage || localized.websiteSettings?.defaultOgImage || "",
+				content: [
+					page.heroTitle,
+					page.heroSubtitle,
+					page.body
+				].filter(Boolean).join(" "),
+				defaultSchema: page.key === "contactPage" ? "ContactPage" : page.key === "about" ? "AboutPage" : "WebPage",
+				indexed: page.isIndexed !== false
+			});
+		});
+		(localized.diensten || []).forEach((service) => {
+			const path = localizePath(`/diensten/${service.id}`, locale);
+			items.push({
+				id: `${locale}:service:${service.id}`,
+				path,
+				locale: localeLabel,
+				group: "Diensten",
+				name: service.title,
+				title: service.seoTitle || `${service.title} | ${localized.site?.naam || "FerroWorks"}`,
+				description: service.seoDescription || cleanText(service.excerpt) || localized.site?.metaDesc || "",
+				image: service.image || "",
+				content: [
+					service.title,
+					service.subtitle,
+					service.excerpt,
+					service.checklist,
+					service.body
+				].filter(Boolean).join(" "),
+				defaultSchema: "Service",
+				indexed: true
+			});
+		});
+		(localized.blog || []).forEach((post) => {
+			const slug = post.slug || post.id;
+			const path = localizePath(`/blog/${slug}`, locale);
+			items.push({
+				id: `${locale}:blog:${slug}`,
+				path,
+				locale: localeLabel,
+				group: "Blog",
+				name: post.title,
+				title: post.seoTitle || `${post.title} | ${localized.site?.naam || "FerroWorks"}`,
+				description: post.seoDescription || cleanText(post.excerpt) || localized.site?.metaDesc || "",
+				image: post.image || "",
+				content: [
+					post.title,
+					post.excerpt,
+					post.body
+				].filter(Boolean).join(" "),
+				defaultSchema: "Article",
+				indexed: true
+			});
+		});
+	});
+	return items.filter((item, index) => items.findIndex((candidate) => candidate.path === item.path) === index);
+}
+function resolveRecord(item, pages, global, websiteSettings) {
+	const override = pages.find((entry) => normalizePath(entry.path) === item.path) || {};
+	const automaticTitle = global.titleSeparator && global.titleSeparator !== "|" ? item.title.replace(/\s\|\s(?=[^|]+$)/, ` ${global.titleSeparator} `) : item.title;
+	return {
+		...EMPTY_OVERRIDE,
+		...override,
+		path: item.path,
+		metaTitle: override.metaTitle || automaticTitle || "",
+		metaDescription: override.metaDescription || item.description || "",
+		ogImage: override.ogImage || item.image || global.defaultOgImage || websiteSettings.defaultOgImage || "",
+		schemaType: override.schemaType || item.defaultSchema || "WebPage",
+		robotsIndex: override.robotsIndex ?? item.indexed,
+		robotsFollow: override.robotsFollow ?? true
+	};
+}
+function analyze(item, record) {
+	const title = cleanText(record.metaTitle);
+	const description = cleanText(record.metaDescription);
+	const keyword = cleanText(record.focusKeyword).toLowerCase();
+	const content = cleanText(item.content);
+	const titleLength = title.length;
+	const descriptionLength = description.length;
+	const contentWords = content ? content.split(/\s+/).length : 0;
+	const checks = [
+		{
+			label: "SEO title toegevoegd",
+			pass: Boolean(title),
+			weight: 15
+		},
+		{
+			label: "Title is 30–60 tekens",
+			pass: titleLength >= 30 && titleLength <= 60,
+			weight: 15
+		},
+		{
+			label: "Meta description toegevoegd",
+			pass: Boolean(description),
+			weight: 15
+		},
+		{
+			label: "Description is 120–160 tekens",
+			pass: descriptionLength >= 120 && descriptionLength <= 160,
+			weight: 15
+		},
+		{
+			label: "Focus keyword ingesteld",
+			pass: Boolean(keyword),
+			weight: 10
+		},
+		{
+			label: "Keyword staat in de title",
+			pass: Boolean(keyword) && title.toLowerCase().includes(keyword),
+			weight: 10
+		},
+		{
+			label: "Keyword staat in de description",
+			pass: Boolean(keyword) && description.toLowerCase().includes(keyword),
+			weight: 8
+		},
+		{
+			label: "Social image beschikbaar",
+			pass: Boolean(record.ogImage),
+			weight: 7
+		},
+		{
+			label: "Minimaal 300 woorden content",
+			pass: contentWords >= 300,
+			weight: 5
+		}
+	];
+	return {
+		checks,
+		score: checks.reduce((sum, check) => sum + (check.pass ? check.weight : 0), 0),
+		titleLength,
+		descriptionLength,
+		contentWords
+	};
+}
+function Field({ label, value, onChange, multiline = false, rows = 3, placeholder = "", help = "", suffix = "" }) {
+	return /* @__PURE__ */ jsxs("label", {
+		style: {
+			display: "grid",
+			gap: "7px"
+		},
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				style: {
+					fontSize: "11px",
+					fontWeight: 800,
+					color: "#686868",
+					textTransform: "uppercase",
+					letterSpacing: ".45px"
+				},
+				children: label
+			}),
+			multiline ? /* @__PURE__ */ jsx("textarea", {
+				value: value || "",
+				rows,
+				placeholder,
+				onChange: (event) => onChange(event.target.value),
+				style: {
+					...INPUT,
+					resize: "vertical",
+					lineHeight: 1.55
+				}
+			}) : /* @__PURE__ */ jsxs("div", {
+				style: { position: "relative" },
+				children: [/* @__PURE__ */ jsx("input", {
+					value: value || "",
+					placeholder,
+					onChange: (event) => onChange(event.target.value),
+					style: {
+						...INPUT,
+						paddingRight: suffix ? "64px" : INPUT.padding
+					}
+				}), suffix ? /* @__PURE__ */ jsx("span", {
+					style: {
+						position: "absolute",
+						right: "12px",
+						top: "50%",
+						transform: "translateY(-50%)",
+						color: "#999",
+						fontSize: "11px"
+					},
+					children: suffix
+				}) : null]
+			}),
+			help ? /* @__PURE__ */ jsx("span", {
+				style: {
+					color: "#969696",
+					fontSize: "11px",
+					lineHeight: 1.45
+				},
+				children: help
+			}) : null
+		]
+	});
+}
+function Select({ label, value, onChange, options }) {
+	return /* @__PURE__ */ jsxs("label", {
+		style: {
+			display: "grid",
+			gap: "7px"
+		},
+		children: [/* @__PURE__ */ jsx("span", {
+			style: {
+				fontSize: "11px",
+				fontWeight: 800,
+				color: "#686868",
+				textTransform: "uppercase",
+				letterSpacing: ".45px"
+			},
+			children: label
+		}), /* @__PURE__ */ jsx("select", {
+			value: value || "",
+			onChange: (event) => onChange(event.target.value),
+			style: INPUT,
+			children: options.map((option) => /* @__PURE__ */ jsx("option", {
+				value: option.value,
+				children: option.label
+			}, option.value))
+		})]
+	});
+}
+function Toggle({ label, description, checked, onChange }) {
+	return /* @__PURE__ */ jsxs("label", {
+		style: {
+			display: "flex",
+			gap: "12px",
+			alignItems: "flex-start",
+			cursor: "pointer"
+		},
+		children: [/* @__PURE__ */ jsx("input", {
+			type: "checkbox",
+			checked: Boolean(checked),
+			onChange: (event) => onChange(event.target.checked),
+			style: {
+				marginTop: "3px",
+				accentColor: "var(--fw-dashboard-primary)"
+			}
+		}), /* @__PURE__ */ jsxs("span", { children: [/* @__PURE__ */ jsx("strong", {
+			style: {
+				display: "block",
+				fontSize: "13px",
+				color: "#333"
+			},
+			children: label
+		}), description ? /* @__PURE__ */ jsx("span", {
+			style: {
+				display: "block",
+				marginTop: "3px",
+				color: "#929292",
+				fontSize: "11px",
+				lineHeight: 1.4
+			},
+			children: description
+		}) : null] })]
+	});
+}
+function ScoreRing({ score, size = 58 }) {
+	const color = score >= 80 ? "#16a34a" : score >= 55 ? "#d97706" : "#dc2626";
+	return /* @__PURE__ */ jsx("div", {
+		style: {
+			width: size,
+			height: size,
+			borderRadius: "50%",
+			display: "grid",
+			placeItems: "center",
+			background: `conic-gradient(${color} ${score * 3.6}deg, #ececec 0)`,
+			flexShrink: 0
+		},
+		children: /* @__PURE__ */ jsx("div", {
+			style: {
+				width: size - 9,
+				height: size - 9,
+				borderRadius: "50%",
+				background: "#fff",
+				display: "grid",
+				placeItems: "center",
+				color,
+				fontSize: size > 50 ? "14px" : "11px",
+				fontWeight: 900
+			},
+			children: score
+		})
+	});
+}
+function Metric({ label, value, note, color }) {
+	return /* @__PURE__ */ jsxs("div", {
+		style: {
+			...CARD,
+			padding: "20px",
+			minWidth: 0
+		},
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				style: {
+					fontSize: "11px",
+					color: "#929292",
+					fontWeight: 800,
+					textTransform: "uppercase",
+					letterSpacing: ".5px"
+				},
+				children: label
+			}),
+			/* @__PURE__ */ jsx("div", {
+				style: {
+					fontSize: "28px",
+					lineHeight: 1,
+					color: color || "#222",
+					fontWeight: 900,
+					margin: "10px 0 7px"
+				},
+				children: value
+			}),
+			/* @__PURE__ */ jsx("div", {
+				style: {
+					fontSize: "11px",
+					color: "#a0a0a0"
+				},
+				children: note
+			})
+		]
+	});
+}
+function ImagePicker({ value, onChange, label }) {
+	const [uploading, setUploading] = useState(false);
+	const upload = async (event) => {
+		const file = event.target.files?.[0];
+		if (!file) return;
+		setUploading(true);
+		try {
+			const asset = await api.uploadCmsMedia(file);
+			onChange(asset.publicUrl || asset.url || "");
+		} finally {
+			setUploading(false);
+			event.target.value = "";
+		}
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		style: {
+			display: "grid",
+			gap: "8px"
+		},
+		children: [/* @__PURE__ */ jsx("span", {
+			style: {
+				fontSize: "11px",
+				fontWeight: 800,
+				color: "#686868",
+				textTransform: "uppercase",
+				letterSpacing: ".45px"
+			},
+			children: label
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "seo-image-picker",
+			children: [/* @__PURE__ */ jsx("div", {
+				style: {
+					height: "92px",
+					borderRadius: "9px",
+					border: "1px dashed #d8d8d8",
+					background: "#f7f7f7",
+					overflow: "hidden",
+					display: "grid",
+					placeItems: "center"
+				},
+				children: value ? /* @__PURE__ */ jsx("img", {
+					src: resolveMediaUrl(value),
+					alt: "Social preview",
+					style: {
+						width: "100%",
+						height: "100%",
+						objectFit: "cover"
+					}
+				}) : /* @__PURE__ */ jsx("span", {
+					style: {
+						color: "#a0a0a0",
+						fontSize: "12px"
+					},
+					children: "1200 × 630 aanbevolen"
+				})
+			}), /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "grid",
+					gap: "8px"
+				},
+				children: [/* @__PURE__ */ jsx("input", {
+					value: value || "",
+					onChange: (event) => onChange(event.target.value),
+					placeholder: "https://...",
+					style: INPUT
+				}), /* @__PURE__ */ jsxs("label", {
+					style: {
+						...INPUT,
+						textAlign: "center",
+						cursor: "pointer",
+						fontSize: "12px",
+						fontWeight: 800,
+						background: "#f7f7f7"
+					},
+					children: [uploading ? "Uploaden..." : "Afbeelding uploaden", /* @__PURE__ */ jsx("input", {
+						type: "file",
+						accept: "image/*",
+						onChange: upload,
+						disabled: uploading,
+						style: { display: "none" }
+					})]
+				})]
+			})]
+		})]
+	});
+}
+function SeoToolsPage() {
+	const { cms, updateCms } = useCms();
+	const inventory = useMemo(() => buildInventory(cms), [cms]);
+	const [tab, setTab] = useState("pages");
+	const [draft, setDraft] = useState(() => ({
+		global: {
+			...DEFAULT_GLOBAL,
+			...cms.seoSettings?.global || {}
+		},
+		pages: cms.seoSettings?.pages || []
+	}));
+	const [robotsText, setRobotsText] = useState(cms.websiteSettings?.robotsText || "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml");
+	const [selectedPath, setSelectedPath] = useState(inventory[0]?.path || "/");
+	const [search, setSearch] = useState("");
+	const [groupFilter, setGroupFilter] = useState("Alle");
+	const [saving, setSaving] = useState(false);
+	const [message, setMessage] = useState("");
+	const selected = inventory.find((item) => item.path === selectedPath) || inventory[0];
+	const record = selected ? resolveRecord(selected, draft.pages, draft.global, cms.websiteSettings || {}) : null;
+	const analysis = selected && record ? analyze(selected, record) : null;
+	const allAnalyses = inventory.map((item) => analyze(item, resolveRecord(item, draft.pages, draft.global, cms.websiteSettings || {})));
+	const averageScore = allAnalyses.length ? Math.round(allAnalyses.reduce((sum, item) => sum + item.score, 0) / allAnalyses.length) : 0;
+	const goodPages = allAnalyses.filter((item) => item.score >= 80).length;
+	const issuePages = allAnalyses.filter((item) => item.score < 55).length;
+	const indexedPages = inventory.filter((item) => resolveRecord(item, draft.pages, draft.global, cms.websiteSettings || {}).robotsIndex).length;
+	const groups = ["Alle", ...new Set(inventory.map((item) => item.group))];
+	const visibleItems = inventory.filter((item) => {
+		return `${item.name} ${item.path}`.toLowerCase().includes(search.toLowerCase()) && (groupFilter === "Alle" || item.group === groupFilter);
+	});
+	const updateRecord = (field, value) => {
+		if (!selected) return;
+		setDraft((previous) => {
+			const existing = previous.pages.find((item) => normalizePath(item.path) === selected.path);
+			const next = {
+				...existing || EMPTY_OVERRIDE,
+				path: selected.path,
+				[field]: value
+			};
+			return {
+				...previous,
+				pages: existing ? previous.pages.map((item) => normalizePath(item.path) === selected.path ? next : item) : [...previous.pages, next]
+			};
+		});
+	};
+	const updateGlobal = (field, value) => setDraft((previous) => ({
+		...previous,
+		global: {
+			...previous.global,
+			[field]: value
+		}
+	}));
+	const save = async () => {
+		setSaving(true);
+		setMessage("");
+		const [seoOk, websiteOk] = await Promise.all([updateCms("seoSettings", draft), updateCms("websiteSettings", {
+			...cms.websiteSettings,
+			robotsText
+		})]);
+		setSaving(false);
+		setMessage(seoOk && websiteOk ? "SEO-instellingen zijn live opgeslagen." : "Opslaan is niet volledig gelukt.");
+		window.setTimeout(() => setMessage(""), 2600);
+	};
+	const siteOrigin = typeof window === "undefined" ? "https://www.ferroworks.nl" : window.location.origin;
+	const canonical = record?.canonicalUrl || `${siteOrigin}${selected?.path || "/"}`;
+	const socialTitle = record?.ogTitle || record?.metaTitle || "";
+	const socialDescription = record?.ogDescription || record?.metaDescription || "";
+	return /* @__PURE__ */ jsxs("div", { children: [
+		/* @__PURE__ */ jsxs("div", {
+			className: "seo-header",
+			children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					alignItems: "center",
+					gap: "9px",
+					marginBottom: "5px"
+				},
+				children: [/* @__PURE__ */ jsx("span", {
+					style: {
+						width: "28px",
+						height: "28px",
+						display: "grid",
+						placeItems: "center",
+						borderRadius: "8px",
+						background: "var(--fw-dashboard-primary)",
+						color: "#1c1c1c",
+						fontWeight: 950,
+						fontSize: "13px"
+					},
+					children: "S"
+				}), /* @__PURE__ */ jsx("h2", {
+					style: {
+						margin: 0,
+						fontFamily: "var(--fw-dashboard-heading-font)",
+						fontSize: "18px",
+						textTransform: "uppercase",
+						color: "#1d1d1d"
+					},
+					children: "SEO Toolkit"
+				})]
+			}), /* @__PURE__ */ jsx("p", {
+				style: {
+					margin: 0,
+					color: "#929292",
+					fontSize: "13px"
+				},
+				children: "Technische SEO, zoekresultaten en social previews vanuit één centrale plek."
+			})] }), /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "flex",
+					gap: "9px",
+					alignItems: "center",
+					flexWrap: "wrap"
+				},
+				children: [
+					message ? /* @__PURE__ */ jsx("span", {
+						style: {
+							color: message.includes("live") ? "#15803d" : "#b42318",
+							fontSize: "12px",
+							fontWeight: 700
+						},
+						children: message
+					}) : null,
+					/* @__PURE__ */ jsx("a", {
+						href: "/sitemap.xml",
+						target: "_blank",
+						rel: "noreferrer",
+						className: "seo-secondary-button",
+						children: "Sitemap"
+					}),
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: save,
+						disabled: saving,
+						className: "seo-primary-button",
+						children: saving ? "Opslaan..." : "Alles opslaan"
+					})
+				]
+			})]
+		}),
+		/* @__PURE__ */ jsxs("div", {
+			className: "seo-metrics",
+			children: [
+				/* @__PURE__ */ jsx(Metric, {
+					label: "Gemiddelde SEO score",
+					value: `${averageScore}/100`,
+					note: `${inventory.length} openbare URL's gecontroleerd`,
+					color: averageScore >= 80 ? "#15803d" : averageScore >= 55 ? "#b45309" : "#b91c1c"
+				}),
+				/* @__PURE__ */ jsx(Metric, {
+					label: "Goed geoptimaliseerd",
+					value: goodPages,
+					note: "Score van 80 of hoger",
+					color: "#15803d"
+				}),
+				/* @__PURE__ */ jsx(Metric, {
+					label: "Aandacht nodig",
+					value: issuePages,
+					note: "Score lager dan 55",
+					color: issuePages ? "#b91c1c" : "#15803d"
+				}),
+				/* @__PURE__ */ jsx(Metric, {
+					label: "Indexeerbaar",
+					value: indexedPages,
+					note: `${inventory.length - indexedPages} uitgesloten van Google`,
+					color: "#2563eb"
+				})
+			]
+		}),
+		/* @__PURE__ */ jsx("div", {
+			style: {
+				display: "flex",
+				gap: "6px",
+				padding: "5px",
+				background: "#e9eaec",
+				width: "fit-content",
+				borderRadius: "10px",
+				marginBottom: "18px"
+			},
+			children: [["pages", "Pagina optimalisatie"], ["global", "Globale SEO & tools"]].map(([value, label]) => /* @__PURE__ */ jsx("button", {
+				type: "button",
+				onClick: () => setTab(value),
+				style: {
+					border: 0,
+					borderRadius: "7px",
+					padding: "10px 16px",
+					cursor: "pointer",
+					background: tab === value ? "#fff" : "transparent",
+					color: tab === value ? "#222" : "#7a7a7a",
+					boxShadow: tab === value ? "0 1px 4px rgba(0,0,0,.08)" : "none",
+					fontSize: "12px",
+					fontWeight: 850
+				},
+				children: label
+			}, value))
+		}),
+		tab === "pages" && selected && record && analysis ? /* @__PURE__ */ jsxs("div", {
+			className: "seo-workspace",
+			children: [/* @__PURE__ */ jsxs("aside", {
+				style: {
+					...CARD,
+					overflow: "hidden",
+					alignSelf: "start"
+				},
+				children: [/* @__PURE__ */ jsxs("div", {
+					style: {
+						padding: "16px",
+						borderBottom: "1px solid #eee",
+						display: "grid",
+						gap: "10px"
+					},
+					children: [/* @__PURE__ */ jsx("input", {
+						value: search,
+						onChange: (event) => setSearch(event.target.value),
+						placeholder: "Zoek pagina of URL...",
+						style: INPUT
+					}), /* @__PURE__ */ jsx("select", {
+						value: groupFilter,
+						onChange: (event) => setGroupFilter(event.target.value),
+						style: INPUT,
+						children: groups.map((group) => /* @__PURE__ */ jsx("option", {
+							value: group,
+							children: group
+						}, group))
+					})]
+				}), /* @__PURE__ */ jsx("div", {
+					className: "seo-page-list",
+					children: visibleItems.map((item) => {
+						const itemAnalysis = analyze(item, resolveRecord(item, draft.pages, draft.global, cms.websiteSettings || {}));
+						const color = itemAnalysis.score >= 80 ? "#16a34a" : itemAnalysis.score >= 55 ? "#d97706" : "#dc2626";
+						return /* @__PURE__ */ jsxs("button", {
+							type: "button",
+							onClick: () => setSelectedPath(item.path),
+							style: {
+								width: "100%",
+								border: 0,
+								borderBottom: "1px solid #f0f0f0",
+								padding: "15px 16px",
+								textAlign: "left",
+								cursor: "pointer",
+								background: selected.path === item.path ? "#f8fae9" : "#fff",
+								display: "grid",
+								gridTemplateColumns: "1fr auto",
+								gap: "10px",
+								alignItems: "center"
+							},
+							children: [/* @__PURE__ */ jsxs("span", {
+								style: { minWidth: 0 },
+								children: [
+									/* @__PURE__ */ jsxs("span", {
+										style: {
+											display: "flex",
+											gap: "6px",
+											alignItems: "center",
+											marginBottom: "5px"
+										},
+										children: [/* @__PURE__ */ jsx("span", {
+											style: {
+												fontSize: "10px",
+												color: "#898989",
+												background: "#f1f1f1",
+												borderRadius: "4px",
+												padding: "2px 5px"
+											},
+											children: item.locale
+										}), /* @__PURE__ */ jsx("span", {
+											style: {
+												fontSize: "10px",
+												color: "#999"
+											},
+											children: item.group
+										})]
+									}),
+									/* @__PURE__ */ jsx("strong", {
+										style: {
+											display: "block",
+											color: "#333",
+											fontSize: "12px",
+											whiteSpace: "nowrap",
+											overflow: "hidden",
+											textOverflow: "ellipsis"
+										},
+										children: item.name
+									}),
+									/* @__PURE__ */ jsx("span", {
+										style: {
+											display: "block",
+											color: "#999",
+											fontSize: "10px",
+											marginTop: "4px",
+											whiteSpace: "nowrap",
+											overflow: "hidden",
+											textOverflow: "ellipsis"
+										},
+										children: item.path
+									})
+								]
+							}), /* @__PURE__ */ jsx("span", {
+								style: {
+									color,
+									background: `${color}12`,
+									border: `1px solid ${color}28`,
+									minWidth: "38px",
+									padding: "6px",
+									borderRadius: "999px",
+									fontSize: "11px",
+									fontWeight: 900,
+									textAlign: "center"
+								},
+								children: itemAnalysis.score
+							})]
+						}, item.id);
+					})
+				})]
+			}), /* @__PURE__ */ jsxs("main", {
+				style: {
+					display: "grid",
+					gap: "18px",
+					minWidth: 0
+				},
+				children: [/* @__PURE__ */ jsx("div", {
+					style: {
+						...CARD,
+						padding: "22px"
+					},
+					children: /* @__PURE__ */ jsxs("div", {
+						className: "seo-title-row",
+						children: [/* @__PURE__ */ jsxs("div", {
+							style: { minWidth: 0 },
+							children: [
+								/* @__PURE__ */ jsxs("div", {
+									style: {
+										display: "flex",
+										gap: "8px",
+										alignItems: "center",
+										flexWrap: "wrap",
+										marginBottom: "5px"
+									},
+									children: [/* @__PURE__ */ jsxs("span", {
+										style: {
+											color: "#777",
+											fontSize: "11px",
+											fontWeight: 800,
+											textTransform: "uppercase"
+										},
+										children: [
+											selected.group,
+											" · ",
+											selected.locale
+										]
+									}), !record.robotsIndex ? /* @__PURE__ */ jsx("span", {
+										style: {
+											color: "#b91c1c",
+											background: "#fef2f2",
+											borderRadius: "999px",
+											padding: "3px 8px",
+											fontSize: "10px",
+											fontWeight: 800
+										},
+										children: "NOINDEX"
+									}) : null]
+								}),
+								/* @__PURE__ */ jsx("h3", {
+									style: {
+										color: "#222",
+										margin: "0 0 5px",
+										fontSize: "20px"
+									},
+									children: selected.name
+								}),
+								/* @__PURE__ */ jsxs("a", {
+									href: selected.path,
+									target: "_blank",
+									rel: "noreferrer",
+									style: {
+										color: "#648000",
+										fontSize: "12px",
+										textDecoration: "none"
+									},
+									children: [
+										siteOrigin,
+										selected.path,
+										" ↗"
+									]
+								})
+							]
+						}), /* @__PURE__ */ jsx(ScoreRing, {
+							score: analysis.score,
+							size: 66
+						})]
+					})
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "seo-editor-grid",
+					children: [/* @__PURE__ */ jsxs("section", {
+						style: {
+							display: "grid",
+							gap: "18px",
+							minWidth: 0
+						},
+						children: [
+							/* @__PURE__ */ jsxs("div", {
+								style: {
+									...CARD,
+									padding: "22px",
+									display: "grid",
+									gap: "17px"
+								},
+								children: [
+									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+										style: {
+											margin: "0 0 4px",
+											fontSize: "14px",
+											color: "#252525"
+										},
+										children: "Zoekresultaat"
+									}), /* @__PURE__ */ jsx("p", {
+										style: {
+											margin: 0,
+											color: "#999",
+											fontSize: "11px"
+										},
+										children: "Bepaal hoe deze pagina in Google wordt weergegeven."
+									})] }),
+									/* @__PURE__ */ jsx(Field, {
+										label: "Focus keyword",
+										value: record.focusKeyword,
+										onChange: (value) => updateRecord("focusKeyword", value),
+										placeholder: "bijv. metaalconstructie op maat",
+										help: "Gebruik één duidelijke zoekterm die past bij de intentie van deze pagina."
+									}),
+									/* @__PURE__ */ jsx(Field, {
+										label: "SEO title",
+										value: record.metaTitle,
+										onChange: (value) => updateRecord("metaTitle", value),
+										suffix: `${analysis.titleLength}/60`
+									}),
+									/* @__PURE__ */ jsx(Field, {
+										label: "Meta description",
+										value: record.metaDescription,
+										onChange: (value) => updateRecord("metaDescription", value),
+										multiline: true,
+										rows: 4,
+										help: `${analysis.descriptionLength}/160 tekens · Streef naar 120–160 tekens.`
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										style: {
+											border: "1px solid #e5e7eb",
+											borderRadius: "10px",
+											padding: "17px",
+											background: "#fff"
+										},
+										children: [
+											/* @__PURE__ */ jsx("div", {
+												style: {
+													fontSize: "11px",
+													color: "#777",
+													marginBottom: "6px",
+													whiteSpace: "nowrap",
+													overflow: "hidden",
+													textOverflow: "ellipsis"
+												},
+												children: canonical
+											}),
+											/* @__PURE__ */ jsx("div", {
+												style: {
+													fontFamily: "Arial, sans-serif",
+													fontSize: "20px",
+													lineHeight: 1.25,
+													color: "#1a0dab",
+													marginBottom: "7px"
+												},
+												children: record.metaTitle || selected.name
+											}),
+											/* @__PURE__ */ jsx("div", {
+												style: {
+													fontFamily: "Arial, sans-serif",
+													color: "#4d5156",
+													fontSize: "13px",
+													lineHeight: 1.45
+												},
+												children: record.metaDescription || "Voeg een meta description toe om hier een aantrekkelijke omschrijving te tonen."
+											})
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								style: {
+									...CARD,
+									padding: "22px",
+									display: "grid",
+									gap: "17px"
+								},
+								children: [
+									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+										style: {
+											margin: "0 0 4px",
+											fontSize: "14px",
+											color: "#252525"
+										},
+										children: "Social media"
+									}), /* @__PURE__ */ jsx("p", {
+										style: {
+											margin: 0,
+											color: "#999",
+											fontSize: "11px"
+										},
+										children: "Eigen Open Graph-tekst is optioneel; leeg gebruikt automatisch de SEO-tekst."
+									})] }),
+									/* @__PURE__ */ jsx(ImagePicker, {
+										label: "Social share image",
+										value: record.ogImage,
+										onChange: (value) => updateRecord("ogImage", value)
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "seo-two-columns",
+										children: [/* @__PURE__ */ jsx(Field, {
+											label: "Social title",
+											value: record.ogTitle,
+											onChange: (value) => updateRecord("ogTitle", value),
+											placeholder: record.metaTitle
+										}), /* @__PURE__ */ jsx(Field, {
+											label: "Social description",
+											value: record.ogDescription,
+											onChange: (value) => updateRecord("ogDescription", value),
+											placeholder: record.metaDescription
+										})]
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										style: {
+											border: "1px solid #d8dde3",
+											borderRadius: "10px",
+											overflow: "hidden",
+											background: "#f0f2f5"
+										},
+										children: [/* @__PURE__ */ jsx("div", {
+											style: {
+												aspectRatio: "1.91 / 1",
+												maxHeight: "260px",
+												background: "#dfe3e8",
+												display: "grid",
+												placeItems: "center",
+												overflow: "hidden"
+											},
+											children: record.ogImage ? /* @__PURE__ */ jsx("img", {
+												src: resolveMediaUrl(record.ogImage),
+												alt: "Open Graph preview",
+												style: {
+													width: "100%",
+													height: "100%",
+													objectFit: "cover"
+												}
+											}) : /* @__PURE__ */ jsx("span", {
+												style: {
+													color: "#8a929a",
+													fontSize: "12px"
+												},
+												children: "Geen social image ingesteld"
+											})
+										}), /* @__PURE__ */ jsxs("div", {
+											style: {
+												padding: "13px 15px",
+												background: "#fff"
+											},
+											children: [
+												/* @__PURE__ */ jsx("div", {
+													style: {
+														color: "#777",
+														textTransform: "uppercase",
+														fontSize: "10px",
+														marginBottom: "5px"
+													},
+													children: new URL(siteOrigin).hostname
+												}),
+												/* @__PURE__ */ jsx("div", {
+													style: {
+														color: "#1d2129",
+														fontWeight: 800,
+														fontSize: "14px",
+														marginBottom: "4px"
+													},
+													children: socialTitle || selected.name
+												}),
+												/* @__PURE__ */ jsx("div", {
+													style: {
+														color: "#606770",
+														fontSize: "12px",
+														lineHeight: 1.4
+													},
+													children: socialDescription
+												})
+											]
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								style: {
+									...CARD,
+									padding: "22px",
+									display: "grid",
+									gap: "17px"
+								},
+								children: [
+									/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+										style: {
+											margin: "0 0 4px",
+											fontSize: "14px",
+											color: "#252525"
+										},
+										children: "Geavanceerd"
+									}), /* @__PURE__ */ jsx("p", {
+										style: {
+											margin: 0,
+											color: "#999",
+											fontSize: "11px"
+										},
+										children: "Canonical, robots, schema en sitemap controls."
+									})] }),
+									/* @__PURE__ */ jsx(Field, {
+										label: "Canonical URL",
+										value: record.canonicalUrl,
+										onChange: (value) => updateRecord("canonicalUrl", value),
+										placeholder: `${siteOrigin}${selected.path}`,
+										help: "Laat leeg om de huidige pagina-URL te gebruiken."
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "seo-two-columns",
+										children: [/* @__PURE__ */ jsx(Select, {
+											label: "Schema type",
+											value: record.schemaType,
+											onChange: (value) => updateRecord("schemaType", value),
+											options: [
+												{
+													value: "WebPage",
+													label: "WebPage"
+												},
+												{
+													value: "AboutPage",
+													label: "AboutPage"
+												},
+												{
+													value: "ContactPage",
+													label: "ContactPage"
+												},
+												{
+													value: "Service",
+													label: "Service"
+												},
+												{
+													value: "Article",
+													label: "Article"
+												},
+												{
+													value: "FAQPage",
+													label: "FAQPage"
+												},
+												{
+													value: "None",
+													label: "Geen schema"
+												}
+											]
+										}), /* @__PURE__ */ jsx(Select, {
+											label: "Sitemap frequentie",
+											value: record.sitemapChangefreq || draft.global.defaultChangefreq,
+											onChange: (value) => updateRecord("sitemapChangefreq", value),
+											options: [
+												{
+													value: "always",
+													label: "Altijd"
+												},
+												{
+													value: "daily",
+													label: "Dagelijks"
+												},
+												{
+													value: "weekly",
+													label: "Wekelijks"
+												},
+												{
+													value: "monthly",
+													label: "Maandelijks"
+												},
+												{
+													value: "yearly",
+													label: "Jaarlijks"
+												},
+												{
+													value: "never",
+													label: "Nooit"
+												}
+											]
+										})]
+									}),
+									/* @__PURE__ */ jsx(Select, {
+										label: "Sitemap prioriteit",
+										value: record.sitemapPriority || draft.global.defaultPriority,
+										onChange: (value) => updateRecord("sitemapPriority", value),
+										options: [
+											"1.0",
+											"0.9",
+											"0.8",
+											"0.7",
+											"0.6",
+											"0.5",
+											"0.4",
+											"0.3",
+											"0.2",
+											"0.1"
+										].map((value) => ({
+											value,
+											label: value
+										}))
+									}),
+									/* @__PURE__ */ jsxs("div", {
+										className: "seo-two-columns",
+										style: {
+											padding: "15px",
+											background: "#f8f8f8",
+											borderRadius: "9px"
+										},
+										children: [/* @__PURE__ */ jsx(Toggle, {
+											label: "Indexeren",
+											description: "Google mag deze pagina opnemen.",
+											checked: record.robotsIndex,
+											onChange: (value) => updateRecord("robotsIndex", value)
+										}), /* @__PURE__ */ jsx(Toggle, {
+											label: "Links volgen",
+											description: "Crawlers mogen links op deze pagina volgen.",
+											checked: record.robotsFollow,
+											onChange: (value) => updateRecord("robotsFollow", value)
+										})]
+									})
+								]
+							})
+						]
+					}), /* @__PURE__ */ jsxs("aside", {
+						style: {
+							display: "grid",
+							gap: "18px",
+							alignContent: "start"
+						},
+						children: [/* @__PURE__ */ jsxs("div", {
+							style: {
+								...CARD,
+								padding: "20px"
+							},
+							children: [/* @__PURE__ */ jsxs("div", {
+								style: {
+									display: "flex",
+									alignItems: "center",
+									gap: "12px",
+									marginBottom: "18px"
+								},
+								children: [/* @__PURE__ */ jsx(ScoreRing, { score: analysis.score }), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+									style: {
+										margin: "0 0 3px",
+										fontSize: "14px",
+										color: "#222"
+									},
+									children: "SEO analyse"
+								}), /* @__PURE__ */ jsxs("p", {
+									style: {
+										margin: 0,
+										color: "#999",
+										fontSize: "11px"
+									},
+									children: [
+										analysis.checks.filter((item) => item.pass).length,
+										" van ",
+										analysis.checks.length,
+										" checks behaald"
+									]
+								})] })]
+							}), /* @__PURE__ */ jsx("div", {
+								style: {
+									display: "grid",
+									gap: "10px"
+								},
+								children: analysis.checks.map((check) => /* @__PURE__ */ jsxs("div", {
+									style: {
+										display: "grid",
+										gridTemplateColumns: "18px 1fr",
+										gap: "8px",
+										alignItems: "start"
+									},
+									children: [/* @__PURE__ */ jsx("span", {
+										style: {
+											width: "17px",
+											height: "17px",
+											display: "grid",
+											placeItems: "center",
+											borderRadius: "50%",
+											background: check.pass ? "#dcfce7" : "#fee2e2",
+											color: check.pass ? "#15803d" : "#b91c1c",
+											fontSize: "10px",
+											fontWeight: 900
+										},
+										children: check.pass ? "✓" : "!"
+									}), /* @__PURE__ */ jsx("span", {
+										style: {
+											color: check.pass ? "#4c4c4c" : "#7c2d2d",
+											fontSize: "11px",
+											lineHeight: 1.45
+										},
+										children: check.label
+									})]
+								}, check.label))
+							})]
+						}), /* @__PURE__ */ jsxs("div", {
+							style: {
+								...CARD,
+								padding: "20px"
+							},
+							children: [/* @__PURE__ */ jsx("h3", {
+								style: {
+									margin: "0 0 14px",
+									fontSize: "13px",
+									color: "#222"
+								},
+								children: "Contentgegevens"
+							}), [
+								["Woorden", analysis.contentWords],
+								["Title", `${analysis.titleLength} tekens`],
+								["Description", `${analysis.descriptionLength} tekens`],
+								["Schema", record.schemaType]
+							].map(([label, value]) => /* @__PURE__ */ jsxs("div", {
+								style: {
+									display: "flex",
+									justifyContent: "space-between",
+									gap: "12px",
+									padding: "9px 0",
+									borderBottom: "1px solid #f1f1f1",
+									fontSize: "11px"
+								},
+								children: [/* @__PURE__ */ jsx("span", {
+									style: { color: "#999" },
+									children: label
+								}), /* @__PURE__ */ jsx("strong", {
+									style: { color: "#444" },
+									children: value
+								})]
+							}, label))]
+						})]
+					})]
+				})]
+			})]
+		}) : null,
+		tab === "global" ? /* @__PURE__ */ jsxs("div", {
+			className: "seo-global-grid",
+			children: [/* @__PURE__ */ jsxs("section", {
+				style: {
+					display: "grid",
+					gap: "18px"
+				},
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							...CARD,
+							padding: "22px",
+							display: "grid",
+							gap: "17px"
+						},
+						children: [
+							/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+								style: {
+									margin: "0 0 4px",
+									fontSize: "14px",
+									color: "#222"
+								},
+								children: "Site-identiteit & social defaults"
+							}), /* @__PURE__ */ jsx("p", {
+								style: {
+									margin: 0,
+									color: "#999",
+									fontSize: "11px"
+								},
+								children: "Standaardwaarden voor pagina's zonder eigen social instellingen."
+							})] }),
+							/* @__PURE__ */ jsxs("div", {
+								className: "seo-two-columns",
+								children: [/* @__PURE__ */ jsx(Field, {
+									label: "Organisatienaam",
+									value: draft.global.organizationName || cms.site?.naam,
+									onChange: (value) => updateGlobal("organizationName", value)
+								}), /* @__PURE__ */ jsx(Select, {
+									label: "Organisatietype",
+									value: draft.global.organizationType,
+									onChange: (value) => updateGlobal("organizationType", value),
+									options: [
+										{
+											value: "Organization",
+											label: "Organization"
+										},
+										{
+											value: "LocalBusiness",
+											label: "LocalBusiness"
+										},
+										{
+											value: "ProfessionalService",
+											label: "ProfessionalService"
+										},
+										{
+											value: "Corporation",
+											label: "Corporation"
+										}
+									]
+								})]
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "seo-two-columns",
+								children: [/* @__PURE__ */ jsx(Field, {
+									label: "Title separator",
+									value: draft.global.titleSeparator,
+									onChange: (value) => updateGlobal("titleSeparator", value),
+									placeholder: "|"
+								}), /* @__PURE__ */ jsx(Field, {
+									label: "X / Twitter username",
+									value: draft.global.twitterUsername,
+									onChange: (value) => updateGlobal("twitterUsername", value),
+									placeholder: "@ferroworks"
+								})]
+							}),
+							/* @__PURE__ */ jsx(ImagePicker, {
+								label: "Standaard social image",
+								value: draft.global.defaultOgImage,
+								onChange: (value) => updateGlobal("defaultOgImage", value)
+							}),
+							/* @__PURE__ */ jsx(ImagePicker, {
+								label: "Organization logo",
+								value: draft.global.organizationLogo,
+								onChange: (value) => updateGlobal("organizationLogo", value)
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							...CARD,
+							padding: "22px",
+							display: "grid",
+							gap: "17px"
+						},
+						children: [
+							/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+								style: {
+									margin: "0 0 4px",
+									fontSize: "14px",
+									color: "#222"
+								},
+								children: "Webmaster verificatie"
+							}), /* @__PURE__ */ jsx("p", {
+								style: {
+									margin: 0,
+									color: "#999",
+									fontSize: "11px"
+								},
+								children: "Plak alleen de verification content-code, niet de volledige meta tag."
+							})] }),
+							/* @__PURE__ */ jsx(Field, {
+								label: "Google Search Console",
+								value: draft.global.googleVerification,
+								onChange: (value) => updateGlobal("googleVerification", value),
+								placeholder: "verification code"
+							}),
+							/* @__PURE__ */ jsx(Field, {
+								label: "Bing Webmaster Tools",
+								value: draft.global.bingVerification,
+								onChange: (value) => updateGlobal("bingVerification", value),
+								placeholder: "verification code"
+							})
+						]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							...CARD,
+							padding: "22px",
+							display: "grid",
+							gap: "17px"
+						},
+						children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+							style: {
+								margin: "0 0 4px",
+								fontSize: "14px",
+								color: "#222"
+							},
+							children: "robots.txt editor"
+						}), /* @__PURE__ */ jsxs("p", {
+							style: {
+								margin: 0,
+								color: "#999",
+								fontSize: "11px"
+							},
+							children: [
+								"Gebruik ",
+								/* @__PURE__ */ jsx("code", { children: "{{siteUrl}}" }),
+								" zodat het domein automatisch correct wordt ingevuld."
+							]
+						})] }), /* @__PURE__ */ jsx(Field, {
+							label: "Robots configuratie",
+							value: robotsText,
+							onChange: setRobotsText,
+							multiline: true,
+							rows: 9
+						})]
+					})
+				]
+			}), /* @__PURE__ */ jsxs("aside", {
+				style: {
+					display: "grid",
+					gap: "18px",
+					alignContent: "start"
+				},
+				children: [/* @__PURE__ */ jsxs("div", {
+					style: {
+						...CARD,
+						padding: "20px"
+					},
+					children: [/* @__PURE__ */ jsx("h3", {
+						style: {
+							margin: "0 0 14px",
+							color: "#222",
+							fontSize: "13px"
+						},
+						children: "Technische SEO tools"
+					}), [
+						{
+							label: "XML Sitemap",
+							text: "Bekijk alle indexeerbare URL's",
+							href: "/sitemap.xml"
+						},
+						{
+							label: "robots.txt",
+							text: "Controleer crawler-instructies",
+							href: "/robots.txt"
+						},
+						{
+							label: "Google Rich Results",
+							text: "Test structured data extern",
+							href: `https://search.google.com/test/rich-results?url=${encodeURIComponent(siteOrigin)}`
+						},
+						{
+							label: "PageSpeed Insights",
+							text: "Controleer performance extern",
+							href: `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(siteOrigin)}`
+						}
+					].map((tool) => /* @__PURE__ */ jsxs("a", {
+						href: tool.href,
+						target: "_blank",
+						rel: "noreferrer",
+						style: {
+							display: "block",
+							padding: "13px 0",
+							borderBottom: "1px solid #eee",
+							textDecoration: "none"
+						},
+						children: [/* @__PURE__ */ jsxs("strong", {
+							style: {
+								display: "block",
+								color: "#333",
+								fontSize: "12px"
+							},
+							children: [tool.label, " ↗"]
+						}), /* @__PURE__ */ jsx("span", {
+							style: {
+								display: "block",
+								color: "#999",
+								fontSize: "10px",
+								marginTop: "3px"
+							},
+							children: tool.text
+						})]
+					}, tool.label))]
+				}), /* @__PURE__ */ jsxs("div", {
+					style: {
+						...CARD,
+						padding: "20px",
+						background: "#202222",
+						borderColor: "#202222"
+					},
+					children: [
+						/* @__PURE__ */ jsx("div", {
+							style: {
+								color: "var(--fw-dashboard-primary)",
+								fontSize: "11px",
+								textTransform: "uppercase",
+								fontWeight: 900,
+								marginBottom: "10px"
+							},
+							children: "SEO status"
+						}),
+						/* @__PURE__ */ jsxs("div", {
+							style: {
+								color: "#fff",
+								fontSize: "28px",
+								fontWeight: 900,
+								marginBottom: "7px"
+							},
+							children: [averageScore, "/100"]
+						}),
+						/* @__PURE__ */ jsxs("p", {
+							style: {
+								color: "#aaa",
+								fontSize: "11px",
+								lineHeight: 1.55,
+								margin: "0 0 16px"
+							},
+							children: [
+								"Verbeter eerst de ",
+								issuePages,
+								" pagina's met een rode score. Focus op unieke titles, descriptions en zoektermen."
+							]
+						}),
+						/* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => setTab("pages"),
+							style: {
+								width: "100%",
+								border: 0,
+								borderRadius: "7px",
+								padding: "11px",
+								background: "var(--fw-dashboard-primary)",
+								color: "#1c1c1c",
+								fontWeight: 900,
+								cursor: "pointer"
+							},
+							children: "Pagina's optimaliseren"
+						})
+					]
+				})]
+			})]
+		}) : null
 	] });
 }
 //#endregion
@@ -3818,7 +5536,7 @@ function SecondaryButton({ children, ...props }) {
 		children
 	});
 }
-function ImageUpload({ label = "Afbeelding", value, onChange }) {
+function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
 	const [uploading, setUploading] = useState(false);
 	const handleFile = async (event) => {
 		const file = event.target.files?.[0];
@@ -3852,7 +5570,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange }) {
 				transition: "border-color .15s"
 			},
 			children: [value ? /* @__PURE__ */ jsx("img", {
-				src: value,
+				src: resolveMediaUrl(value),
 				alt: "preview",
 				style: {
 					maxHeight: "160px",
@@ -3879,11 +5597,11 @@ function ImageUpload({ label = "Afbeelding", value, onChange }) {
 						fontSize: "11px",
 						color: "#ccc"
 					},
-					children: "PNG, JPG, WEBP"
+					children: helper
 				})
 			] }), /* @__PURE__ */ jsx("input", {
 				type: "file",
-				accept: "image/*",
+				accept,
 				onChange: handleFile,
 				style: {
 					position: "absolute",
@@ -3910,6 +5628,116 @@ function ImageUpload({ label = "Afbeelding", value, onChange }) {
 				padding: 0
 			},
 			children: "Afbeelding verwijderen"
+		}) : null
+	] });
+}
+function FileUpload({ label = "Bestand", value, onChange, accept = ".pdf", helper = "PDF" }) {
+	const [uploading, setUploading] = useState(false);
+	const filename = value ? value.split("/").pop() : "";
+	const handleFile = async (event) => {
+		const file = event.target.files?.[0];
+		if (!file) return;
+		setUploading(true);
+		try {
+			onChange((await api.uploadCmsMedia(file)).publicUrl);
+		} catch (error) {
+			window.alert(error.message || "Upload mislukt.");
+		} finally {
+			setUploading(false);
+		}
+	};
+	return /* @__PURE__ */ jsxs("div", { children: [
+		/* @__PURE__ */ jsx(FieldLabel, { children: label }),
+		/* @__PURE__ */ jsxs("label", {
+			style: {
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				justifyContent: "center",
+				gap: "10px",
+				border: "2px dashed #e0e0e0",
+				borderRadius: "6px",
+				padding: "20px",
+				cursor: "pointer",
+				background: value ? "#fff" : "#fafafa",
+				overflow: "hidden",
+				minHeight: "120px",
+				position: "relative",
+				transition: "border-color .15s"
+			},
+			children: [value ? /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx(SvgIcon, {
+					d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8",
+					size: 28,
+					stroke: "var(--fw-dashboard-primary)",
+					strokeWidth: 1.8
+				}),
+				/* @__PURE__ */ jsx("span", {
+					style: {
+						fontSize: "13px",
+						color: "#555",
+						textAlign: "center",
+						wordBreak: "break-all"
+					},
+					children: filename
+				}),
+				/* @__PURE__ */ jsx("span", {
+					style: {
+						fontSize: "11px",
+						color: "#aaa"
+					},
+					children: "Klik om bestand te vervangen"
+				})
+			] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsx(SvgIcon, {
+					d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M12 18v-6 M9 15l3-3 3 3",
+					size: 28,
+					stroke: "var(--fw-dashboard-primary)",
+					strokeWidth: 1.8
+				}),
+				/* @__PURE__ */ jsx("span", {
+					style: {
+						fontSize: "13px",
+						color: "#aaa"
+					},
+					children: uploading ? "Uploaden..." : "Klik om bestand te uploaden"
+				}),
+				/* @__PURE__ */ jsx("span", {
+					style: {
+						fontSize: "11px",
+						color: "#ccc"
+					},
+					children: helper
+				})
+			] }), /* @__PURE__ */ jsx("input", {
+				type: "file",
+				accept,
+				onChange: handleFile,
+				style: {
+					position: "absolute",
+					inset: 0,
+					opacity: 0,
+					cursor: "pointer",
+					width: "100%",
+					height: "100%"
+				}
+			})]
+		}),
+		value ? /* @__PURE__ */ jsx("button", {
+			type: "button",
+			onClick: () => onChange(""),
+			style: {
+				marginTop: "8px",
+				fontSize: "11px",
+				color: "#dc2626",
+				background: "none",
+				border: "none",
+				cursor: "pointer",
+				fontFamily: "Arial Black, Arial, sans-serif",
+				fontWeight: 900,
+				padding: 0
+			},
+			children: "Bestand verwijderen"
 		}) : null
 	] });
 }
@@ -4061,6 +5889,15 @@ var NAV_GROUPS = [
 		]
 	},
 	{
+		label: "Marketing",
+		items: [{
+			to: "/admin/seo",
+			label: "SEO Toolkit",
+			permission: "settings.manage",
+			d: "M3 3v18h18 M7 16l4-4 3 3 5-7 M16 8h3v3"
+		}]
+	},
+	{
 		label: "Platform",
 		items: [{
 			to: "/admin/staff",
@@ -4118,6 +5955,11 @@ function pageMeta(pathname) {
 			sub: "Beheer pagina-meta, indexatie en statische pagina-inhoud"
 		},
 		{
+			match: "/admin/seo",
+			title: "SEO Toolkit",
+			sub: "Optimaliseer zoekresultaten, social previews en technische SEO"
+		},
+		{
 			match: "/admin/staff",
 			title: "Staff",
 			sub: "Beheer accounts, rollen en toegangsrechten"
@@ -4130,12 +5972,13 @@ function pageMeta(pathname) {
 	];
 	return list.find((item) => pathname.startsWith(item.match)) || list[0];
 }
-function Sidebar({ collapsed, setCollapsed }) {
+function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
 	const location = useLocation();
 	const { can } = useAuth();
 	const [openGroups, setOpenGroups] = useState(() => ({
 		Content: true,
 		Collections: true,
+		Marketing: true,
 		Platform: true,
 		Overzicht: true
 	}));
@@ -4144,6 +5987,7 @@ function Sidebar({ collapsed, setCollapsed }) {
 		items: group.items.filter((item) => !item.permission || can(item.permission))
 	})).filter((group) => group.items.length);
 	return /* @__PURE__ */ jsxs("aside", {
+		className: `admin-sidebar ${mobileOpen ? "mobile-open" : ""}`,
 		style: {
 			width: collapsed ? 72 : 240,
 			background: "#141616",
@@ -4156,69 +6000,25 @@ function Sidebar({ collapsed, setCollapsed }) {
 			zIndex: 200,
 			height: "100vh",
 			overflowY: "auto",
-			transition: "width .2s ease",
+			transition: "transform .2s ease, width .2s ease",
 			flexShrink: 0
 		},
 		children: [
-			/* @__PURE__ */ jsxs("div", {
-				onClick: () => setCollapsed(!collapsed),
+			/* @__PURE__ */ jsx("div", {
 				style: {
 					padding: "18px 16px",
 					borderBottom: "1px solid #252525",
 					display: "flex",
 					alignItems: "center",
 					gap: "12px",
-					cursor: "pointer",
 					userSelect: "none"
 				},
-				children: [/* @__PURE__ */ jsx("div", {
-					style: {
-						width: "38px",
-						height: "38px",
-						background: "var(--fw-dashboard-primary)",
-						borderRadius: "6px",
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "center",
-						flexShrink: 0
-					},
-					children: /* @__PURE__ */ jsx("svg", {
-						width: "22",
-						height: "22",
-						viewBox: "0 0 36 36",
-						fill: "none",
-						children: /* @__PURE__ */ jsx("path", {
-							d: "M7 28 L11 14 L16 22 L21 14 L25 28",
-							stroke: "#1a1a1a",
-							strokeWidth: "2.8",
-							fill: "none",
-							strokeLinejoin: "round"
-						})
-					})
-				}), !collapsed ? /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("div", {
-					style: {
-						fontFamily: "var(--fw-dashboard-heading-font)",
-						fontWeight: 900,
-						fontSize: "15px",
-						lineHeight: 1.1,
-						letterSpacing: "-0.3px"
-					},
-					children: [/* @__PURE__ */ jsx("span", {
-						style: { color: "#fff" },
-						children: "FERRO"
-					}), /* @__PURE__ */ jsx("span", {
-						style: { color: "var(--fw-dashboard-primary)" },
-						children: "WORKS"
-					})]
-				}), /* @__PURE__ */ jsx("div", {
-					style: {
-						fontSize: "10px",
-						color: "#555",
-						fontStyle: "italic",
-						marginTop: "2px"
-					},
-					children: "Admin Panel"
-				})] }) : null]
+				children: /* @__PURE__ */ jsx(Link, {
+					to: "/",
+					className: "shrink-0 no-underline",
+					onClick: () => setMobileOpen && setMobileOpen(false),
+					children: /* @__PURE__ */ jsx(BrandLogo, { variant: "header" })
+				})
 			}),
 			/* @__PURE__ */ jsx("nav", {
 				style: {
@@ -4257,6 +6057,7 @@ function Sidebar({ collapsed, setCollapsed }) {
 						const isActive = location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
 						return /* @__PURE__ */ jsxs(NavLink, {
 							to: item.to,
+							onClick: () => setMobileOpen && setMobileOpen(false),
 							style: {
 								width: "100%",
 								display: "flex",
@@ -4292,6 +6093,7 @@ function Sidebar({ collapsed, setCollapsed }) {
 				children: /* @__PURE__ */ jsxs(Link, {
 					to: "/",
 					target: "_blank",
+					onClick: () => setMobileOpen && setMobileOpen(false),
 					style: {
 						display: "flex",
 						alignItems: "center",
@@ -4314,7 +6116,7 @@ function Sidebar({ collapsed, setCollapsed }) {
 		]
 	});
 }
-function TopBar({ onLogout }) {
+function TopBar({ onLogout, collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
 	const location = useLocation();
 	const { user } = useAuth();
 	const meta = pageMeta(location.pathname);
@@ -4332,33 +6134,57 @@ function TopBar({ onLogout }) {
 		style: {
 			background: "#fff",
 			borderBottom: "1px solid #ebebeb",
-			padding: "0 28px",
+			padding: "0 20px",
 			minHeight: "72px",
 			display: "flex",
 			alignItems: "center",
 			justifyContent: "space-between",
-			gap: "20px",
+			gap: "10px",
 			flexShrink: 0
 		},
-		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h1", {
-			style: {
-				fontFamily: "var(--fw-dashboard-heading-font)",
-				fontWeight: 900,
-				fontSize: "17px",
-				textTransform: "uppercase",
-				color: "var(--fw-dashboard-secondary)",
-				margin: 0,
-				letterSpacing: "-0.2px"
-			},
-			children: meta.title
-		}), /* @__PURE__ */ jsx("p", {
-			style: {
-				fontSize: "12px",
-				color: "#aaa",
-				margin: 0
-			},
-			children: meta.sub
-		})] }), /* @__PURE__ */ jsx("div", {
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "flex items-center gap-2",
+			children: [
+				/* @__PURE__ */ jsx("button", {
+					className: "admin-mobile-toggle",
+					onClick: () => setMobileOpen(!mobileOpen),
+					children: /* @__PURE__ */ jsx(SvgIcon, {
+						d: "M3 12h18M3 6h18M3 18h18",
+						size: 24,
+						stroke: "#1c1c1c"
+					})
+				}),
+				/* @__PURE__ */ jsx("button", {
+					className: "admin-desktop-toggle",
+					onClick: () => setCollapsed(!collapsed),
+					children: /* @__PURE__ */ jsx(SvgIcon, {
+						d: "M3 12h18M3 6h18M3 18h18",
+						size: 24,
+						stroke: "#1c1c1c"
+					})
+				}),
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h1", {
+					style: {
+						fontFamily: "var(--fw-dashboard-heading-font)",
+						fontWeight: 900,
+						fontSize: "17px",
+						textTransform: "uppercase",
+						color: "var(--fw-dashboard-secondary)",
+						margin: 0,
+						letterSpacing: "-0.2px"
+					},
+					children: meta.title
+				}), /* @__PURE__ */ jsx("p", {
+					style: {
+						fontSize: "12px",
+						color: "#aaa",
+						margin: 0
+					},
+					className: "admin-topbar-sub",
+					children: meta.sub
+				})] })
+			]
+		}), /* @__PURE__ */ jsx("div", {
 			style: {
 				display: "flex",
 				alignItems: "center",
@@ -4595,6 +6421,7 @@ function LoginScreen() {
 function AdminShell() {
 	const { user, loading, logout } = useAuth();
 	const [collapsed, setCollapsed] = useState(false);
+	const [mobileOpen, setMobileOpen] = useState(false);
 	const sidebarWidth = collapsed ? 72 : 240;
 	if (loading) return /* @__PURE__ */ jsx("div", {
 		style: {
@@ -4614,28 +6441,44 @@ function AdminShell() {
 			background: "#f2f3f5",
 			fontFamily: "system-ui, -apple-system, sans-serif"
 		},
-		children: [/* @__PURE__ */ jsx(Sidebar, {
-			collapsed,
-			setCollapsed
-		}), /* @__PURE__ */ jsxs("div", {
-			style: {
-				flex: 1,
-				marginLeft: sidebarWidth,
-				transition: "margin-left .2s ease",
-				display: "flex",
-				flexDirection: "column",
-				minWidth: 0,
-				minHeight: "100vh"
-			},
-			children: [/* @__PURE__ */ jsx(TopBar, { onLogout: logout }), /* @__PURE__ */ jsx("main", {
+		children: [
+			mobileOpen ? /* @__PURE__ */ jsx("div", {
+				className: "admin-overlay",
+				onClick: () => setMobileOpen(false)
+			}) : null,
+			/* @__PURE__ */ jsx(Sidebar, {
+				collapsed,
+				setCollapsed,
+				mobileOpen,
+				setMobileOpen
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "admin-main-wrapper",
 				style: {
 					flex: 1,
-					overflowY: "auto",
-					padding: "28px 32px"
+					marginLeft: sidebarWidth,
+					transition: "margin-left .2s ease",
+					display: "flex",
+					flexDirection: "column",
+					minWidth: 0,
+					minHeight: "100vh"
 				},
-				children: /* @__PURE__ */ jsx(Outlet, {})
-			})]
-		})]
+				children: [/* @__PURE__ */ jsx(TopBar, {
+					onLogout: logout,
+					collapsed,
+					setCollapsed,
+					mobileOpen,
+					setMobileOpen
+				}), /* @__PURE__ */ jsx("main", {
+					style: {
+						flex: 1,
+						overflowY: "auto",
+						padding: "28px 32px"
+					},
+					children: /* @__PURE__ */ jsx(Outlet, {})
+				})]
+			})
+		]
 	});
 }
 function ForbiddenPage({ title = "Geen toegang", text = "Je account heeft geen toegang tot dit onderdeel." }) {
@@ -4742,8 +6585,8 @@ function DashboardPage() {
 			permission: "leads.view"
 		},
 		{
-			label: "SEO instellingen",
-			to: "/admin/instellingen",
+			label: "SEO Toolkit",
+			to: "/admin/seo",
 			permission: "settings.manage"
 		},
 		{
@@ -4758,12 +6601,7 @@ function DashboardPage() {
 			sub: "Snel overzicht van de belangrijkste contentblokken"
 		}),
 		/* @__PURE__ */ jsx("div", {
-			style: {
-				display: "grid",
-				gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-				gap: "18px",
-				marginBottom: "24px"
-			},
+			className: "admin-stats-grid",
 			children: stats.map((item) => /* @__PURE__ */ jsxs(Card, {
 				style: {
 					padding: "22px",
@@ -4810,11 +6648,7 @@ function DashboardPage() {
 			}, item.label))
 		}),
 		/* @__PURE__ */ jsxs("div", {
-			style: {
-				display: "grid",
-				gridTemplateColumns: "minmax(0, 1fr) 320px",
-				gap: "20px"
-			},
+			className: "admin-layout-grid",
 			children: [/* @__PURE__ */ jsxs(Card, { children: [/* @__PURE__ */ jsxs("div", {
 				style: {
 					padding: "18px 22px",
@@ -4847,14 +6681,7 @@ function DashboardPage() {
 			}), /* @__PURE__ */ jsx("div", {
 				style: { padding: "10px 22px 22px" },
 				children: recentBlog.length ? recentBlog.map((post) => /* @__PURE__ */ jsxs("div", {
-					style: {
-						display: "grid",
-						gridTemplateColumns: "1fr auto auto",
-						gap: "16px",
-						padding: "16px 0",
-						borderBottom: "1px solid #f3f3f3",
-						alignItems: "center"
-					},
+					className: "admin-recent-grid",
 					children: [
 						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
 							style: {
@@ -5015,12 +6842,10 @@ function LeadsPage() {
 		}),
 		/* @__PURE__ */ jsxs(Card, { children: [
 			/* @__PURE__ */ jsxs("div", {
+				className: "admin-leads-header",
 				style: {
 					padding: "18px 22px",
 					borderBottom: "1px solid #f2f2f2",
-					display: "grid",
-					gridTemplateColumns: "1.4fr 1fr 1fr 120px 1.2fr",
-					gap: "16px",
 					fontSize: "11px",
 					color: "#bbb",
 					fontFamily: "Arial Black, Arial, sans-serif",
@@ -5059,12 +6884,10 @@ function LeadsPage() {
 				children: "Nog geen contactaanvragen ontvangen."
 			}) : null,
 			!loadingLeads && !leadError ? leads.map((lead) => /* @__PURE__ */ jsxs("div", {
+				className: "admin-leads-row",
 				style: {
 					padding: "18px 22px",
 					borderBottom: "1px solid #f5f5f5",
-					display: "grid",
-					gridTemplateColumns: "1.4fr 1fr 1fr 120px 1.2fr",
-					gap: "16px",
 					alignItems: "center"
 				},
 				children: [
@@ -5489,12 +7312,10 @@ function BlogListPage() {
 		})
 	}), /* @__PURE__ */ jsxs(Card, { children: [
 		/* @__PURE__ */ jsxs("div", {
+			className: "admin-table-row admin-hide-on-mobile",
 			style: {
 				padding: "20px 22px",
 				borderBottom: "1px solid #f2f2f2",
-				display: "grid",
-				gridTemplateColumns: "2fr 1fr 120px 1fr",
-				gap: "16px",
 				fontSize: "11px",
 				color: "#bbb",
 				fontFamily: "Arial Black, Arial, sans-serif",
@@ -5511,12 +7332,10 @@ function BlogListPage() {
 			]
 		}),
 		blogItems.map((post) => /* @__PURE__ */ jsxs("div", {
+			className: "admin-table-row",
 			style: {
 				padding: "18px 22px",
 				borderBottom: "1px solid #f5f5f5",
-				display: "grid",
-				gridTemplateColumns: "2fr 1fr 120px 1fr",
-				gap: "16px",
 				alignItems: "center"
 			},
 			children: [
@@ -5699,12 +7518,10 @@ function SectorListPage() {
 			}) : null]
 		})
 	}), /* @__PURE__ */ jsxs(Card, { children: [sectorItems.map((item) => /* @__PURE__ */ jsxs("div", {
+		className: "admin-table-row-4",
 		style: {
 			padding: "18px 22px",
 			borderBottom: "1px solid #f5f5f5",
-			display: "grid",
-			gridTemplateColumns: "90px 1.5fr 1fr",
-			gap: "16px",
 			alignItems: "center"
 		},
 		children: [
@@ -6335,6 +8152,9 @@ function HomepageEditorPage() {
 	const [anders, setAnders] = useState(cms.anders || { items: [] });
 	const [projecten, setProjecten] = useState(cms.projecten || []);
 	const [faq, setFaq] = useState(cms.faq || []);
+	const [clientLogos, setClientLogos] = useState(cms.clientLogos || { items: [] });
+	const [sectorenHighlight, setSectorenHighlight] = useState(cms.sectorenHighlight || {});
+	const [uwProject, setUwProject] = useState(cms.uwProject || {});
 	const [statsText, setStatsText] = useState(() => (cms.stats || []).map((item) => `${item.number} | ${item.desc}`).join("\n"));
 	const [saved, setSaved] = useState("");
 	const [openSection, setOpenSection] = useState("hero");
@@ -6347,6 +8167,9 @@ function HomepageEditorPage() {
 		setAnders(getLocalizedSectionValue(cms, locale, "anders") || { items: [] });
 		setProjecten(getLocalizedSectionValue(cms, locale, "projecten") || []);
 		setFaq(getLocalizedSectionValue(cms, locale, "faq") || []);
+		setClientLogos(getLocalizedSectionValue(cms, locale, "clientLogos") || { items: [] });
+		setSectorenHighlight(getLocalizedSectionValue(cms, locale, "sectorenHighlight") || {});
+		setUwProject(getLocalizedSectionValue(cms, locale, "uwProject") || {});
 		setStatsText((getLocalizedSectionValue(cms, locale, "stats") || []).map((item) => `${item.number} | ${item.desc}`).join("\n"));
 	}, [cms, locale]);
 	const parsedStats = useMemo(() => parseLines(statsText).map((line) => {
@@ -6363,14 +8186,20 @@ function HomepageEditorPage() {
 		anders,
 		projecten,
 		faq,
+		clientLogos,
+		sectorenHighlight,
+		uwProject,
 		stats: parsedStats
 	}), [
 		anders,
+		clientLogos,
 		cms,
 		faq,
 		hero,
 		parsedStats,
 		projecten,
+		sectorenHighlight,
+		uwProject,
 		watFerna
 	]);
 	const saveSection = async (key, value) => {
@@ -6478,7 +8307,51 @@ function HomepageEditorPage() {
 			key: "logos",
 			title: "Client Logos",
 			preview: /* @__PURE__ */ jsx(ClientLogosSection, {}),
-			note: "Deze sectie gebruikt vaste logo-assets en heeft daarom alleen preview in deze editor."
+			note: "Beheer hier de logo's in de homepage-strip. Laat een afbeelding leeg om het standaardlogo uit het ontwerp te blijven gebruiken.",
+			fields: /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "grid",
+					gap: "16px"
+				},
+				children: [(clientLogos.items || []).map((item, index) => /* @__PURE__ */ jsx(Card, {
+					style: {
+						padding: "18px",
+						background: "#fafafa",
+						boxShadow: "none"
+					},
+					children: /* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gap: "14px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: `Logo alt tekst ${index + 1}`,
+							value: item.alt,
+							onChange: (value) => setClientLogos((prev) => ({
+								...prev,
+								items: prev.items.map((row, rowIndex) => rowIndex === index ? {
+									...row,
+									alt: value
+								} : row)
+							}))
+						}), /* @__PURE__ */ jsx(ImageUpload, {
+							label: `Logo afbeelding ${index + 1}`,
+							value: item.image || "",
+							onChange: (value) => setClientLogos((prev) => ({
+								...prev,
+								items: prev.items.map((row, rowIndex) => rowIndex === index ? {
+									...row,
+									image: value
+								} : row)
+							}))
+						})]
+					})
+				}, index)), /* @__PURE__ */ jsx(SaveBar, {
+					saving: false,
+					message: saved === "clientLogos" ? "Logo-sectie opgeslagen." : "",
+					onSave: () => saveSection("clientLogos", clientLogos)
+				})]
+			})
 		},
 		{
 			key: "watFerna",
@@ -6640,6 +8513,85 @@ function HomepageEditorPage() {
 			key: "sectoren",
 			title: "Sectoren Highlight",
 			preview: /* @__PURE__ */ jsx(OnzeSectoren, {}),
+			fields: /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "grid",
+					gap: "16px"
+				},
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: "Sectie titel",
+							value: sectorenHighlight.title,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								title: value
+							}))
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "Sectie subtitel",
+							value: sectorenHighlight.subtitle,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								subtitle: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: "Card CTA label",
+							value: sectorenHighlight.cardCtaLabel,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								cardCtaLabel: value
+							}))
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "Card CTA link",
+							value: sectorenHighlight.cardCtaLink,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								cardCtaLink: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: "Onderste CTA label",
+							value: sectorenHighlight.bottomCtaLabel,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								bottomCtaLabel: value
+							}))
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "Onderste CTA link",
+							value: sectorenHighlight.bottomCtaLink,
+							onChange: (value) => setSectorenHighlight((prev) => ({
+								...prev,
+								bottomCtaLink: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsx(SaveBar, {
+						saving: false,
+						message: saved === "sectorenHighlight" ? "Sectoren-highlight opgeslagen." : "",
+						onSave: () => saveSection("sectorenHighlight", sectorenHighlight)
+					})
+				]
+			}),
 			note: "De inhoud van deze cards komt uit de sectorencollectie. Pas de teksten aan via Collections → Sectoren."
 		},
 		{
@@ -6702,7 +8654,106 @@ function HomepageEditorPage() {
 			key: "cta",
 			title: "Uw Project In Goede Handen",
 			preview: /* @__PURE__ */ jsx(UwProjectSection, {}),
-			note: "Deze CTA-sectie is nog statisch opgebouwd. Ik kan die in een volgende stap ook CMS-beheerbaar maken als je wilt."
+			fields: /* @__PURE__ */ jsxs("div", {
+				style: {
+					display: "grid",
+					gap: "16px"
+				},
+				children: [
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: "Titel accent",
+							value: uwProject.titleAccent,
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								titleAccent: value
+							}))
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "Titel hoofd",
+							value: uwProject.titleMain,
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								titleMain: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsx(FormField, {
+						label: "Tekst 1",
+						value: uwProject.text1,
+						onChange: (value) => setUwProject((prev) => ({
+							...prev,
+							text1: value
+						})),
+						multiline: true,
+						rows: 4
+					}),
+					/* @__PURE__ */ jsx(FormField, {
+						label: "Tekst 2",
+						value: uwProject.text2,
+						onChange: (value) => setUwProject((prev) => ({
+							...prev,
+							text2: value
+						})),
+						multiline: true,
+						rows: 4
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(FormField, {
+							label: "CTA label",
+							value: uwProject.ctaLabel,
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								ctaLabel: value
+							}))
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "CTA link",
+							value: uwProject.ctaLink,
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								ctaLink: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsxs("div", {
+						style: {
+							display: "grid",
+							gridTemplateColumns: "1fr 1fr",
+							gap: "16px"
+						},
+						children: [/* @__PURE__ */ jsx(ImageUpload, {
+							label: "Afbeelding links",
+							value: uwProject.image1 || "",
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								image1: value
+							}))
+						}), /* @__PURE__ */ jsx(ImageUpload, {
+							label: "Afbeelding boven",
+							value: uwProject.image2 || "",
+							onChange: (value) => setUwProject((prev) => ({
+								...prev,
+								image2: value
+							}))
+						})]
+					}),
+					/* @__PURE__ */ jsx(SaveBar, {
+						saving: false,
+						message: saved === "uwProject" ? "CTA-sectie opgeslagen." : "",
+						onSave: () => saveSection("uwProject", uwProject)
+					})
+				]
+			}),
+			note: "Deze CTA-sectie is nu volledig beheerbaar, inclusief headline, teksten, knop en alle drie de afbeeldingen."
 		},
 		{
 			key: "faq",
@@ -7144,6 +9195,7 @@ function PagesPage() {
 		locale
 	]);
 	const activePage = pages.find((item) => item.key === activeKey) || pages[0];
+	const isLegalPage = ["privacy", "terms"].includes(activePage?.key);
 	const updatePage = (field, value) => {
 		setPages((prev) => prev.map((item) => item.key === activePage.key ? {
 			...item,
@@ -7278,6 +9330,83 @@ function PagesPage() {
 							onChange: (value) => updatePage("heroSubtitle", value)
 						})]
 					}),
+					isLegalPage ? /* @__PURE__ */ jsx(Card, {
+						style: {
+							padding: "18px",
+							background: "#fafafa",
+							boxShadow: "none"
+						},
+						children: /* @__PURE__ */ jsxs("div", {
+							style: {
+								display: "grid",
+								gap: "16px"
+							},
+							children: [
+								/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+									style: {
+										fontFamily: "Arial Black, Arial, sans-serif",
+										fontWeight: 900,
+										fontSize: "12px",
+										textTransform: "uppercase",
+										color: "#1c1c1c",
+										marginBottom: "8px"
+									},
+									children: "Juridisch document"
+								}), /* @__PURE__ */ jsx("div", {
+									style: {
+										color: "#666",
+										fontSize: "13px",
+										lineHeight: 1.6
+									},
+									children: "Upload hier het officiële PDF-document voor deze juridische pagina. Op de website tonen we dit als nette documentkaart met duidelijke acties voor bekijken en downloaden."
+								})] }),
+								/* @__PURE__ */ jsxs("div", {
+									style: {
+										display: "grid",
+										gridTemplateColumns: "1fr 1fr",
+										gap: "16px"
+									},
+									children: [/* @__PURE__ */ jsx(FormField, {
+										label: "PDF knoplabel",
+										value: activePage.pdfLabel || "",
+										onChange: (value) => updatePage("pdfLabel", value),
+										placeholder: "Bekijk document"
+									}), /* @__PURE__ */ jsx(FormField, {
+										label: "PDF URL",
+										value: activePage.pdfUrl || "",
+										onChange: (value) => updatePage("pdfUrl", value),
+										placeholder: "/uploads/document.pdf"
+									})]
+								}),
+								activePage.pdfUrl ? /* @__PURE__ */ jsxs("div", {
+									style: {
+										display: "grid",
+										gap: "8px"
+									},
+									children: [/* @__PURE__ */ jsx(FieldLabel, { children: "Bestandsnaam" }), /* @__PURE__ */ jsx("div", {
+										style: {
+											...baseInputStyle(),
+											background: "#f7f7f7",
+											color: "#666"
+										},
+										children: activePage.pdfUrl.split("/").pop()
+									})]
+								}) : null,
+								/* @__PURE__ */ jsx(FileUpload, {
+									label: "PDF upload",
+									value: activePage.pdfUrl || "",
+									onChange: (value) => updatePage("pdfUrl", value),
+									accept: ".pdf,application/pdf",
+									helper: "PDF bestanden tot 10 MB"
+								}),
+								/* @__PURE__ */ jsx(CheckboxField, {
+									label: "Alleen download tonen, geen ingebedde preview",
+									checked: Boolean(activePage.pdfDownloadOnly),
+									onChange: (value) => updatePage("pdfDownloadOnly", value)
+								})
+							]
+						})
+					}) : null,
 					["privacy", "terms"].includes(activePage.key) ? /* @__PURE__ */ jsx(RichTextEditor, {
 						label: "Pagina-inhoud",
 						value: activePage.body || "",
@@ -7948,6 +10077,67 @@ function SettingsPage() {
 						gap: "18px"
 					},
 					children: [
+						/* @__PURE__ */ jsx(Card, {
+							style: {
+								padding: "18px",
+								background: "#fafafa",
+								boxShadow: "none"
+							},
+							children: /* @__PURE__ */ jsxs("div", {
+								style: {
+									display: "grid",
+									gap: "16px"
+								},
+								children: [
+									/* @__PURE__ */ jsx("div", {
+										style: {
+											fontFamily: "var(--fw-dashboard-heading-font)",
+											fontWeight: 900,
+											fontSize: "12px",
+											textTransform: "uppercase",
+											color: "#1c1c1c"
+										},
+										children: "Branding"
+									}),
+									/* @__PURE__ */ jsx("div", {
+										style: {
+											color: "#666",
+											fontSize: "13px",
+											lineHeight: 1.6
+										},
+										children: "Upload hier het hoofdlogo voor de publieke website. Als dit veld leeg blijft, gebruikt de site automatisch het standaard FerroWorks-woordmerk."
+									}),
+									/* @__PURE__ */ jsx(ImageUpload, {
+										label: "Website logo",
+										value: websiteSettings.logoImage || "",
+										onChange: (value) => setWebsiteSettings((prev) => ({
+											...prev,
+											logoImage: value
+										})),
+										accept: "image/*"
+									}),
+									/* @__PURE__ */ jsx("div", {
+										style: {
+											color: "#666",
+											fontSize: "13px",
+											lineHeight: 1.6,
+											marginTop: "8px"
+										},
+										children: "Upload hier het favicon (browser tab-icoon). Aanbevolen formaat: vierkant, minimaal 32x32 pixels. Ondersteunt PNG, SVG en ICO."
+									}),
+									/* @__PURE__ */ jsx(ImageUpload, {
+										label: "Favicon",
+										value: websiteSettings.faviconImage || "",
+										onChange: (value) => setWebsiteSettings((prev) => ({
+											...prev,
+											faviconImage: value
+										})),
+										accept: "image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,.ico",
+										helper: "PNG, SVG, ICO"
+									})
+								]
+							})
+						}),
 						/* @__PURE__ */ jsx(FormField, {
 							label: "Default OG image URL",
 							value: websiteSettings.defaultOgImage || "",
@@ -8307,7 +10497,7 @@ function SettingsPage() {
 										display: "grid",
 										gridTemplateColumns: "1fr auto",
 										gap: "10px",
-										minWidth: "360px",
+										minWidth: 0,
 										flex: "1 1 360px"
 									},
 									children: [/* @__PURE__ */ jsx(FormField, {
@@ -8590,6 +10780,13 @@ function AdminPage() {
 				})
 			}),
 			/* @__PURE__ */ jsx(Route, {
+				path: "seo",
+				element: /* @__PURE__ */ jsx(PermissionRoute, {
+					permission: "settings.manage",
+					children: /* @__PURE__ */ jsx(SeoToolsPage, {})
+				})
+			}),
+			/* @__PURE__ */ jsx(Route, {
 				path: "staff",
 				element: /* @__PURE__ */ jsx(PermissionRoute, {
 					permission: "staff.manage",
@@ -8611,4 +10808,4 @@ function AdminPage() {
 	}) });
 }
 //#endregion
-export { api as A, over_ons2_default as C, useCms as D, CmsProvider as E, localizePath as F, isLocalizationEnabled as M, getCanonicalPathname as N, LanguageProvider as O, getLocaleFromPathname as P, over_ons3_default as S, hero_background_default as T, StatsSection as _, RichTextContent as a, ClientLogosSection as b, Offshore_constructie_300x190_default as c, Afwerking_staalconstructie_met_natlak_300x225_default as d, UwProjectSection as f, OnzeSectoren as g, about_us1_default as h, getFontOption as i, getActiveLocales as j, useLanguage as k, lascertificaat_verplicht_featured_300x158_default as l, about_us2_default as m, AuthProvider as n, FaqSection as o, about_us3_default as p, DEFAULT_THEME_SETTINGS as r, ProjectenSlider as s, AdminPage_exports as t, kwaliteitscontrole_lassen_featured_300x225_default as u, WatOnsAndersMaakt as v, HeroBanner as w, WatFernaSection as x, over_ons1_default as y };
+export { useLanguage as A, HeroBanner as C, useCms as D, CmsProvider as E, getLocaleFromPathname as F, localizePath as I, normalizePathname as L, getActiveLocales as M, isLocalizationEnabled as N, resolveMediaUrl as O, getCanonicalPathname as P, over_ons2_default as S, BrandLogo as T, WatOnsAndersMaakt as _, RichTextContent as a, WatFernaSection as b, Offshore_constructie_300x190_default as c, Afwerking_staalconstructie_met_natlak_300x225_default as d, UwProjectSection as f, OnzeSectoren as g, about_us1_default as h, getFontOption as i, api as j, LanguageProvider as k, lascertificaat_verplicht_featured_300x158_default as l, about_us2_default as m, AuthProvider as n, FaqSection as o, about_us3_default as p, DEFAULT_THEME_SETTINGS as r, ProjectenSlider as s, AdminPage_exports as t, kwaliteitscontrole_lassen_featured_300x225_default as u, over_ons1_default as v, hero_background_default as w, over_ons3_default as x, ClientLogosSection as y };

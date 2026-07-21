@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
-import { DEFAULT_LOCALE, getCanonicalPathname, localizePath } from "../i18n/i18n.js";
+import { DEFAULT_LOCALE, getCanonicalPathname, localizePath, normalizePathname } from "../i18n/i18n.js";
 import { getActiveLocales } from "../i18n/content-localization.js";
 import { resolveMediaUrl } from "../utils/media.js";
 
@@ -15,36 +15,38 @@ function guessFaviconMime(url) {
   return "image/x-icon";
 }
 
+function absoluteUrl(value, origin) {
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${origin}${value.startsWith("/") ? value : `/${value}`}`;
+}
+
 function applyFavicon(faviconUrl) {
   const links = Array.from(document.head.querySelectorAll('link[rel~="icon"]'));
-  if (!faviconUrl) {
-    return;
-  }
+  if (!faviconUrl) return;
   const resolved = resolveMediaUrl(faviconUrl);
   if (!resolved) return;
-  const mime = guessFaviconMime(resolved);
   let link = links[0];
   if (!link) {
     link = document.createElement("link");
     link.setAttribute("rel", "icon");
     document.head.appendChild(link);
   }
-  link.setAttribute("type", mime);
+  link.setAttribute("type", guessFaviconMime(resolved));
   link.setAttribute("href", resolved);
   links.slice(1).forEach((extra) => extra.remove());
 }
 
 function upsertMeta(name, value, property = false) {
-  if (!value) return;
   const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
   let element = document.head.querySelector(selector);
+  if (!value) {
+    element?.remove();
+    return;
+  }
   if (!element) {
     element = document.createElement("meta");
-    if (property) {
-      element.setAttribute("property", name);
-    } else {
-      element.setAttribute("name", name);
-    }
+    element.setAttribute(property ? "property" : "name", name);
     document.head.appendChild(element);
   }
   element.setAttribute("content", value);
@@ -74,77 +76,168 @@ function upsertAlternate(locale, href) {
 
 function syncAlternateLinks(activeLocales, origin, canonicalPath) {
   const allowed = new Set([...activeLocales, "x-default"]);
-  const existing = Array.from(document.head.querySelectorAll('link[rel="alternate"][hreflang]'));
-  existing.forEach((link) => {
-    const locale = link.getAttribute("hreflang");
-    if (locale && !allowed.has(locale)) {
-      link.remove();
-    }
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((link) => {
+    if (!allowed.has(link.getAttribute("hreflang"))) link.remove();
   });
-
-  activeLocales.forEach((locale) => {
-    upsertAlternate(locale, `${origin}${localizePath(canonicalPath, locale)}`);
-  });
+  activeLocales.forEach((locale) => upsertAlternate(locale, `${origin}${localizePath(canonicalPath, locale)}`));
   upsertAlternate("x-default", `${origin}${localizePath(canonicalPath, DEFAULT_LOCALE)}`);
+}
+
+function syncStructuredData(items) {
+  document.head.querySelectorAll("script[data-fw-seo]").forEach((script) => script.remove());
+  items.filter(Boolean).forEach((item) => {
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.fwSeo = "true";
+    script.textContent = JSON.stringify(item).replace(/</g, "\\u003c");
+    document.head.appendChild(script);
+  });
+}
+
+function findSeoOverride(cms, path) {
+  const normalized = normalizePathname(path);
+  return (cms.seoSettings?.pages || []).find((item) => normalizePathname(item.path || "/") === normalized) || {};
+}
+
+function getPageContent(cms, canonicalPath, actualPath, site) {
+  const pageConfig = (cms.pages || []).find((item) => [actualPath, canonicalPath, localizePath(canonicalPath, DEFAULT_LOCALE)].includes(normalizePathname(item.path || "/")));
+  let title = pageConfig?.metaTitle || site.metaTitle || site.naam || "FerroWorks";
+  let description = pageConfig?.metaDescription || site.metaDesc || "";
+  let image = "";
+  let schemaType = "WebPage";
+  let ogType = "website";
+
+  if (canonicalPath === "/over-ons") {
+    title = pageConfig?.metaTitle || `Over Ons | ${site.naam || "FerroWorks"}`;
+    description = pageConfig?.metaDescription || cms.overOns?.verhaal?.tekst1 || description;
+    schemaType = "AboutPage";
+  } else if (canonicalPath === "/diensten") {
+    title = pageConfig?.metaTitle || `Diensten | ${site.naam || "FerroWorks"}`;
+  } else if (canonicalPath.startsWith("/diensten/")) {
+    const slug = canonicalPath.split("/").pop();
+    const service = (cms.diensten || []).find((item) => item.id === slug);
+    title = service?.seoTitle || `${service?.title || "Dienst"} | ${site.naam || "FerroWorks"}`;
+    description = service?.seoDescription || service?.excerpt || description;
+    image = service?.image || "";
+    schemaType = "Service";
+  } else if (canonicalPath === "/sectoren") {
+    title = pageConfig?.metaTitle || `Sectoren | ${site.naam || "FerroWorks"}`;
+  } else if (canonicalPath === "/blog") {
+    title = pageConfig?.metaTitle || `Blog | ${site.naam || "FerroWorks"}`;
+  } else if (canonicalPath.startsWith("/blog/")) {
+    const slug = canonicalPath.split("/").pop();
+    const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
+    title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
+    description = post?.seoDescription || post?.excerpt || description;
+    image = post?.image || "";
+    schemaType = "Article";
+    ogType = "article";
+  } else if (canonicalPath === "/contact") {
+    title = pageConfig?.metaTitle || `Contact | ${site.naam || "FerroWorks"}`;
+    description = pageConfig?.metaDescription || cms.contact?.hero?.subtitle || description;
+    schemaType = "ContactPage";
+  }
+
+  return { title, description, image, schemaType, ogType, indexed: pageConfig?.isIndexed !== false };
 }
 
 export default function RouteSeo() {
   const { cms } = useCms();
   const location = useLocation();
-  const site = cms.site || {};
-  const path = location.pathname;
+  const path = normalizePathname(location.pathname);
 
   useEffect(() => {
     const origin = window.location.origin;
     const canonicalPath = getCanonicalPathname(path);
-    const pageConfig = (cms.pages || []).find((item) => item.path === path);
-    let title = site.metaTitle || site.naam || "FerroWorks";
-    let description = site.metaDesc || "";
+    const site = cms.site || {};
+    const website = cms.websiteSettings || {};
+    const global = cms.seoSettings?.global || {};
+    const override = findSeoOverride(cms, path);
+    const fallback = getPageContent(cms, canonicalPath, path, site);
+    const automaticTitle = global.titleSeparator && global.titleSeparator !== "|"
+      ? fallback.title.replace(/\s\|\s(?=[^|]+$)/, ` ${global.titleSeparator} `)
+      : fallback.title;
+    const title = override.metaTitle || automaticTitle;
+    const description = override.metaDescription || fallback.description;
+    const canonical = absoluteUrl(override.canonicalUrl || path, origin);
+    const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), origin);
+    const shouldIndex = override.robotsIndex ?? fallback.indexed;
+    const robots = `${shouldIndex === false ? "noindex" : "index"}, ${override.robotsFollow === false ? "nofollow" : "follow"}`;
+    const schemaType = override.schemaType || fallback.schemaType;
+    const socialTitle = override.ogTitle || title;
+    const socialDescription = override.ogDescription || description;
+    const organizationName = global.organizationName || site.naam || "FerroWorks";
+    const siteUrl = site.website?.startsWith("http") ? site.website : origin;
+    const structuredData = [];
 
-    if (pageConfig?.metaTitle) {
-      title = pageConfig.metaTitle;
-      description = pageConfig.metaDescription || description;
-    } else if (canonicalPath === "/over-ons") {
-      title = `Over Ons | ${site.naam || "FerroWorks"}`;
-      description = cms.overOns?.verhaal?.tekst1 || description;
-    } else if (canonicalPath === "/diensten") {
-      title = `Diensten | ${site.naam || "FerroWorks"}`;
-      description = "Engineering, productie, coating, montage en onderhoud voor maatwerk metaalprojecten.";
-    } else if (canonicalPath.startsWith("/diensten/")) {
-      const slug = canonicalPath.split("/").pop();
-      const service = (cms.diensten || []).find((item) => item.id === slug);
-      title = service?.seoTitle || `${service?.title || "Dienst"} | ${site.naam || "FerroWorks"}`;
-      description = service?.seoDescription || service?.excerpt || description;
-    } else if (canonicalPath === "/sectoren") {
-      title = `Sectoren | ${site.naam || "FerroWorks"}`;
-      description = "Metaalmaatwerk voor bouw, industrie, architectuur en maritieme toepassingen.";
-    } else if (canonicalPath === "/blog") {
-      title = `Blog | ${site.naam || "FerroWorks"}`;
-      description = "Kennisartikelen, projectverhalen en technische inzichten van FerroWorks.";
-    } else if (canonicalPath.startsWith("/blog/")) {
-      const slug = canonicalPath.split("/").pop();
-      const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
-      title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
-      description = post?.seoDescription || post?.excerpt || description;
+    if (path === "/") {
+      structuredData.push({
+        "@context": "https://schema.org",
+        "@type": global.organizationType || "Organization",
+        name: organizationName,
+        url: siteUrl,
+        logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), origin) || undefined,
+        email: site.email || undefined,
+        telephone: site.tel || undefined,
+        address: site.adres || undefined,
+        sameAs: [site.linkedin, site.instagram, site.facebook].filter(Boolean),
+      });
+      structuredData.push({ "@context": "https://schema.org", "@type": "WebSite", name: organizationName, url: siteUrl });
+    }
+
+    if (schemaType && schemaType !== "None") {
+      const pageSchema = {
+        "@context": "https://schema.org",
+        "@type": schemaType,
+        name: title,
+        headline: schemaType === "Article" ? title : undefined,
+        description,
+        url: canonical,
+        image: ogImage || undefined,
+        provider: schemaType === "Service" ? { "@type": global.organizationType || "Organization", name: organizationName } : undefined,
+        publisher: schemaType === "Article" ? { "@type": "Organization", name: organizationName } : undefined,
+      };
+      structuredData.push(pageSchema);
+    }
+
+    if (path !== "/") {
+      structuredData.push({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: origin },
+          { "@type": "ListItem", position: 2, name: title, item: canonical },
+        ],
+      });
     }
 
     document.title = title;
     upsertMeta("description", description);
-    upsertMeta("og:title", title, true);
-    upsertMeta("og:description", description, true);
-    upsertMeta("og:url", `${origin}${path}`, true);
-    upsertCanonical(`${origin}${path}`);
-    syncAlternateLinks(getActiveLocales(cms.websiteSettings || {}), origin, canonicalPath);
-
-    const website = cms.websiteSettings || {};
+    upsertMeta("keywords", override.focusKeyword || "");
+    upsertMeta("robots", robots);
+    upsertMeta("google-site-verification", global.googleVerification || "");
+    upsertMeta("msvalidate.01", global.bingVerification || "");
+    upsertMeta("og:title", socialTitle, true);
+    upsertMeta("og:description", socialDescription, true);
+    upsertMeta("og:type", fallback.ogType, true);
+    upsertMeta("og:url", canonical, true);
+    upsertMeta("og:image", ogImage, true);
+    upsertMeta("og:site_name", organizationName, true);
+    upsertMeta("twitter:card", ogImage ? "summary_large_image" : "summary");
+    upsertMeta("twitter:title", socialTitle);
+    upsertMeta("twitter:description", socialDescription);
+    upsertMeta("twitter:image", ogImage);
+    upsertMeta("twitter:site", global.twitterUsername || "");
+    upsertCanonical(canonical);
+    syncAlternateLinks(getActiveLocales(website), origin, canonicalPath);
+    syncStructuredData(structuredData);
     applyFavicon(website.faviconImage || "");
+
     if (website.googleAnalyticsId && typeof window.gtag === "function") {
       window.gtag("config", website.googleAnalyticsId, { page_path: path, page_location: `${origin}${path}` });
     }
-    if (website.metaPixelId && typeof window.fbq === "function") {
-      window.fbq("track", "PageView");
-    }
-  }, [cms, path, site.metaDesc, site.metaTitle, site.naam]);
+    if (website.metaPixelId && typeof window.fbq === "function") window.fbq("track", "PageView");
+  }, [cms, path]);
 
   return null;
 }
