@@ -205,9 +205,9 @@ function PageLoadingSkeleton() {
 }
 
 function AppContent() {
-  const { loading } = useCms()
+  const { loading, cms } = useCms()
 
-  if (loading) {
+  if (loading && (!cms || Object.keys(cms).length === 0)) {
     return <PageLoadingSkeleton />
   }
 

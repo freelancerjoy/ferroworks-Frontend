@@ -57,11 +57,14 @@ function mergeWebsiteSettings(websiteSettings = {}) {
 }
 
 function getLocalizedSectionValue(cms, locale, sectionKey) {
+  if (!cms) return undefined;
   if (locale === "nl") {
-    return structuredClone(cms[sectionKey]);
+    const val = cms[sectionKey];
+    return val !== undefined ? structuredClone(val) : undefined;
   }
   const localizedCms = localizeCmsContent({ ...cms, websiteSettings: mergeWebsiteSettings(cms.websiteSettings || {}) }, locale);
-  return structuredClone(localizedCms?.[sectionKey]);
+  const val = localizedCms?.[sectionKey];
+  return val !== undefined ? structuredClone(val) : undefined;
 }
 
 function buildLocalizedWebsiteSettings(baseSettings, locale, sectionKey, value) {
@@ -1035,7 +1038,7 @@ function CollectionRowActions({ editTo, publicTo, onDelete }) {
 function articleCollectionConfig(type = "blog") {
   const isProject = type === "projects";
   return {
-    sectionKey: isProject ? "blog" : "blogPosts",
+    sectionKey: isProject ? "projecten" : "blog",
     title: isProject ? "Projecten" : "Blog",
     singular: isProject ? "project" : "blogpost",
     newLabel: isProject ? "Nieuw project" : "Nieuwe blogpost",
@@ -1069,14 +1072,19 @@ function BlogListPage({ type = "blog" }) {
     if (!window.confirm(`Weet je zeker dat je deze ${config.singular} wilt verwijderen?`)) {
       return;
     }
-    await updateCms(config.sectionKey, (cms[config.sectionKey] || []).filter((item) => (item.slug || item.id) !== slug));
+    const currentList = Array.isArray(cms[config.sectionKey]) ? cms[config.sectionKey] : [];
+    const updated = currentList.filter((item, idx) => {
+      const itemKey = item.slug || item.id || makeSlug(item.title) || `item-${idx + 1}`;
+      return itemKey !== slug && makeSlug(item.title) !== slug && item.id !== slug && item.slug !== slug;
+    });
+    await updateCms(config.sectionKey, updated);
   };
 
   return (
     <div>
       <SectionHeader
         title={config.title}
-        sub={locale === "nl" ? `Elke ${config.singular} heeft een eigen create- en editpagina` : `Je bewerkt nu alleen de Engelse vertalingen van bestaande ${config.title.toLowerCase()}`}
+        sub={locale === "nl" ? `Elke ${config.singular} heeft een eigen create- en editpagina` : `Je bewerkt nu alleen de Engelse vertalingen van bestaande ${(config.title || "").toLowerCase()}`}
         action={
           <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
             <LocaleToggle enabled={localizationSettings.enabled} locale={locale} onChange={setLocale} />
@@ -1091,18 +1099,22 @@ function BlogListPage({ type = "blog" }) {
           <div>Status</div>
           <div style={{ textAlign: "right" }}>Acties</div>
         </div>
-        {blogItems.map((post) => (
-          <div key={post.slug || post.id} className="admin-table-row" style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", alignItems: "center" }}>
-            <div>
-              <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{post.title}</div>
-              <div style={{ fontSize: "12px", color: "#888" }}>{stripHtml(post.excerpt).slice(0, 120)}</div>
+        {(blogItems || []).map((post, idx) => {
+          const itemSlug = post.slug || post.id || `item-${idx + 1}`;
+          const itemExcerpt = post.excerpt || post.desc || post.description || "";
+          return (
+            <div key={itemSlug} className="admin-table-row" style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", alignItems: "center" }}>
+              <div>
+                <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{post.title || `Item ${idx + 1}`}</div>
+                <div style={{ fontSize: "12px", color: "#888" }}>{stripHtml(itemExcerpt).slice(0, 120)}</div>
+              </div>
+              <div style={{ color: "#666", fontSize: "13px" }}>{post.category || (type === "projects" ? "Maatwerk" : "Vakmanschap")}</div>
+              <div style={{ color: (post.status || "Gepubliceerd") === "Gepubliceerd" ? "#10b981" : "#999", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", textTransform: "uppercase" }}>{post.status || "Gepubliceerd"}</div>
+              <CollectionRowActions editTo={`${config.baseAdminPath}/${itemSlug}/edit`} publicTo={`${config.publicBasePath}/${itemSlug}`} onDelete={() => handleDelete(itemSlug)} />
             </div>
-            <div style={{ color: "#666", fontSize: "13px" }}>{post.category}</div>
-            <div style={{ color: post.status === "Gepubliceerd" ? "#10b981" : "#999", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", textTransform: "uppercase" }}>{post.status}</div>
-            <CollectionRowActions editTo={`${config.baseAdminPath}/${post.slug || post.id}/edit`} publicTo={`${config.publicBasePath}/${post.slug || post.id}`} onDelete={() => handleDelete(post.slug || post.id)} />
-          </div>
-        ))}
-        {!blogItems.length ? <div style={{ padding: "24px", color: "#999" }}>Nog geen {config.title.toLowerCase()}.</div> : null}
+          );
+        })}
+        {!blogItems?.length ? <div style={{ padding: "24px", color: "#999" }}>Nog geen {(config.title || config.singular).toLowerCase()}.</div> : null}
       </Card>
     </div>
   );
@@ -1225,14 +1237,20 @@ function BlogFormPage({ type = "blog" }) {
   const enabledLocales = localizationSettings.enabled ? localizationSettings.locales || ["nl", "en"] : ["nl"];
   const [locale, setLocale] = useState("nl");
   const blogItems = useMemo(() => getLocalizedSectionValue(cms, locale, config.sectionKey) || [], [cms, locale, config.sectionKey]);
-  const source = useMemo(() => blogItems.find((item) => (item.slug || item.id) === slug), [blogItems, slug]);
+  const source = useMemo(() => {
+    return blogItems.find((item, idx) => {
+      const itemKey = item.slug || item.id || makeSlug(item.title) || `item-${idx + 1}`;
+      return itemKey === slug || makeSlug(item.title) === slug || item.id === slug || item.slug === slug;
+    });
+  }, [blogItems, slug]);
   const [form, setForm] = useState({
     title: "",
     slug: "",
     category: "",
+    regio: "",
     date: "",
     readTime: "",
-    status: "Concept",
+    status: "Gepubliceerd",
     featured: false,
     excerpt: "",
     body: "",
@@ -1254,14 +1272,15 @@ function BlogFormPage({ type = "blog" }) {
     if (source) {
       setForm({
         title: source.title || "",
-        slug: source.slug || source.id || "",
+        slug: source.slug || source.id || makeSlug(source.title),
         category: source.category || "",
+        regio: source.regio || source.region || "",
         date: source.date || "",
         readTime: source.readTime || "",
-        status: source.status || "Concept",
+        status: source.status || "Gepubliceerd",
         featured: Boolean(source.featured),
-        excerpt: source.excerpt || "",
-        body: source.body || "",
+        excerpt: source.excerpt || source.desc || source.description || "",
+        body: source.body || source.desc || source.description || "",
         tags: toTagInput(source.tags),
         image: source.image || "",
         seoTitle: source.seoTitle || "",
@@ -1285,10 +1304,21 @@ function BlogFormPage({ type = "blog" }) {
     const finalSlug = locale === "nl"
       ? makeSlug(form.slug || form.title, config.slugFallback)
       : (source?.slug || source?.id || slug);
-    const payload = { ...form, slug: finalSlug, tags: parseTags(form.tags) };
+    const payload = {
+      ...form,
+      id: finalSlug,
+      slug: finalSlug,
+      desc: form.excerpt || form.body,
+      description: form.excerpt || form.body,
+      tags: parseTags(form.tags),
+    };
     const items = editing
-      ? blogItems.map((item) => ((item.slug || item.id) === slug ? { ...item, ...payload, id: finalSlug } : item))
-      : [...blogItems, { ...payload, id: finalSlug }];
+      ? blogItems.map((item, idx) => {
+          const itemKey = item.slug || item.id || makeSlug(item.title) || `item-${idx + 1}`;
+          const matches = itemKey === slug || makeSlug(item.title) === slug || item.id === slug || item.slug === slug;
+          return matches ? { ...item, ...payload, id: finalSlug, slug: finalSlug } : item;
+        })
+      : [...blogItems, { ...payload, id: finalSlug, slug: finalSlug }];
 
     const ok = locale === "nl"
       ? await updateCms(config.sectionKey, items)
@@ -1313,15 +1343,21 @@ function BlogFormPage({ type = "blog" }) {
             <FormField label="Titel" value={form.title} onChange={setField("title")} />
             <FormField label="Slug" value={form.slug} onChange={setField("slug")} placeholder="automatisch uit titel" />
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 160px 160px 160px", gap: "16px" }}>
-            <FormField label="Categorie" value={form.category} onChange={setField("category")} />
-            <FormField label="Datum" value={form.date} onChange={setField("date")} placeholder="17 april 2026" />
-            <FormField label="Leestijd" value={form.readTime} onChange={setField("readTime")} placeholder="4 min" />
+          <div style={{ display: "grid", gridTemplateColumns: type === "projects" ? "1fr 1fr 160px" : "1fr 160px 160px 160px", gap: "16px" }}>
+            <FormField label="Categorie" value={form.category} onChange={setField("category")} placeholder={type === "projects" ? "Bouw & Utiliteit" : "Vakmanschap"} />
+            {type === "projects" ? (
+              <FormField label="Regio / Locatie" value={form.regio} onChange={setField("regio")} placeholder="Amsterdam / Boskoop" />
+            ) : (
+              <>
+                <FormField label="Datum" value={form.date} onChange={setField("date")} placeholder="17 april 2026" />
+                <FormField label="Leestijd" value={form.readTime} onChange={setField("readTime")} placeholder="4 min" />
+              </>
+            )}
             <SelectField label="Status" value={form.status} onChange={setField("status")} options={[{ value: "Concept", label: "Concept" }, { value: "Gepubliceerd", label: "Gepubliceerd" }]} />
           </div>
           <CheckboxField label={type === "projects" ? "Uitgelicht project" : "Uitgelichte blogpost"} checked={form.featured} onChange={setField("featured")} />
-          <FormField label="Excerpt" value={form.excerpt} onChange={setField("excerpt")} multiline rows={4} />
-          <RichTextEditor label="Beschrijving / artikelinhoud" value={form.body} onChange={setField("body")} />
+          <FormField label="Korte samenvatting (Excerpt)" value={form.excerpt} onChange={setField("excerpt")} multiline rows={3} />
+          <RichTextEditor label="Volledige beschrijving / inhoud" value={form.body} onChange={setField("body")} />
           <FormField label="Tags" value={form.tags} onChange={setField("tags")} placeholder="Lassen, EN-1090, Kwaliteit" />
           <ImageUpload label="Uitgelichte afbeelding" value={form.image} onChange={setField("image")} />
           <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>

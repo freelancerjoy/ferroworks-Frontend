@@ -27,7 +27,7 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  getCms: () => request("/api/public/cms"),
+  getCms: (options = {}) => request("/api/public/cms", options),
   getBootstrap: (path) => request(`/api/public/bootstrap?path=${encodeURIComponent(path)}`),
   getMe: () => request("/api/auth/me"),
   login: (email, password) =>

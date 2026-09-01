@@ -32,19 +32,25 @@ export function CmsProvider({ children, initialCms = null }) {
   const { language } = useLanguage();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const [rawCms, setRawCms] = useState(() => resolveCmsMedia(deepMerge(DEFAULT_CMS, initialCms || {})));
+  const [rawCms, setRawCms] = useState(() =>
+    initialCms ? resolveCmsMedia(initialCms) : resolveCmsMedia(DEFAULT_CMS)
+  );
   const [loading, setLoading] = useState(!initialCms);
   const [error, setError] = useState("");
 
   const refreshCms = async () => {
     setLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
-      const data = await api.getCms();
-      setRawCms(resolveCmsMedia(deepMerge(DEFAULT_CMS, data)));
+      const data = await api.getCms({ signal: controller.signal });
+      clearTimeout(timeoutId);
+      setRawCms(resolveCmsMedia(data || DEFAULT_CMS));
       setError("");
     } catch (err) {
-      setRawCms(DEFAULT_CMS);
-      setError(err.message || "Kon CMS data niet laden.");
+      clearTimeout(timeoutId);
+      setRawCms(resolveCmsMedia(DEFAULT_CMS));
+      setError(err.name === "AbortError" ? "Server niet bereikbaar — standaardinhoud wordt getoond." : (err.message || "Kon CMS data niet laden."));
     } finally {
       setLoading(false);
     }
@@ -73,6 +79,8 @@ export function CmsProvider({ children, initialCms = null }) {
   };
 
   const cms = useMemo(() => {
+    if (!rawCms) return {};
+
     if (isAdminRoute) {
       return rawCms;
     }

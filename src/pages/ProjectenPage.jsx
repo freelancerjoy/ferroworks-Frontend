@@ -20,13 +20,16 @@ export function projectSlug(project, index = 0) {
 }
 
 export function getProjects(cms) {
-  if (!cms) return [];
-  const list = cms.blog && cms.blog.length ? cms.blog : (cms.projecten && cms.projecten.length ? cms.projecten : []);
-  return list.map((project, index) => ({
+  if (!cms || !Array.isArray(cms.projecten)) return [];
+  return cms.projecten.map((project, index) => ({
     ...project,
+    id: project.id || `proj-${index + 1}`,
     slug: projectSlug(project, index),
     category: project.category || project.type || "Maatwerk",
-    regio: project.regio || project.region || (index % 3 === 0 ? "Amsterdam" : index % 3 === 1 ? "Den Haag" : "Boskoop e.o.")
+    regio: project.regio || project.region || (index % 3 === 0 ? "Amsterdam" : index % 3 === 1 ? "Den Haag" : "Boskoop e.o."),
+    excerpt: project.desc || project.description || project.excerpt || "",
+    body: project.body || project.desc || project.description || "",
+    featured: Boolean(project.featured || index === 0),
   }));
 }
 
