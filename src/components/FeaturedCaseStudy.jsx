@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -42,7 +42,7 @@ function FeaturedCaseStudy() {
       title: "Stalen buitentrap Schiedam met houten treden",
       category: "TRAPPEN",
       slug: "trap-schiedam",
-      excerpt: "Robuuste stalen buitentrap uitgevoerd met FSC-gecertificeerde houten treden voor een moderne tuinrenovatie."
+      excerpt: "Robuuste stalen buitentrap uitgevoerd met FSC-gecertificeerde houten treden voor een moderne tuinrenovatie. Voor de klant betekende dit: geen verrassingen tijdens montage, en een trap die precies op tijd klaar was voor de volgende bouwfase."
     }
   ];
 

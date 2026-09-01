@@ -67,10 +67,19 @@ function HeroBanner() {
             maxWidth: "750px"
           }}
         >
-          VORMGEVERS IN<br/>
-          METAAL.<br/>
-          VAN ONTWERP<br/>
-          TOT <span style={{ color: "#E31B23" }}>MONTAGE</span>
+          {hero.line1 ? (
+            <>
+              {hero.line1}<br />
+              {hero.line2 && <>{hero.line2}</>}
+            </>
+          ) : (
+            <>
+              VORMGEVERS IN<br />
+              METAAL.<br />
+              VAN ONTWERP<br />
+              TOT <span style={{ color: "#E31B23" }}>MONTAGE</span>
+            </>
+          )}
         </h1>
 
         <p
@@ -82,12 +91,12 @@ function HeroBanner() {
             maxWidth: "580px",
           }}
         >
-          FerroWorks is de staalpartner voor aannemers en ontwikkelaars in Zuid-Holland. Wij ontwerpen, produceren en monteren maatwerk in staal, RVS en aluminium — voor utiliteit en woningbouw. Alles onder één dak in Boskoop.
+          {hero.subtitle || "FerroWorks is de staalpartner voor aannemers en ontwikkelaars in Zuid-Holland. Wij ontwerpen, produceren en monteren maatwerk in staal, RVS en aluminium — voor utiliteit en woningbouw. Alles onder één dak in Boskoop."}
         </p>
 
         <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
           <Link
-            to={localizePath("/contact")}
+            to={localizePath(hero.ctaLink || "/contact")}
             style={{
               padding: "16px 36px",
               fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
@@ -106,10 +115,10 @@ function HeroBanner() {
             onMouseEnter={(e) => (e.currentTarget.style.filter = "brightness(0.92)")}
             onMouseLeave={(e) => (e.currentTarget.style.filter = "none")}
           >
-            VRAAG EEN OFFERTE AAN
+            {hero.cta || "VRAAG EEN OFFERTE AAN"}
           </Link>
           <Link
-            to={localizePath("/contact")}
+            to={localizePath(hero.ctaLink2 || "/contact")}
             style={{
               padding: "15px 32px",
               fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
@@ -127,7 +136,7 @@ function HeroBanner() {
             onMouseEnter={(e) => (e.currentTarget.style.borderColor = "#E31B23")}
             onMouseLeave={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.4)")}
           >
-            NEEM CONTACT OP
+            {hero.cta2 || "NEEM CONTACT OP"}
           </Link>
         </div>
       </div>

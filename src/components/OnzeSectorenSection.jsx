@@ -43,8 +43,11 @@ function OnzeSectorenSection() {
             {cms.sectorenHighlight?.eyebrow || "Sectoren"}
           </div>
           <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0 }}>
-            {cms.sectorenHighlight?.title || "MAATWERK VOOR ELKE SECTOR"}
+            {cms.sectorenHighlight?.title || "ONZE SECTOREN"}
           </h2>
+          <p style={{ color: "#666666", fontSize: "14.5px", lineHeight: 1.6, margin: "12px 0 0 0", maxWidth: "780px" }}>
+            {cms.sectorenHighlight?.subtitle || "Vier sectoren, één manier van werken: vooraf doordacht, zodat het resultaat overeenkomt met wat is afgesproken."}
+          </p>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "20px" }}>
@@ -86,7 +89,7 @@ function OnzeSectorenSection() {
                     gap: "4px"
                   }}
                 >
-                  Lees meer &rarr;
+                  {cms.sectorenHighlight?.cardCtaLabel || "Lees meer"} &rarr;
                 </Link>
               </div>
             </div>

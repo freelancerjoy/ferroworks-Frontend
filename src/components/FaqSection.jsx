@@ -32,6 +32,16 @@ const defaultFaqs = [
       "Geleverd met CE-markering conform EN-1090-2 (executieklasse EXC2).",
       "Volledige ontzorging: van vergunningstekening tot uiteindelijke oplevering."
     ]
+  },
+  {
+    q: "Is FerroWorks, als relatief jong bedrijf, betrouwbaar genoeg voor mijn project?",
+    a: "FerroWorks is opgericht in 2025, maar het team heeft samen ruim 15 jaar ervaring in de staal- en jachtbouw. Wij werken met vaste certificeringen (VCA, EN-1090, CE) en tonen resultaten met concrete cijfers uit eigen projecten, in plaats van beloftes over bedrijfsleeftijd.",
+    details: []
+  },
+  {
+    q: "Wat gebeurt er als de planning onder druk komt te staan?",
+    a: "Wij houden u tussentijds op de hoogte tijdens het traject, zodat u niet pas bij de deadline verrast wordt. Waar nodig schalen wij capaciteit op via ons netwerk van vakmensen, zodat een deadline die voor u telt ook wordt gehaald.",
+    details: []
   }
 ];
 

@@ -28,6 +28,7 @@ import RouteSeo from './seo/RouteSeo'
 import ThemeStyles from './theme/ThemeStyles'
 import { getCanonicalPathname, getLocaleFromPathname, localizePath } from './i18n/i18n.js'
 import { isLocalizationEnabled } from './i18n/content-localization.js'
+import ferroworksLogo from './assets/ferroworks-logo.png'
 
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 
@@ -90,16 +91,31 @@ function PublicLayout() {
   )
 }
 
+const loadingStyles = `
+  @keyframes fw-bar-sweep {
+    0%   { transform: scaleX(0); opacity: 1; }
+    70%  { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0; }
+  }
+  @keyframes fw-logo-fade-in {
+    0%   { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fw-icon-pulse {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.06); }
+  }
+  @keyframes fw-tagline-blink {
+    0%, 100% { opacity: 0.35; }
+    50%       { opacity: 0.75; }
+  }
+`
+
 function PageLoadingSkeleton() {
   return (
     <>
-      <style>{`
-        @keyframes fw-skeleton-pulse {
-          0% { opacity: 0.5; }
-          50% { opacity: 1; }
-          100% { opacity: 0.5; }
-        }
-      `}</style>
+      <style>{loadingStyles}</style>
+
       <div
         style={{
           minHeight: '100vh',
@@ -107,41 +123,91 @@ function PageLoadingSkeleton() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '16px',
-          background: 'var(--fw-website-secondary, #141616)',
-          color: '#fff',
+          background: '#0B131E',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        <div
-          style={{
-            width: '48px',
-            height: '48px',
-            border: '3px solid var(--fw-website-primary, #C3D82E)',
-            borderTopColor: 'transparent',
-            borderRadius: '50%',
-            animation: 'spin 0.8s linear infinite',
-          }}
-        />
-        <p
-          style={{
-            fontSize: '13px',
-            letterSpacing: '0.1em',
+        {/* Subtle background grid */}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+          pointerEvents: 'none',
+        }} />
+
+        {/* Red corner accent */}
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '280px',
+          height: '3px',
+          background: '#E31B23',
+        }} />
+
+        {/* Center content */}
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '32px',
+          zIndex: 1,
+        }}>
+
+          {/* FerroWorks logo — same as navbar */}
+          <img
+            src={ferroworksLogo}
+            alt="FerroWorks"
+            style={{
+              height: '42px',
+              width: 'auto',
+              maxWidth: '200px',
+              objectFit: 'contain',
+              display: 'block',
+              animation: 'fw-icon-pulse 1.8s ease-in-out infinite',
+            }}
+          />
+
+          {/* Animated progress bar */}
+          <div style={{
+            width: '200px',
+            height: '2px',
+            background: 'rgba(255,255,255,0.08)',
+            borderRadius: '2px',
+            overflow: 'hidden',
+          }}>
+            <div style={{
+              height: '100%',
+              background: '#E31B23',
+              transformOrigin: 'left center',
+              animation: 'fw-bar-sweep 1.4s ease-in-out infinite',
+            }} />
+          </div>
+
+          {/* Tagline */}
+          <p style={{
+            fontFamily: 'Arial Black, Arial, sans-serif',
+            fontSize: '10px',
+            letterSpacing: '2.5px',
             textTransform: 'uppercase',
-            color: '#888',
-            animation: 'fw-skeleton-pulse 1.2s ease-in-out infinite',
-          }}
-        >
-          Laden...
-        </p>
+            color: '#FFFFFF',
+            margin: 0,
+            animation: 'fw-tagline-blink 1.8s ease-in-out infinite',
+          }}>
+            Metaalmaatwerk · Boskoop
+          </p>
+        </div>
       </div>
     </>
   )
 }
 
 function AppContent() {
-  const { loading, cms } = useCms()
+  const { loading } = useCms()
 
-  if (loading && !cms) {
+  if (loading) {
     return <PageLoadingSkeleton />
   }
 
@@ -183,8 +249,8 @@ export default function App({ initialCms, router: RouterComponent = BrowserRoute
     <RouterComponent {...routerProps}>
       <LanguageProvider>
         <CmsProvider initialCms={initialCms}>
-        <ThemeStyles />
-        <AppContent />
+          <ThemeStyles />
+          <AppContent />
         </CmsProvider>
       </LanguageProvider>
     </RouterComponent>

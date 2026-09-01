@@ -2,20 +2,20 @@ import { useCms } from "../cms/CmsContext";
 
 const defaultItems = [
   {
-    title: "Heldere afspraken, zonder verrassingen",
-    desc: "Vooraf een vaste prijsafspraak en planning, zodat niemand achteraf uitkomt op meerwerk."
+    title: "Heldere afspraken, geen gesprek dat u niet wilde voeren",
+    desc: "Vooraf een vaste prijsafspraak en planning. Zo hoeft u zelf nooit aan uw opdrachtgever te hoeven uitleggen waarom het meerwerk werd of uitliep."
   },
   {
-    title: "Totaal ontzorgen van ontwerp tot montage",
-    desc: "Één aanspreekpunt voor engineering, productie en montage — geen versnipperde partijen tussendoor."
+    title: "Eén aanspreekpunt van ontwerp tot montage",
+    desc: "Geen versnipperde partijen waar u zelf de coördinatie en het risico van draagt. Engineering, productie en montage lopen bij ons als één traject."
   },
   {
-    title: "Advies over materiaalkeuze en uitvoerbaarheid",
-    desc: "We denken mee over de juiste staalsoort of verbindingstechniek voordat er geproduceerd wordt — dat bespaart tijd en geld, op het werk én daarna."
+    title: "Vooraf doordacht, niet halverwege ontdekt",
+    desc: "Wij denken mee over materiaalkeuze en verbindingstechniek vóórdat er geproduceerd wordt. Dat bespaart tijd en geld — en voorkomt dat een keuze pas tijdens productie aan het licht komt."
   },
   {
-    title: "Reparatie en onderhoud op locatie",
-    desc: "Ook na oplevering blijven we bereikbaar voor onderhoud en herstel aan bestaande staalconstructies."
+    title: "Ook na oplevering bereikbaar",
+    desc: "Voor onderhoud en herstel aan bestaande staalconstructies blijven wij aanspreekpunt. Geen project dat na de laatste factuur ophoudt te bestaan voor ons."
   }
 ];
 

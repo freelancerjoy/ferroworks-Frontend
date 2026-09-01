@@ -1,20 +1,23 @@
 import { useCms } from "../cms/CmsContext";
+import michelPhoto from "../assets/michel.jpg";
 
 const defaultTeam = [
   {
-    name: "[Naam], oprichter & engineer",
-    role: "ONTWERP & CALCULATIE",
-    bio: "30 jaar engineering in vakmanschap, een sparringpartner vanaf de eerste schets."
+    name: "Michel",
+    role: "Tekenaar — Ontwerp & Calculatie",
+    bio: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
+    image: michelPhoto
   },
   {
-    name: "[Naam], hoofd productie",
-    role: "PRODUCTIE & MONTAGE",
-    bio: "IJsland kwaliteit en planning van werkplaats tot montage op locatie."
+    name: "Richard",
+    role: "Voorman — Productie & Montage",
+    bio: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering."
   }
 ];
 
 function TeamPreviewSection() {
   const { cms } = useCms();
+  const ts = cms.teamSection || {};
   const teamList = cms.overOns?.team && cms.overOns.team.length > 0 ? cms.overOns.team : defaultTeam;
 
   return (
@@ -22,35 +25,52 @@ function TeamPreviewSection() {
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div style={{ marginBottom: "36px" }}>
           <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
-            Wie zijn wij
+            {ts.eyebrow || "Wie zijn wij"}
           </div>
           <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0 }}>
-            PERSOONLIJK CONTACT, GEEN CALL CENTER
+            {ts.title || "PERSOONLIJK CONTACT, GEEN CALL CENTER"}
           </h2>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
-          {teamList.map((m, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "16px", background: "#FFFFFF", border: "1px solid #EAEAEA", borderTop: "2.5px solid #E31B23", padding: "28px 24px" }}>
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "50%",
-                  background: "#0B131E",
-                  color: "#E31B23",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontFamily: "Arial Black, Arial, sans-serif",
-                  fontSize: "12px",
-                  fontWeight: 900,
-                  flexShrink: 0
-                }}
-              >
-                FW
-              </div>
-              <div>
+          {teamList.map((m, i) => {
+            const photoSrc = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+
+            return (
+              <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "16px", background: "#FFFFFF", border: "1px solid #EAEAEA", borderTop: "2.5px solid #E31B23", padding: "28px 24px" }}>
+                {photoSrc ? (
+                  <img
+                    src={photoSrc}
+                    alt={m.name}
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      flexShrink: 0
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      borderRadius: "50%",
+                      background: "#0B131E",
+                      color: "#E31B23",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: "Arial Black, Arial, sans-serif",
+                      fontSize: "12px",
+                      fontWeight: 900,
+                      flexShrink: 0
+                    }}
+                  >
+                    FW
+                  </div>
+                )}
+                <div>
                 <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", color: "#111111", margin: "0 0 4px 0" }}>
                   {m.name}
                 </h3>
@@ -62,8 +82,9 @@ function TeamPreviewSection() {
                 </p>
               </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </div>
       </div>
     </section>
   );

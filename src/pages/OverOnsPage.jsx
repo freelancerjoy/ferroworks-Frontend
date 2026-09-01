@@ -1,8 +1,9 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 import heroBg from "../assets/hero-background.jpeg";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
+import michelPhoto from "../assets/michel.jpg";
 
 function OverOnsPage() {
   const { localizePath } = useLanguage();
@@ -12,37 +13,48 @@ function OverOnsPage() {
 
   const defaultTimeline = [
     {
-      badge: "[oprichtingsjaar]",
-      title: "De start in Boskoop",
-      text: "FerroWorks begint als kleine metaalwerkplaats, gericht op maatwerk voor lokale aannemers."
+      badge: "2008",
+      title: "Start in het vak",
+      text: "Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak."
     },
     {
-      badge: "[jaartal]",
-      title: "Eerste EN-1090 certificering",
-      text: "Formele erkenning om constructieve staalconstructies te mogen vervaardigen en leveren."
+      badge: "2010",
+      title: "Start in de luxe superjachtbouw",
+      text: "De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten."
     },
     {
-      badge: "[jaartal]",
-      title: "Uitbreiding naar RVS & aluminium",
-      text: "Groei van zuiver staalwerk naar volwaardige maatwerkoplossingen in drie materialen."
+      badge: "2016",
+      title: "Doorgroei naar techniek & werkvoorbereiding",
+      text: "Van productie naar technisch tekenwerk en werkvoorbereiding — de vertaalslag maken van ontwerp naar uitvoering."
     },
     {
-      badge: "Vandaag",
-      title: "Vast team, eigen werkplaats in Boskoop",
-      text: "Van ontwerp tot montage — alles onder één dak, met korte lijnen naar de klant."
+      badge: "2020",
+      title: "Verbreding naar de staalbouw",
+      text: "Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing bij diverse toonaangevende staalbouwbedrijven."
+    },
+    {
+      badge: "2025",
+      title: "Oprichting FerroWorks",
+      text: "Vakmanschap en ervaring gebundeld in een eigen bedrijf, met vast team en eigen werkplaats in Boskoop."
+    },
+    {
+      badge: "Vandaag (2026)",
+      title: "Vast team van 4",
+      text: "Van voortraject tot montage — eigen werkplaats met een vast team: calculatie en engineering, plus een productie- en montageploeg, allemaal onder één dak."
     }
   ];
 
   const defaultTeam = [
     {
-      name: "[NAAM ACHTERNAAM]",
-      role: "OPRICHTER & ENGINEER",
-      bio: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers. [X] jaar ervaring in staalconstructies.",
-      quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats."
+      name: "Michel",
+      role: "Tekenaar — Ontwerp & Calculatie",
+      bio: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
+      quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.",
+      image: michelPhoto
     },
     {
-      name: "[NAAM ACHTERNAAM]",
-      role: "HOOFD PRODUCTIE & MONTAGE",
+      name: "Richard",
+      role: "Voorman — Productie & Montage",
       bio: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering."
     }
   ];
@@ -150,7 +162,7 @@ function OverOnsPage() {
               margin: "0 0 18px 0"
             }}
           >
-            HET TEAM ACHTER<br />
+            HET VAKMANSCHAP ACHTER<br />
             FERROWORKS
           </h1>
 
@@ -163,7 +175,7 @@ function OverOnsPage() {
               margin: 0
             }}
           >
-            Sinds [oprichtingsjaar] gevestigd in Boskoop. Klein team, brede ervaring in staal, RVS en aluminium — en de mensen die dagelijks in de werkplaats en achter de tekentafel staan.
+            Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd.
           </p>
         </div>
       </section>
@@ -176,7 +188,7 @@ function OverOnsPage() {
               Ons verhaal
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0, letterSpacing: "-0.5px" }}>
-              VAN EENMANSZAAK TOT VAST TEAM
+              VAKMANSCHAP MET EEN LANGE VOORGESCHIEDENIS
             </h2>
           </div>
 
@@ -216,38 +228,55 @@ function OverOnsPage() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "24px" }}>
-            {team.map((m, i) => (
-              <div
-                key={i}
-                style={{
-                  background: "#FFFFFF",
-                  border: "1px solid #EAEAEA",
-                  borderTop: "3px solid #E31B23",
-                  padding: "36px 32px",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between"
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      width: "48px",
-                      height: "48px",
-                      borderRadius: "50%",
-                      background: "#F0F0F0",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontFamily: "Arial, sans-serif",
-                      fontWeight: 700,
-                      fontSize: "13px",
-                      color: "#666666",
-                      marginBottom: "18px"
-                    }}
-                  >
-                    FW
-                  </div>
+            {team.map((m, i) => {
+              const photoSrc = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+
+              return (
+                <div
+                  key={i}
+                  style={{
+                    background: "#FFFFFF",
+                    border: "1px solid #EAEAEA",
+                    borderTop: "3px solid #E31B23",
+                    padding: "36px 32px",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between"
+                  }}
+                >
+                  <div>
+                    {photoSrc ? (
+                      <img
+                        src={photoSrc}
+                        alt={m.name}
+                        style={{
+                          width: "48px",
+                          height: "48px",
+                          borderRadius: "50%",
+                          objectFit: "cover",
+                          marginBottom: "18px"
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: "48px",
+                          height: "48px",
+                          borderRadius: "50%",
+                          background: "#F0F0F0",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontFamily: "Arial, sans-serif",
+                          fontWeight: 700,
+                          fontSize: "13px",
+                          color: "#666666",
+                          marginBottom: "18px"
+                        }}
+                      >
+                        FW
+                      </div>
+                    )}
 
                   <h3 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "14px", textTransform: "uppercase", margin: "0 0 4px 0", color: "#111111" }}>
                     {m.name}
@@ -267,8 +296,9 @@ function OverOnsPage() {
                   </div>
                 )}
               </div>
-            ))}
-          </div>
+            );
+          })}
+        </div>
         </div>
       </section>
 
@@ -280,7 +310,7 @@ function OverOnsPage() {
               Hoe we werken
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0, letterSpacing: "-0.5px" }}>
-              DRIE DINGEN DIE NIET OP DE OFFERTE STAAN
+              VIER DINGEN DIE NIET OP DE OFFERTE STAAN
             </h2>
           </div>
 

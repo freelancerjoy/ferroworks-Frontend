@@ -3,9 +3,9 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 
 const defaultStats = [
-  { val: "15%", label: "lagere materiaalkosten door materiaalkeuze" },
-  { val: "4 wk", label: "doorlooptijd i.p.v. 6 weken, geen thermisch verzinken nodig" },
-  { val: "83%", label: "snellere productie door tab-slot verbindingen (3u -> 0.5u)" },
+  { val: "15%", label: "lagere offerteprijs door slimme materiaalkeuze" },
+  { val: "33%", label: "kortere doorlooptijd, geen thermisch verzinken nodig" },
+  { val: "6x", label: "snellere productie door herontwerp van de verbindingen" },
   { val: "0", label: "verrassingen tijdens montage door vooraf doordacht ontwerp" },
 ];
 
@@ -26,7 +26,7 @@ function StatsSection() {
             {ps.title || "VOORUITDENKEN SCHEELT GELD ÉN TIJD"}
           </h2>
           <p style={{ color: "#AAAAAA", fontSize: "14.5px", maxWidth: "780px", lineHeight: 1.6, margin: 0 }}>
-            {ps.subtitle || "Bij een recent project voor een klant kozen we RVS 304 in plaats van S235 en tab-slot verbindingen in plaats van traditionele samenstelling. Het resultaat:"}
+            {ps.subtitle || "Bij een recent project herzagen we de materiaalkeuze en verbindingstechniek al in de ontwerpfase. Het resultaat:"}
           </p>
         </div>
 
@@ -60,7 +60,7 @@ function StatsSection() {
               textUnderlineOffset: "4px"
             }}
           >
-            Lees de volledige case study &rarr;
+            {ps.caseStudyLabel || "Lees de volledige case study"} &rarr;
           </Link>
         </div>
       </div>

@@ -26,8 +26,10 @@ export const DEFAULT_CMS = {
     line1:    "VORMGEVERS IN METAAL UIT BOSKOOP.",
     line2:    "VAN ONTWERP TOT MONTAGE.",
     subtitle: "Vanuit Boskoop (Zuid-Holland) begeleidt FerroWorks metaalprojecten van ontwerp en engineering\ntot productie en montage. Specialist in Staal, RVS & Aluminium.",
-    cta:      "NEEM CONTACT OP",
+    cta:      "VRAAG EEN OFFERTE AAN",
     ctaLink:  "/contact",
+    cta2:     "NEEM CONTACT OP",
+    ctaLink2: "/contact",
     checkItems: [
       "Ruim 15 jaar ervaring",
       "VCA, EN-1090 & CE gecertificeerd",
@@ -51,13 +53,14 @@ export const DEFAULT_CMS = {
   proofStats: {
     eyebrow: 'Bewezen resultaat',
     title: 'VOORUITDENKEN SCHEELT GELD ÉN TIJD',
-    subtitle: 'Bij een recent project voor een klant kozen we RVS 304 in plaats van S235 en tab-slot verbindingen in plaats van traditionele samenstelling. Het resultaat:',
+    subtitle: 'Bij een recent project herzagen we de materiaalkeuze en verbindingstechniek al in de ontwerpfase. Het resultaat:',
     note: 'Voorbeeldproject voor metaalbouw — schriftelijke case study met tekeningen en toelichting.',
     caseStudyLink: '/projecten',
+    caseStudyLabel: 'Lees de volledige case study',
     items: [
-      { val: '15%', label: 'lagere materiaalkosten door materiaalkeuze' },
-      { val: '4 wk', label: 'doorlooptijd i.p.v. 6 weken, geen thermisch verzinken nodig' },
-      { val: '83%', label: 'snellere productie door tab-slot verbindingen (3u -> 0.5u)' },
+      { val: '15%', label: 'lagere offerteprijs door slimme materiaalkeuze' },
+      { val: '33%', label: 'kortere doorlooptijd, geen thermisch verzinken nodig' },
+      { val: '6x', label: 'snellere productie door herontwerp van de verbindingen' },
       { val: '0', label: 'verrassingen tijdens montage door vooraf doordacht ontwerp' },
     ]
   },
@@ -89,17 +92,47 @@ export const DEFAULT_CMS = {
     description: 'Voor deze klant produceerden we maatwerk meetbuizen op basis van de specifieke eisen van de tankinstallatie — inclusief materiaalkeuze en toleranties.',
     image: null
   },
+
+  /* ── HOMEPAGE: TEAM SECTION LABELS ─────────────────────────────────── */
+  teamSection: {
+    eyebrow: 'Wie zijn wij',
+    title: 'PERSOONLIJK CONTACT, GEEN CALL CENTER',
+  },
+
+  /* ── HOMEPAGE: CTA SECTION ──────────────────────────────────────────── */
+  ctaSection: {
+    title: 'KLAAR VOOR EEN PROJECT DAT LOOPT ZOALS AFGESPROKEN?',
+    subtitle: 'Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan.',
+    ctaLabel: 'NEEM CONTACT OP',
+    ctaLink: '/contact',
+    tagline: 'Metaalbewerking & Staalconstructies in Zuid-Holland',
+  },
   watFerna: {
     title1: "WAT FERROWORKS",
     title2: "VOOR JE DOET",
+    items: [
+      {
+        title: "Heldere afspraken, geen gesprek dat u niet wilde voeren",
+        desc: "Vooraf een vaste prijsafspraak en planning. Zo hoeft u zelf nooit aan uw opdrachtgever te hoeven uitleggen waarom het meerwerk werd of uitliep."
+      },
+      {
+        title: "Eén aanspreekpunt van ontwerp tot montage",
+        desc: "Geen versnipperde partijen waar u zelf de coördinatie en het risico van draagt. Engineering, productie en montage lopen bij ons als één traject."
+      },
+      {
+        title: "Vooraf doordacht, niet halverwege ontdekt",
+        desc: "Wij denken mee over materiaalkeuze en verbindingstechniek vóórdat er geproduceerd wordt. Dat bespaart tijd en geld — en voorkomt dat een keuze pas tijdens productie aan het licht komt."
+      },
+      {
+        title: "Ook na oplevering bereikbaar",
+        desc: "Voor onderhoud en herstel aan bestaande staalconstructies blijven wij aanspreekpunt. Geen project dat na de laatste factuur ophoudt te bestaan voor ons."
+      }
+    ],
     bulletItems: [
-      "Heldere afspraken, zonder verrassingen.",
-      "Totaal ontzorgen van ontwerp tot montage.",
-      "Reparatie en onderhoud op locatie.",
-      "Advies en ondersteuning bij ontwerp en uitvoerbaarheid.",
-      "EÃ©n partner voor het volledige traject.",
-      "Maakbaar, praktisch en doordacht.",
-      "Transparant in kosten en planning.",
+      "Heldere afspraken, geen gesprek dat u niet wilde voeren",
+      "Eén aanspreekpunt van ontwerp tot montage",
+      "Vooraf doordacht, niet halverwege ontdekt",
+      "Ook na oplevering bereikbaar",
     ],
     image1: null,
     image2: null,
@@ -166,6 +199,14 @@ export const DEFAULT_CMS = {
       q: "HOE ZEKER IS DE LEVERTIJD VAN 2 TOT 4 WEKEN?",
       a: "De levertijd van 2 tot 4 weken is een belofte, geen schatting. Doordat alles in eigen werkplaats gebeurt, hebben we volledige controle over planning en kwaliteit. Bij urgente projecten denken we graag mee.",
     },
+    {
+      q: "Is FerroWorks, als relatief jong bedrijf, betrouwbaar genoeg voor mijn project?",
+      a: "FerroWorks is opgericht in 2025, maar het team heeft samen ruim 15 jaar ervaring in de staal- en jachtbouw. Wij werken met vaste certificeringen (VCA, EN-1090, CE) en tonen resultaten met concrete cijfers uit eigen projecten, in plaats van beloftes over bedrijfsleeftijd.",
+    },
+    {
+      q: "Wat gebeurt er als de planning onder druk komt te staan?",
+      a: "Wij houden u tussentijds op de hoogte tijdens het traject, zodat u niet pas bij de deadline verrast wordt. Waar nodig schalen wij capaciteit op via ons netwerk van vakmensen, zodat een deadline die voor u telt ook wordt gehaald.",
+    },
   ],
 
   /* â”€â”€ OVER ONS PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -182,7 +223,7 @@ export const DEFAULT_CMS = {
 
   sectorenHighlight: {
     title: "ONZE SECTOREN",
-    subtitle: "MAATWERK VOOR ELKE SECTOR",
+    subtitle: "Vier sectoren, één manier van werken: vooraf doordacht, zodat het resultaat overeenkomt met wat is afgesproken.",
     cardCtaLabel: "LEES MEER",
     cardCtaLink: "/sectoren",
     bottomCtaLabel: "MEER INFORMATIE",
@@ -192,7 +233,7 @@ export const DEFAULT_CMS = {
   uwProject: {
     titleAccent: "UW PROJECT IN",
     titleMain: "GOEDE HANDEN",
-    text1: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, Ã©Ã©n partner voor het volledige traject.",
+    text1: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, één partner voor het volledige traject.",
     text2: "Van ontwerp en engineering tot productie, coating en montage op locatie. Specialist in maatwerk staal, RVS en aluminium projecten voor industrie, bouw, architectuur en maritiem.",
     ctaLabel: "NEEM CONTACT OP",
     ctaLink: "/contact",
@@ -203,49 +244,59 @@ export const DEFAULT_CMS = {
 
   overOns: {
     verhaal: {
-      title1: "GEBOUWD OP",
-      title2: "VAKMANSCHAP",
-      tekst1: "FerroWorks is een familiebedrijf met meer dan 15 jaar ervaring in metaalmaatwerk. We begeleiden projecten van A tot Z â€” van ontwerp en engineering tot productie, coating en montage op locatie.",
+      title1: "HET VAKMANSCHAP ACHTER",
+      title2: "FERROWORKS",
+      tekst1: "Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd.",
       tekst2: "Specialist in maatwerk staal, RVS en aluminium voor industrie, bouw & utiliteit, architectuur & design en maritieme toepassingen.",
-      tekst3: "Heldere afspraken, transparante kosten en Ã©Ã©n aanspreekpunt van begin tot eind. Dat is hoe wij werken.",
+      tekst3: "Heldere afspraken, transparante kosten en één aanspreekpunt van begin tot eind. Dat is hoe wij werken.",
       image1: null,
       image2: null,
     },
           
       timeline: [
         {
-          badge: '[oprichtingsjaar]',
-          title: 'De start in Boskoop',
-          text: 'FerroWorks begint als kleine metaalwerkplaats, gericht op maatwerk voor lokale aannemers.'
+          badge: '2008',
+          title: 'Start in het vak',
+          text: 'Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak.'
         },
         {
-          badge: '[jaartal]',
-          title: 'Eerste EN-1090 certificering',
-          text: 'Formele erkenning om constructieve staalconstructies te mogen vervaardigen en leveren.'
+          badge: '2010',
+          title: 'Start in de luxe superjachtbouw',
+          text: 'De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten.'
         },
         {
-          badge: '[jaartal]',
-          title: 'Uitbreiding naar RVS & aluminium',
-          text: 'Groei van zuiver staalwerk naar volwaardige maatwerkoplossingen in drie materialen.'
+          badge: '2016',
+          title: 'Doorgroei naar techniek & werkvoorbereiding',
+          text: 'Van productie naar technisch tekenwerk en werkvoorbereiding — de vertaalslag maken van ontwerp naar uitvoering.'
         },
         {
-          badge: 'Vandaag',
-          title: 'Vast team, eigen werkplaats in Boskoop',
-          text: 'Van ontwerp tot montage — alles onder één dak, met korte lijnen naar de klant.'
+          badge: '2020',
+          title: 'Verbreding naar de staalbouw',
+          text: 'Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing bij diverse toonaangevende staalbouwbedrijven.'
+        },
+        {
+          badge: '2025',
+          title: 'Oprichting FerroWorks',
+          text: 'Vakmanschap en ervaring gebundeld in een eigen bedrijf, met vast team en eigen werkplaats in Boskoop.'
+        },
+        {
+          badge: 'Vandaag (2026)',
+          title: 'Vast team van 4',
+          text: 'Van voortraject tot montage — eigen werkplaats met een vast team: calculatie en engineering, plus een productie- en montageploeg, allemaal onder één dak.'
         }
       ],
       locations: ['Boskoop', 'Gouda', 'Alphen aan den Rijn', 'Waddinxveen', 'Zoetermeer', 'Regio Randstad'],
       team: [
         {
-          name: "Naam Achternaam",
-          role: "OPRICHTER & ENGINEER",
-          description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers. [X] jaar ervaring in staalconstructies.",
+          name: "Michel",
+          role: "Tekenaar — Ontwerp & Calculatie",
+          description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
           quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.",
           image: null
         },
         {
-          name: "Naam Achternaam",
-          role: "HOOFD PRODUCTIE & MONTAGE",
+          name: "Richard",
+          role: "Voorman — Productie & Montage",
           description: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
           quote: null,
           image: null

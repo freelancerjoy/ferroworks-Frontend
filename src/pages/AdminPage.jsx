@@ -1574,6 +1574,11 @@ function HomepageEditorPage() {
   const [sectorenHighlight, setSectorenHighlight] = useState(cms.sectorenHighlight || {});
   const [uwProject, setUwProject] = useState(cms.uwProject || {});
   const [statsText, setStatsText] = useState(() => (cms.stats || []).map((item) => `${item.number} | ${item.desc}`).join("\n"));
+  const [proofStats, setProofStats] = useState(cms.proofStats || {});
+  const [testimonials, setTestimonials] = useState(cms.testimonials || { eyebrow: "", title: "", items: [] });
+  const [featuredCaseStudy, setFeaturedCaseStudy] = useState(cms.featuredCaseStudy || {});
+  const [teamSection, setTeamSection] = useState(cms.teamSection || {});
+  const [ctaSection, setCtaSection] = useState(cms.ctaSection || {});
   const [saved, setSaved] = useState("");
   const [openSection, setOpenSection] = useState("hero");
 
@@ -1594,6 +1599,11 @@ function HomepageEditorPage() {
     setUwProject(getLocalizedSectionValue(cms, locale, "uwProject") || {});
     const localizedStats = getLocalizedSectionValue(cms, locale, "stats") || [];
     setStatsText(localizedStats.map((item) => `${item.number} | ${item.desc}`).join("\n"));
+    setProofStats(getLocalizedSectionValue(cms, locale, "proofStats") || {});
+    setTestimonials(getLocalizedSectionValue(cms, locale, "testimonials") || { eyebrow: "", title: "", items: [] });
+    setFeaturedCaseStudy(getLocalizedSectionValue(cms, locale, "featuredCaseStudy") || {});
+    setTeamSection(getLocalizedSectionValue(cms, locale, "teamSection") || {});
+    setCtaSection(getLocalizedSectionValue(cms, locale, "ctaSection") || {});
   }, [cms, locale]);
 
   const parsedStats = useMemo(
@@ -1615,7 +1625,12 @@ function HomepageEditorPage() {
     sectorenHighlight,
     uwProject,
     stats: parsedStats,
-  }), [anders, clientLogos, cms, faq, hero, parsedStats, projecten, sectorenHighlight, uwProject, watFerna]);
+    proofStats,
+    testimonials,
+    featuredCaseStudy,
+    teamSection,
+    ctaSection,
+  }), [anders, clientLogos, cms, faq, hero, parsedStats, projecten, sectorenHighlight, uwProject, watFerna, proofStats, testimonials, featuredCaseStudy, teamSection, ctaSection]);
 
   const saveSection = async (key, value) => {
     let ok = false;
@@ -1646,8 +1661,12 @@ function HomepageEditorPage() {
           </div>
           <FormField label="Subtitel" value={hero.subtitle} onChange={(value) => setHero((prev) => ({ ...prev, subtitle: value }))} multiline rows={4} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="CTA tekst" value={hero.cta} onChange={(value) => setHero((prev) => ({ ...prev, cta: value }))} />
-            <FormField label="CTA link" value={hero.ctaLink} onChange={(value) => setHero((prev) => ({ ...prev, ctaLink: value }))} />
+            <FormField label="CTA tekst (primair)" value={hero.cta} onChange={(value) => setHero((prev) => ({ ...prev, cta: value }))} />
+            <FormField label="CTA link (primair)" value={hero.ctaLink} onChange={(value) => setHero((prev) => ({ ...prev, ctaLink: value }))} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="CTA tekst (secundair)" value={hero.cta2} onChange={(value) => setHero((prev) => ({ ...prev, cta2: value }))} />
+            <FormField label="CTA link (secundair)" value={hero.ctaLink2} onChange={(value) => setHero((prev) => ({ ...prev, ctaLink2: value }))} />
           </div>
           <FormField label="USP's (één per regel)" value={toMultiline(hero.checkItems)} onChange={(value) => setHero((prev) => ({ ...prev, checkItems: parseLines(value) }))} multiline rows={5} />
           <ImageUpload label="Hero afbeelding" value={hero.image || ""} onChange={(value) => setHero((prev) => ({ ...prev, image: value }))} />
@@ -1809,6 +1828,103 @@ function HomepageEditorPage() {
         </div>
       ),
     },
+    {
+      key: "proofStats",
+      title: "Bewezen Resultaat (Stats)",
+      preview: <StatsSection />,
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={proofStats.eyebrow} onChange={(value) => setProofStats((prev) => ({ ...prev, eyebrow: value }))} />
+            <FormField label="Titel" value={proofStats.title} onChange={(value) => setProofStats((prev) => ({ ...prev, title: value }))} />
+          </div>
+          <FormField label="Subtitel" value={proofStats.subtitle} onChange={(value) => setProofStats((prev) => ({ ...prev, subtitle: value }))} multiline rows={3} />
+          <FormField label="Voetnoot" value={proofStats.note} onChange={(value) => setProofStats((prev) => ({ ...prev, note: value }))} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Case study link-tekst" value={proofStats.caseStudyLabel} onChange={(value) => setProofStats((prev) => ({ ...prev, caseStudyLabel: value }))} />
+            <FormField label="Case study URL" value={proofStats.caseStudyLink} onChange={(value) => setProofStats((prev) => ({ ...prev, caseStudyLink: value }))} />
+          </div>
+          {(proofStats.items || []).map((item, index) => (
+            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 3fr", gap: "14px" }}>
+                <FormField label="Waarde" value={item.val} onChange={(value) => setProofStats((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, val: value } : row) }))} />
+                <FormField label="Label" value={item.label} onChange={(value) => setProofStats((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, label: value } : row) }))} />
+              </div>
+            </Card>
+          ))}
+          <SaveBar saving={false} message={saved === "proofStats" ? "Stats opgeslagen." : ""} onSave={() => saveSection("proofStats", proofStats)} />
+        </div>
+      ),
+    },
+    {
+      key: "testimonials",
+      title: "Testimonials",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={testimonials.eyebrow} onChange={(value) => setTestimonials((prev) => ({ ...prev, eyebrow: value }))} />
+            <FormField label="Titel" value={testimonials.title} onChange={(value) => setTestimonials((prev) => ({ ...prev, title: value }))} />
+          </div>
+          {(testimonials.items || []).map((item, index) => (
+            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
+              <div style={{ display: "grid", gap: "14px" }}>
+                <FormField label="Quote" value={item.quote} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, quote: value } : row) }))} multiline rows={3} />
+                <FormField label="Auteur" value={item.author} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, author: value } : row) }))} />
+                <ImageUpload label="Foto auteur (optioneel)" value={item.image || ""} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, image: value } : row) }))} />
+              </div>
+            </Card>
+          ))}
+          <SaveBar saving={false} message={saved === "testimonials" ? "Testimonials opgeslagen." : ""} onSave={() => saveSection("testimonials", testimonials)} />
+        </div>
+      ),
+    },
+    {
+      key: "teamSection",
+      title: "Team Sectie",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={teamSection.eyebrow} onChange={(value) => setTeamSection((prev) => ({ ...prev, eyebrow: value }))} />
+            <FormField label="Titel" value={teamSection.title} onChange={(value) => setTeamSection((prev) => ({ ...prev, title: value }))} />
+          </div>
+          <SaveBar saving={false} message={saved === "teamSection" ? "Team sectie opgeslagen." : ""} onSave={() => saveSection("teamSection", teamSection)} />
+        </div>
+      ),
+      note: "Teamleden en hun foto's beheer je via Over Ons → Team.",
+    },
+    {
+      key: "featuredCaseStudy",
+      title: "Uitgelicht Project (Featured Case Study)",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={featuredCaseStudy.eyebrow} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, eyebrow: value }))} />
+            <FormField label="Sectortag" value={featuredCaseStudy.sectorTag} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, sectorTag: value }))} />
+          </div>
+          <FormField label="Hoofdtitel" value={featuredCaseStudy.title} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, title: value }))} />
+          <FormField label="Projecttitel" value={featuredCaseStudy.itemTitle} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, itemTitle: value }))} />
+          <FormField label="Omschrijving" value={featuredCaseStudy.description} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, description: value }))} multiline rows={3} />
+          <ImageUpload label="Project afbeelding" value={featuredCaseStudy.image || ""} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, image: value }))} />
+          <SaveBar saving={false} message={saved === "featuredCaseStudy" ? "Uitgelicht project opgeslagen." : ""} onSave={() => saveSection("featuredCaseStudy", featuredCaseStudy)} />
+        </div>
+      ),
+    },
+    {
+      key: "ctaSection",
+      title: "Footer CTA",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <FormField label="Titel" value={ctaSection.title} onChange={(value) => setCtaSection((prev) => ({ ...prev, title: value }))} />
+          <FormField label="Subtitel" value={ctaSection.subtitle} onChange={(value) => setCtaSection((prev) => ({ ...prev, subtitle: value }))} multiline rows={3} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Knoptekst" value={ctaSection.ctaLabel} onChange={(value) => setCtaSection((prev) => ({ ...prev, ctaLabel: value }))} />
+            <FormField label="Knoplink" value={ctaSection.ctaLink} onChange={(value) => setCtaSection((prev) => ({ ...prev, ctaLink: value }))} />
+          </div>
+          <FormField label="Tagline (onderaan adres)" value={ctaSection.tagline} onChange={(value) => setCtaSection((prev) => ({ ...prev, tagline: value }))} />
+          <SaveBar saving={false} message={saved === "ctaSection" ? "Footer CTA opgeslagen." : ""} onSave={() => saveSection("ctaSection", ctaSection)} />
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -1932,20 +2048,62 @@ function AboutPage() {
       </Card>
 
       <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Team</div>
+        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Tijdlijn (Geschiedenis)</div>
         <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Titel regel 1" value={overOns.team?.title1} onChange={(value) => updateNested("team", "title1", value)} />
-            <FormField label="Titel regel 2" value={overOns.team?.title2} onChange={(value) => updateNested("team", "title2", value)} />
-          </div>
-          <FormField label="Tekst 1" value={overOns.team?.tekst1} onChange={(value) => updateNested("team", "tekst1", value)} multiline rows={4} />
-          <FormField label="Tekst 2" value={overOns.team?.tekst2} onChange={(value) => updateNested("team", "tekst2", value)} multiline rows={4} />
-          <FormField label="Team items (één per regel)" value={toMultiline(overOns.team?.items)} onChange={(value) => updateNested("team", "items", parseLines(value))} multiline rows={6} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
-            <ImageUpload label="Afbeelding 1" value={overOns.team?.image1 || ""} onChange={(value) => updateNested("team", "image1", value)} />
-            <ImageUpload label="Afbeelding 2" value={overOns.team?.image2 || ""} onChange={(value) => updateNested("team", "image2", value)} />
-            <ImageUpload label="Afbeelding 3" value={overOns.team?.image3 || ""} onChange={(value) => updateNested("team", "image3", value)} />
-          </div>
+          {(overOns.timeline || []).map((item, index) => (
+            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
+              <div style={{ display: "grid", gap: "14px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "14px" }}>
+                  <FormField label="Jaartal / Badge" value={item.badge} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, badge: value } : row) }))} />
+                  <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+                </div>
+                <FormField label="Beschrijving" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Card>
+
+      <Card style={{ padding: "24px" }}>
+        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Teamleden (Wie er aan uw project werkt)</div>
+        <div style={{ display: "grid", gap: "16px" }}>
+          {(Array.isArray(overOns.team) ? overOns.team : []).map((member, index) => (
+            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
+              <div style={{ display: "grid", gap: "14px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                  <FormField label="Naam" value={member.name} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, name: value } : row) }))} />
+                  <FormField label="Functie / Rol" value={member.role} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, role: value } : row) }))} />
+                </div>
+                <FormField label="Bio / Beschrijving" value={member.description || member.bio} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, description: value, bio: value } : row) }))} multiline rows={3} />
+                <FormField label="Quote (optioneel)" value={member.quote} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, quote: value } : row) }))} />
+                <ImageUpload label="Profielfoto" value={member.image || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, image: value } : row) }))} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Card>
+
+      <Card style={{ padding: "24px" }}>
+        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Kernwaarden (Vier dingen die niet op de offerte staan)</div>
+        <div style={{ display: "grid", gap: "16px" }}>
+          {(overOns.waarden || []).map((item, index) => (
+            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
+              <div style={{ display: "grid", gap: "14px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "80px 1fr", gap: "14px" }}>
+                  <FormField label="Nr" value={item.number} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, number: value } : row) }))} />
+                  <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+                </div>
+                <FormField label="Tekst" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Card>
+
+      <Card style={{ padding: "24px" }}>
+        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Regio / Locaties</div>
+        <div style={{ display: "grid", gap: "16px" }}>
+          <FormField label="Locaties (één per regel of komma-gescheiden)" value={Array.isArray(overOns.locations) ? overOns.locations.join(", ") : overOns.locations || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, locations: value.split(",").map((s) => s.trim()).filter(Boolean) }))} />
         </div>
       </Card>
 
