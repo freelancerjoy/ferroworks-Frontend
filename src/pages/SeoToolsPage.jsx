@@ -60,6 +60,23 @@ function cleanText(value = "") {
     .trim();
 }
 
+function deepText(value) {
+  if (value === null || value === undefined) return "";
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(deepText).join(" ");
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .filter(([key]) => !/image|logo|favicon|url|link|slug|id|path/i.test(key))
+      .map(([, item]) => deepText(item))
+      .join(" ");
+  }
+  return "";
+}
+
+function collectText(...values) {
+  return cleanText(values.map(deepText).join(" "));
+}
+
 function normalizePath(path = "/") {
   const value = String(path || "/").split("?")[0].split("#")[0];
   if (value === "/") return value;
@@ -69,6 +86,28 @@ function normalizePath(path = "/") {
 function getLocalizedCms(cms, locale) {
   if (locale === "nl") return cms;
   return localizeCmsContent(cms, locale);
+}
+
+function buildPageContent(localized, page) {
+  if (page.key === "home") {
+    return collectText(localized.hero, localized.stats, localized.watFerna, localized.anders, localized.projecten, localized.faq, localized.uwProject, localized.sectorenHighlight);
+  }
+  if (page.key === "about") {
+    return collectText(page, localized.overOns, localized.uwProject, localized.anders, localized.clientLogos, localized.sectorenHighlight);
+  }
+  if (page.key === "services") {
+    return collectText(page, localized.hero, localized.diensten, localized.faq, localized.uwProject);
+  }
+  if (page.key === "sectors") {
+    return collectText(page, localized.sectoren, localized.sectorenHighlight, localized.diensten, localized.faq);
+  }
+  if (page.key === "blog") {
+    return collectText(page, localized.blog, localized.faq);
+  }
+  if (page.key === "contactPage") {
+    return collectText(page, localized.contact, localized.site, localized.diensten, localized.sectoren, localized.faq);
+  }
+  return collectText(page, localized.site, localized.contact, localized.diensten, localized.faq);
 }
 
 function buildInventory(cms) {
@@ -91,7 +130,7 @@ function buildInventory(cms) {
         title: page.metaTitle || `${page.name || "Pagina"} | ${localized.site?.naam || "FerroWorks"}`,
         description: page.metaDescription || localized.site?.metaDesc || "",
         image: localized.seoSettings?.global?.defaultOgImage || localized.websiteSettings?.defaultOgImage || "",
-        content: [page.heroTitle, page.heroSubtitle, page.body].filter(Boolean).join(" "),
+        content: buildPageContent(localized, page),
         defaultSchema: page.key === "contactPage" ? "ContactPage" : page.key === "about" ? "AboutPage" : "WebPage",
         indexed: page.isIndexed !== false,
       });
@@ -108,7 +147,7 @@ function buildInventory(cms) {
         title: service.seoTitle || `${service.title} | ${localized.site?.naam || "FerroWorks"}`,
         description: service.seoDescription || cleanText(service.excerpt) || localized.site?.metaDesc || "",
         image: service.image || "",
-        content: [service.title, service.subtitle, service.excerpt, service.checklist, service.body].filter(Boolean).join(" "),
+        content: collectText(service, localized.diensten, localized.faq, localized.uwProject),
         defaultSchema: "Service",
         indexed: true,
       });
@@ -126,7 +165,7 @@ function buildInventory(cms) {
         title: post.seoTitle || `${post.title} | ${localized.site?.naam || "FerroWorks"}`,
         description: post.seoDescription || cleanText(post.excerpt) || localized.site?.metaDesc || "",
         image: post.image || "",
-        content: [post.title, post.excerpt, post.body].filter(Boolean).join(" "),
+        content: collectText(post, localized.blog, localized.site),
         defaultSchema: "Article",
         indexed: true,
       });
@@ -275,7 +314,7 @@ export default function SeoToolsPage() {
   const inventory = useMemo(() => buildInventory(cms), [cms]);
   const [tab, setTab] = useState("pages");
   const [draft, setDraft] = useState(() => ({ global: { ...DEFAULT_GLOBAL, ...(cms.seoSettings?.global || {}) }, pages: cms.seoSettings?.pages || [] }));
-  const [robotsText, setRobotsText] = useState(cms.websiteSettings?.robotsText || "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml");
+  const [robotsText, setRobotsText] = useState(cms.websiteSettings?.robotsText || "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: {{siteUrl}}/sitemap.xml\nLLMS: {{siteUrl}}/llms.txt");
   const [selectedPath, setSelectedPath] = useState(inventory[0]?.path || "/");
   const [search, setSearch] = useState("");
   const [groupFilter, setGroupFilter] = useState("Alle");
@@ -324,7 +363,7 @@ export default function SeoToolsPage() {
     window.setTimeout(() => setMessage(""), 2600);
   };
 
-  const siteOrigin = typeof window === "undefined" ? "https://www.ferroworks.nl" : window.location.origin;
+  const siteOrigin = typeof window === "undefined" ? "https://ferro.works" : window.location.origin;
   const canonical = record?.canonicalUrl || `${siteOrigin}${selected?.path || "/"}`;
   const socialTitle = record?.ogTitle || record?.metaTitle || "";
   const socialDescription = record?.ogDescription || record?.metaDescription || "";

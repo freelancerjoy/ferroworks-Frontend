@@ -21,6 +21,33 @@ function absoluteUrl(value, origin) {
   return `${origin}${value.startsWith("/") ? value : `/${value}`}`;
 }
 
+function absoluteSiteUrl(value, origin) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return origin;
+  return (/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`).replace(/\/+$/, "");
+}
+
+function normalizeSameAs(value) {
+  if (!value) return "";
+  return /^https?:\/\//i.test(value) ? value : `https://${String(value).replace(/^\/+/, "")}`;
+}
+
+function buildAddressSchema(address) {
+  const value = String(address || "").trim();
+  if (!value) return undefined;
+  const [streetAddress, ...rest] = value.split(",").map((item) => item.trim()).filter(Boolean);
+  const localityText = rest.join(", ");
+  const postalMatch = localityText.match(/\b(\d{4}\s?[A-Z]{2})\b/i);
+  const addressLocality = localityText.replace(/\b\d{4}\s?[A-Z]{2}\b/i, "").trim() || localityText || undefined;
+  return {
+    "@type": "PostalAddress",
+    streetAddress,
+    postalCode: postalMatch?.[1]?.toUpperCase(),
+    addressLocality,
+    addressCountry: "NL",
+  };
+}
+
 function applyFavicon(faviconUrl) {
   const links = Array.from(document.head.querySelectorAll('link[rel~="icon"]'));
   if (!faviconUrl) return;
@@ -122,11 +149,26 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
     schemaType = "Service";
   } else if (canonicalPath === "/sectoren") {
     title = pageConfig?.metaTitle || `Sectoren | ${site.naam || "FerroWorks"}`;
+  } else if (canonicalPath === "/projecten") {
+    title = pageConfig?.metaTitle || `Projecten | ${site.naam || "FerroWorks"}`;
+    description = pageConfig?.metaDescription || "Bekijk gerealiseerde metaalprojecten van FerroWorks." || description;
+  } else if (canonicalPath.startsWith("/projecten/")) {
+    const slug = canonicalPath.split("/").pop();
+    const project = (cms.blog || []).find((item, index) => {
+      const projectSlug = String(item.slug || item.id || item.title || `project-${index + 1}`)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return projectSlug === slug;
+    });
+    title = `${project?.title || "Project"} | ${site.naam || "FerroWorks"}`;
+    description = project?.desc || project?.excerpt || description;
+    image = project?.image || "";
   } else if (canonicalPath === "/blog") {
     title = pageConfig?.metaTitle || `Blog | ${site.naam || "FerroWorks"}`;
   } else if (canonicalPath.startsWith("/blog/")) {
     const slug = canonicalPath.split("/").pop();
-    const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
+    const post = (cms.blogPosts || []).find((item) => item.slug === slug || String(item.id) === slug);
     title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
     description = post?.seoDescription || post?.excerpt || description;
     image = post?.image || "";
@@ -159,30 +201,80 @@ export default function RouteSeo() {
       : fallback.title;
     const title = override.metaTitle || automaticTitle;
     const description = override.metaDescription || fallback.description;
-    const canonical = absoluteUrl(override.canonicalUrl || path, origin);
-    const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), origin);
+    const siteUrl = absoluteSiteUrl(site.website, origin);
+    const canonical = absoluteUrl(override.canonicalUrl || path, siteUrl);
+    const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), siteUrl);
     const shouldIndex = override.robotsIndex ?? fallback.indexed;
     const robots = `${shouldIndex === false ? "noindex" : "index"}, ${override.robotsFollow === false ? "nofollow" : "follow"}`;
     const schemaType = override.schemaType || fallback.schemaType;
     const socialTitle = override.ogTitle || title;
     const socialDescription = override.ogDescription || description;
     const organizationName = global.organizationName || site.naam || "FerroWorks";
-    const siteUrl = site.website?.startsWith("http") ? site.website : origin;
     const structuredData = [];
 
     if (path === "/") {
       structuredData.push({
         "@context": "https://schema.org",
-        "@type": global.organizationType || "Organization",
+        "@type": global.organizationType || "LocalBusiness",
         name: organizationName,
         url: siteUrl,
-        logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), origin) || undefined,
+        logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), siteUrl) || undefined,
         email: site.email || undefined,
         telephone: site.tel || undefined,
-        address: site.adres || undefined,
-        sameAs: [site.linkedin, site.instagram, site.facebook].filter(Boolean),
+        address: buildAddressSchema(site.adres),
+        areaServed: ["Netherlands", "Belgium"],
+        knowsAbout: [
+          "custom metalwork",
+          "steel construction",
+          "stainless steel fabrication",
+          "aluminium fabrication",
+          "certified welding",
+          "EN-1090",
+          "VCA installation",
+          "ISO 12944 coating",
+        ],
+        sameAs: [site.linkedin, site.instagram, site.facebook].map(normalizeSameAs).filter(Boolean),
       });
       structuredData.push({ "@context": "https://schema.org", "@type": "WebSite", name: organizationName, url: siteUrl });
+      structuredData.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: (cms.faq || []).slice(0, 6).map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      });
+    }
+
+    if (schemaType === "ContactPage" || path === "/contact") {
+      structuredData.push({
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: organizationName,
+        url: siteUrl,
+        logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), siteUrl) || undefined,
+        email: site.email || undefined,
+        telephone: site.tel || undefined,
+        address: buildAddressSchema(site.adres),
+        areaServed: ["Netherlands", "Belgium"],
+        openingHours: ["Mo-Fr 07:30-17:00"],
+        sameAs: [site.linkedin, site.instagram, site.facebook].map(normalizeSameAs).filter(Boolean),
+      });
+    }
+
+    if (schemaType === "AboutPage" || path === "/over-ons") {
+      structuredData.push({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: organizationName,
+        url: siteUrl,
+        logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), siteUrl) || undefined,
+        email: site.email || undefined,
+        telephone: site.tel || undefined,
+        address: buildAddressSchema(site.adres),
+        sameAs: [site.linkedin, site.instagram, site.facebook].map(normalizeSameAs).filter(Boolean),
+      });
     }
 
     if (schemaType && schemaType !== "None") {
@@ -194,7 +286,9 @@ export default function RouteSeo() {
         description,
         url: canonical,
         image: ogImage || undefined,
-        provider: schemaType === "Service" ? { "@type": global.organizationType || "Organization", name: organizationName } : undefined,
+        serviceType: schemaType === "Service" ? title.replace(/\s\|\s.*$/, "") : undefined,
+        areaServed: schemaType === "Service" ? ["Netherlands", "Belgium"] : undefined,
+        provider: schemaType === "Service" ? { "@type": "LocalBusiness", name: organizationName, url: siteUrl } : undefined,
         publisher: schemaType === "Article" ? { "@type": "Organization", name: organizationName } : undefined,
       };
       structuredData.push(pageSchema);
@@ -205,7 +299,7 @@ export default function RouteSeo() {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: origin },
+          { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
           { "@type": "ListItem", position: 2, name: title, item: canonical },
         ],
       });
@@ -229,7 +323,7 @@ export default function RouteSeo() {
     upsertMeta("twitter:image", ogImage);
     upsertMeta("twitter:site", global.twitterUsername || "");
     upsertCanonical(canonical);
-    syncAlternateLinks(getActiveLocales(website), origin, canonicalPath);
+    syncAlternateLinks(getActiveLocales(website), siteUrl, canonicalPath);
     syncStructuredData(structuredData);
     applyFavicon(website.faviconImage || "");
 

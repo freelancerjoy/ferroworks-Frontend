@@ -1,4 +1,4 @@
-import { A as useLanguage, C as HeroBanner, D as useCms, E as CmsProvider, F as getLocaleFromPathname, I as localizePath, L as normalizePathname, M as getActiveLocales, N as isLocalizationEnabled, O as resolveMediaUrl, P as getCanonicalPathname, S as over_ons2_default, T as BrandLogo, _ as WatOnsAndersMaakt, a as RichTextContent, b as WatFernaSection, c as Offshore_constructie_300x190_default, d as Afwerking_staalconstructie_met_natlak_300x225_default, f as UwProjectSection, g as OnzeSectoren, h as about_us1_default, i as getFontOption, j as api, k as LanguageProvider, l as lascertificaat_verplicht_featured_300x158_default, m as about_us2_default, n as AuthProvider, o as FaqSection, p as about_us3_default, r as DEFAULT_THEME_SETTINGS, s as ProjectenSlider, u as kwaliteitscontrole_lassen_featured_300x225_default, v as over_ons1_default, x as over_ons3_default, y as ClientLogosSection } from "./assets/admin-DG6lHxKs.js";
+import { A as useLanguage, C as HeroBanner, D as useCms, E as CmsProvider, F as getLocaleFromPathname, I as localizePath, L as normalizePathname, M as getActiveLocales, N as isLocalizationEnabled, O as resolveMediaUrl, P as getCanonicalPathname, S as over_ons2_default, T as BrandLogo, _ as WatOnsAndersMaakt, a as RichTextContent, b as WatFernaSection, c as Offshore_constructie_300x190_default, d as Afwerking_staalconstructie_met_natlak_300x225_default, f as UwProjectSection, g as OnzeSectoren, h as about_us1_default, i as getFontOption, j as api, k as LanguageProvider, l as lascertificaat_verplicht_featured_300x158_default, m as about_us2_default, n as AuthProvider, o as FaqSection, p as about_us3_default, r as DEFAULT_THEME_SETTINGS, s as ProjectenSlider, u as kwaliteitscontrole_lassen_featured_300x225_default, v as over_ons1_default, x as over_ons3_default, y as ClientLogosSection } from "./assets/admin-Dhu4Xc6D.js";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, StaticRouter, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -5616,6 +5616,30 @@ function absoluteUrl(value, origin) {
 	if (/^https?:\/\//i.test(value)) return value;
 	return `${origin}${value.startsWith("/") ? value : `/${value}`}`;
 }
+function absoluteSiteUrl(value, origin) {
+	const trimmed = String(value || "").trim();
+	if (!trimmed) return origin;
+	return (/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`).replace(/\/+$/, "");
+}
+function normalizeSameAs(value) {
+	if (!value) return "";
+	return /^https?:\/\//i.test(value) ? value : `https://${String(value).replace(/^\/+/, "")}`;
+}
+function buildAddressSchema(address) {
+	const value = String(address || "").trim();
+	if (!value) return void 0;
+	const [streetAddress, ...rest] = value.split(",").map((item) => item.trim()).filter(Boolean);
+	const localityText = rest.join(", ");
+	const postalMatch = localityText.match(/\b(\d{4}\s?[A-Z]{2})\b/i);
+	const addressLocality = localityText.replace(/\b\d{4}\s?[A-Z]{2}\b/i, "").trim() || localityText || void 0;
+	return {
+		"@type": "PostalAddress",
+		streetAddress,
+		postalCode: postalMatch?.[1]?.toUpperCase(),
+		addressLocality,
+		addressCountry: "NL"
+	};
+}
 function applyFavicon(faviconUrl) {
 	const links = Array.from(document.head.querySelectorAll("link[rel~=\"icon\"]"));
 	if (!faviconUrl) return;
@@ -5748,36 +5772,59 @@ function RouteSeo() {
 		const automaticTitle = global.titleSeparator && global.titleSeparator !== "|" ? fallback.title.replace(/\s\|\s(?=[^|]+$)/, ` ${global.titleSeparator} `) : fallback.title;
 		const title = override.metaTitle || automaticTitle;
 		const description = override.metaDescription || fallback.description;
-		const canonical = absoluteUrl(override.canonicalUrl || path, origin);
-		const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), origin);
+		const siteUrl = absoluteSiteUrl(site.website, origin);
+		const canonical = absoluteUrl(override.canonicalUrl || path, siteUrl);
+		const ogImage = absoluteUrl(resolveMediaUrl(override.ogImage || fallback.image || global.defaultOgImage || website.defaultOgImage || ""), siteUrl);
 		const robots = `${(override.robotsIndex ?? fallback.indexed) === false ? "noindex" : "index"}, ${override.robotsFollow === false ? "nofollow" : "follow"}`;
 		const schemaType = override.schemaType || fallback.schemaType;
 		const socialTitle = override.ogTitle || title;
 		const socialDescription = override.ogDescription || description;
 		const organizationName = global.organizationName || site.naam || "FerroWorks";
-		const siteUrl = site.website?.startsWith("http") ? site.website : origin;
 		const structuredData = [];
 		if (path === "/") {
 			structuredData.push({
 				"@context": "https://schema.org",
-				"@type": global.organizationType || "Organization",
+				"@type": global.organizationType || "LocalBusiness",
 				name: organizationName,
 				url: siteUrl,
-				logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), origin) || void 0,
+				logo: absoluteUrl(resolveMediaUrl(global.organizationLogo || website.logoImage || ""), siteUrl) || void 0,
 				email: site.email || void 0,
 				telephone: site.tel || void 0,
-				address: site.adres || void 0,
+				address: buildAddressSchema(site.adres),
+				areaServed: ["Netherlands", "Belgium"],
+				knowsAbout: [
+					"custom metalwork",
+					"steel construction",
+					"stainless steel fabrication",
+					"aluminium fabrication",
+					"certified welding",
+					"EN-1090",
+					"VCA installation",
+					"ISO 12944 coating"
+				],
 				sameAs: [
 					site.linkedin,
 					site.instagram,
 					site.facebook
-				].filter(Boolean)
+				].map(normalizeSameAs).filter(Boolean)
 			});
 			structuredData.push({
 				"@context": "https://schema.org",
 				"@type": "WebSite",
 				name: organizationName,
 				url: siteUrl
+			});
+			structuredData.push({
+				"@context": "https://schema.org",
+				"@type": "FAQPage",
+				mainEntity: (cms.faq || []).slice(0, 6).map((item) => ({
+					"@type": "Question",
+					name: item.q,
+					acceptedAnswer: {
+						"@type": "Answer",
+						text: item.a
+					}
+				}))
 			});
 		}
 		if (schemaType && schemaType !== "None") {
@@ -5789,9 +5836,12 @@ function RouteSeo() {
 				description,
 				url: canonical,
 				image: ogImage || void 0,
+				serviceType: schemaType === "Service" ? title.replace(/\s\|\s.*$/, "") : void 0,
+				areaServed: schemaType === "Service" ? ["Netherlands", "Belgium"] : void 0,
 				provider: schemaType === "Service" ? {
-					"@type": global.organizationType || "Organization",
-					name: organizationName
+					"@type": "LocalBusiness",
+					name: organizationName,
+					url: siteUrl
 				} : void 0,
 				publisher: schemaType === "Article" ? {
 					"@type": "Organization",
@@ -5807,7 +5857,7 @@ function RouteSeo() {
 				"@type": "ListItem",
 				position: 1,
 				name: "Home",
-				item: origin
+				item: siteUrl
 			}, {
 				"@type": "ListItem",
 				position: 2,
@@ -5833,7 +5883,7 @@ function RouteSeo() {
 		upsertMeta("twitter:image", ogImage);
 		upsertMeta("twitter:site", global.twitterUsername || "");
 		upsertCanonical(canonical);
-		syncAlternateLinks(getActiveLocales(website), origin, canonicalPath);
+		syncAlternateLinks(getActiveLocales(website), siteUrl, canonicalPath);
 		syncStructuredData(structuredData);
 		applyFavicon(website.faviconImage || "");
 		if (website.googleAnalyticsId && typeof window.gtag === "function") window.gtag("config", website.googleAnalyticsId, {
@@ -5998,7 +6048,7 @@ function ThemeStyles() {
 }
 //#endregion
 //#region src/App.jsx
-var AdminPage = lazy(() => import("./assets/admin-DG6lHxKs.js").then((n) => n.t));
+var AdminPage = lazy(() => import("./assets/admin-Dhu4Xc6D.js").then((n) => n.t));
 function AdminRoute() {
 	return /* @__PURE__ */ jsx(Suspense, {
 		fallback: /* @__PURE__ */ jsx("div", {

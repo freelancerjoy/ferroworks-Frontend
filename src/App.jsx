@@ -6,12 +6,11 @@ import { LanguageProvider } from './i18n/LanguageContext'
 import Navbar from './components/Navbar'
 import HeroBanner from './components/HeroBanner'
 import WatFernaSection from './components/WatFernaSection'
-import ClientLogosSection from './components/ClientLogosSection'
-import WatOnsAndersMaakt from './components/WatOnsAndersMaakt'
 import StatsSection from './components/StatsSection'
 import OnzeSectorenSection from './components/OnzeSectorenSection'
-import UwProjectSection from './components/UwProjectSection'
-import ProjectenSlider from './components/ProjectenSlider'
+import TeamPreviewSection from './components/TeamPreviewSection'
+import TestimonialsSection from './components/TestimonialsSection'
+import FeaturedCaseStudy from './components/FeaturedCaseStudy'
 import FaqSection from './components/FaqSection'
 import CtaSection from './components/CtaSection'
 import Footer from './components/Footer'
@@ -19,6 +18,8 @@ import OverOnsPage from './pages/OverOnsPage'
 import ContactPage from './pages/ContactPage'
 import BlogPage from './pages/BlogPage'
 import BlogDetailPage from './pages/BlogDetailPage'
+import ProjectenPage from './pages/ProjectenPage'
+import ProjectDetailPage from './pages/ProjectDetailPage'
 import DienstenPage from './pages/DienstenPage'
 import DienstDetailPage from './pages/DienstDetailPage'
 import SectorenPage from './pages/SectorenPage'
@@ -49,12 +50,11 @@ function HomePage() {
     <>
       <HeroBanner />
       <WatFernaSection />
-      <ClientLogosSection />
-      <WatOnsAndersMaakt />
-      {/* <StatsSection /> */}
+      <StatsSection />
       <OnzeSectorenSection />
-      <ProjectenSlider />
-      <UwProjectSection />
+      <TeamPreviewSection />
+      <TestimonialsSection />
+      <FeaturedCaseStudy />
       <FaqSection />
       <CtaSection />
     </>
@@ -90,10 +90,7 @@ function PublicLayout() {
   )
 }
 
-function AppSkeleton() {
-  const location = useLocation()
-  const isAdmin = location.pathname.startsWith('/admin')
-
+function PageLoadingSkeleton() {
   return (
     <>
       <style>{`
@@ -106,67 +103,48 @@ function AppSkeleton() {
       <div
         style={{
           minHeight: '100vh',
-          background: isAdmin ? '#f2f3f5' : '#ffffff',
-          animation: 'fw-skeleton-pulse 1.6s ease-in-out infinite',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '16px',
+          background: 'var(--fw-website-secondary, #141616)',
+          color: '#fff',
         }}
       >
-        {isAdmin ? (
-          <div style={{ display: 'flex', minHeight: '100vh' }}>
-            <div style={{ width: '240px', background: '#141616' }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ height: '72px', background: '#ffffff', borderBottom: '1px solid #ebebeb' }} />
-              <div style={{ padding: '28px 32px' }}>
-                <div style={{ height: '22px', width: '220px', background: '#e5e7eb', borderRadius: '8px', marginBottom: '12px' }} />
-                <div style={{ height: '12px', width: '380px', background: '#eceef1', borderRadius: '999px', marginBottom: '28px' }} />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '18px', marginBottom: '24px' }}>
-                  {Array.from({ length: 4 }).map((_, index) => (
-                    <div key={index} style={{ height: '108px', background: '#ffffff', borderRadius: '10px', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }} />
-                  ))}
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '20px' }}>
-                  <div style={{ height: '320px', background: '#ffffff', borderRadius: '10px', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }} />
-                  <div style={{ height: '320px', background: '#ffffff', borderRadius: '10px', boxShadow: '0 1px 4px rgba(0,0,0,0.05)' }} />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div style={{ height: '78px', borderBottom: '1px solid #f1f1f1', background: '#ffffff' }} />
-            <div style={{ background: '#141616', padding: '80px 24px' }}>
-              <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-                <div style={{ height: '56px', width: '48%', background: 'rgba(255,255,255,0.10)', borderRadius: '10px', marginBottom: '14px' }} />
-                <div style={{ height: '56px', width: '42%', background: 'rgba(255,255,255,0.08)', borderRadius: '10px', marginBottom: '28px' }} />
-                <div style={{ height: '16px', width: '54%', background: 'rgba(255,255,255,0.10)', borderRadius: '999px', marginBottom: '12px' }} />
-                <div style={{ height: '16px', width: '46%', background: 'rgba(255,255,255,0.08)', borderRadius: '999px', marginBottom: '36px' }} />
-                <div style={{ height: '48px', width: '220px', background: 'rgba(255,255,255,0.10)', borderRadius: '999px' }} />
-              </div>
-            </div>
-            <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '48px 24px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '24px' }}>
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} style={{ height: '220px', background: '#f5f5f5', borderRadius: '12px' }} />
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+        <div
+          style={{
+            width: '48px',
+            height: '48px',
+            border: '3px solid var(--fw-website-primary, #C3D82E)',
+            borderTopColor: 'transparent',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+          }}
+        />
+        <p
+          style={{
+            fontSize: '13px',
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            color: '#888',
+            animation: 'fw-skeleton-pulse 1.2s ease-in-out infinite',
+          }}
+        >
+          Laden...
+        </p>
       </div>
     </>
   )
 }
 
 function AppContent() {
-  const { loading } = useCms()
+  const { loading, cms } = useCms()
 
-  if (loading) {
-    return <AppSkeleton />
+  if (loading && !cms) {
+    return <PageLoadingSkeleton />
   }
 
-  return <AppRoutes />
-}
-
-export function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
@@ -180,6 +158,10 @@ export function AppRoutes() {
         <Route path="/en/services/:slug" element={<DienstDetailPage />} />
         <Route path="/sectoren" element={<SectorenPage />} />
         <Route path="/en/sectors" element={<SectorenPage />} />
+        <Route path="/projecten" element={<ProjectenPage />} />
+        <Route path="/projecten/:slug" element={<ProjectDetailPage />} />
+        <Route path="/en/projects" element={<ProjectenPage />} />
+        <Route path="/en/projects/:slug" element={<ProjectDetailPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogDetailPage />} />
         <Route path="/en/blog" element={<BlogPage />} />
@@ -196,7 +178,7 @@ export function AppRoutes() {
   )
 }
 
-function App({ RouterComponent = BrowserRouter, routerProps = {}, initialCms = null }) {
+export default function App({ initialCms, router: RouterComponent = BrowserRouter, routerProps = {} }) {
   return (
     <RouterComponent {...routerProps}>
       <LanguageProvider>
@@ -208,5 +190,3 @@ function App({ RouterComponent = BrowserRouter, routerProps = {}, initialCms = n
     </RouterComponent>
   )
 }
-
-export default App

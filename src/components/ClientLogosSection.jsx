@@ -17,10 +17,13 @@ const fallbackLogos = [
 
 function ClientLogosSection() {
   const { cms } = useCms();
-  const logos = (cms.clientLogos?.items || fallbackLogos).map((item, index) => ({
+  const cmsLogos = Array.isArray(cms.clientLogos?.items) && cms.clientLogos.items.length > 0
+    ? cms.clientLogos.items
+    : fallbackLogos;
+  const logos = cmsLogos.map((item, index) => ({
     image: item.image || fallbackLogos[index]?.image,
     alt: item.alt || fallbackLogos[index]?.alt || `Logo ${index + 1}`,
-  }));
+  })).filter((item) => item.image);
 
   return (
     <section style={{ background: "#fff", borderTop: "1px solid #e8e8e8", borderBottom: "1px solid #e8e8e8", padding: "36px 0" }}>

@@ -1,137 +1,174 @@
-﻿import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { useCms } from "../cms/CmsContext";
 
-function FaqItem({ q, a }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div
-      style={{
-        background: "#fff",
-        marginBottom: "12px",
-        borderRadius: "2px",
-        overflow: "hidden",
-        boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
-      }}
-    >
-      <button
-        onClick={() => setOpen((v) => !v)}
-        style={{
-        width: "100%",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        padding: "22px 28px",
-        background: open ? "var(--fw-website-primary)" : "none",
-        border: "none",
-        cursor: "pointer",
-        textAlign: "left",
-        gap: "24px",
-        transition: "background 0.25s ease",
-      }}
-      >
-        <span
-          style={{
-            fontFamily: "Arial Black, Arial, sans-serif",
-            fontWeight: 900,
-            fontSize: "13.5px",
-            textTransform: "uppercase",
-            color: "#1c1c1c",
-            letterSpacing: "0.1px",
-            lineHeight: 1.3,
-          }}
-        >
-          {q}
-        </span>
-        <span
-          style={{
-            flexShrink: 0,
-            width: "22px",
-            height: "22px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            transition: "transform 0.3s ease",
-            transform: open ? "rotate(45deg)" : "rotate(0deg)",
-          }}
-        >
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-            <line x1="9" y1="2" x2="9" y2="16" stroke={open ? "#1c1c1c" : "#aaa"} strokeWidth="1.8" strokeLinecap="round" />
-            <line x1="2" y1="9" x2="16" y2="9" stroke={open ? "#1c1c1c" : "#aaa"} strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </span>
-      </button>
-
-      <div
-        style={{
-          maxHeight: open ? "300px" : "0",
-          overflow: "hidden",
-          transition: "max-height 0.35s ease",
-        }}
-      >
-        <p
-          style={{
-            margin: "0",
-            padding: "0 28px 22px",
-            fontSize: "14.5px",
-            color: "#666",
-            lineHeight: 1.7,
-          }}
-        >
-          {a}
-        </p>
-      </div>
-    </div>
-  );
-}
+const defaultFaqs = [
+  {
+    q: "Wat kost een staalconstructie op maat?",
+    a: "De kosten hangen af van materiaal (staal, RVS of aluminium), afmetingen, complexiteit van de verbindingen en of montage op locatie nodig is. Een indicatieve richtprijs geven we na een korte intake; bij FerroWorks krijg je vooraf een vaste prijsafspraak, geen verrassingen achteraf.",
+    details: [
+      "Materiaalkeuze: Staal S235 is kostenefficiënt; RVS 304/316 heeft hogere materiaalkosten maar vereist geen nabehandeling.",
+      "Engineering & 3D-tekenwerk: Complexe constructies worden vooraf digitaal getoetst op maakbaarheid.",
+      "Conservering & Afwerking: Poedercoating, natlak of thermisch verzinken conform ISO 12944 normen.",
+      "Montage op locatie: Eigen montageteam met kraanbegeleiding en VCA-certificering.",
+      "Vaste prijsgarantie: Geen onverwacht meerwerk dankzij onze gedetailleerde voorbereiding."
+    ]
+  },
+  {
+    q: "Kan ik mijn bestaande balkon laten vergroten of uitbreiden?",
+    a: "Ja, we beoordelen eerst de bestaande constructie en het draagvermogen, en ontwerpen een uitbreiding die daarop aansluit — inclusief benodigde omkadering.",
+    details: [
+      "Constructieve inspectie: We beoordelen de gevelverankering en draagkracht ter plaatse.",
+      "Aansluitend ontwerp: Het nieuwe stalen frame sluit naadloos aan op de bestaande architectuur.",
+      "Veiligheid & Normering: Volledig berekend conform de geldende bouwbesluit- en veiligheidseisen.",
+      "Afwerking op maat: Keuze uit bijpassende balustrades, spijlenhekwerken of glazen panelen."
+    ]
+  },
+  {
+    q: "Maken jullie complete stalen balkonconstructies op maat?",
+    a: "Ja, van ontwerp en engineering tot productie en montage op locatie, volledig op maat en EN-1090 gecertificeerd.",
+    details: [
+      "Zowel vrijhangende balkons als constructies op standaards/kolommen.",
+      "Inclusief vloerkeuze: roostervloeren, composiet dekdelen of hardhouten afwerking.",
+      "Geleverd met CE-markering conform EN-1090-2 (executieklasse EXC2).",
+      "Volledige ontzorging: van vergunningstekening tot uiteindelijke oplevering."
+    ]
+  }
+];
 
 function FaqSection() {
   const { cms } = useCms();
-  const faqs = cms.faq || [];
-  const ref = useRef(null);
-  const [vis, setVis] = useState(false);
+  const [openIndexes, setOpenIndexes] = useState({});
 
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setVis(true); },
-      { threshold: 0.1 }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
+  const toggleFaq = (index) => {
+    setOpenIndexes((prev) => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
+  const rawFaqs = cms.faq && cms.faq.length > 0 ? cms.faq : defaultFaqs;
+  const faqs = rawFaqs.map((f, idx) => ({
+    q: f.q || f.question || f.title,
+    a: f.a || f.answer || f.body || f.text,
+    details: f.details || defaultFaqs[idx]?.details || []
+  }));
 
   return (
-    <section style={{ background: "#ebebeb", padding: "80px 0" }}>
-      <style>{`
-        .faq-wrap { opacity:0; transform:translateY(20px); transition: opacity .6s ease, transform .6s ease; }
-        .faq-vis  { opacity:1; transform:none; }
-      `}</style>
+    <section style={{ background: "#FFFFFF", padding: "0 0 90px 0" }}>
+      <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div style={{ marginBottom: "32px" }}>
+          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
+            {cms.faqSection?.eyebrow || "Veelgestelde vragen"}
+          </div>
+          <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: "0 0 12px 0" }}>
+            {cms.faqSection?.title || "WAT KLANTEN ONS VAAK VRAGEN"}
+          </h2>
+          <p style={{ color: "#777777", fontSize: "14px", margin: 0 }}>
+            {cms.faqSection?.subtitle || "Directe, volledige antwoorden — zichtbaar voor bezoekers én leesbaar voor zoekmachines en AI-assistenten."}
+          </p>
+        </div>
 
-      <div
-        ref={ref}
-        className={"max-w-7xl mx-auto px-6 md:px-8 faq-wrap " + (vis ? "faq-vis" : "")}
-      >
-        {/* Heading */}
-        <h2
-          style={{
-            fontFamily: "Arial Black, Arial, sans-serif",
-            fontWeight: 900,
-            fontSize: "clamp(22px, 2.6vw, 32px)",
-            textTransform: "uppercase",
-            color: "#1c1c1c",
-            textAlign: "center",
-            margin: "0 0 48px 0",
-            letterSpacing: "-0.3px",
-          }}
-        >
-          WAT KLANTEN ONS VAAK VRAGEN
-        </h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: "28px", borderTop: "2px solid #EAEAEA", paddingTop: "32px" }}>
+          {faqs.map((faq, i) => {
+            const isOpen = !!openIndexes[i];
 
-        {/* FAQ items â€” centered column */}
-        <div style={{ maxWidth: "720px", margin: "0 auto" }}>
-          {faqs.map((item, i) => (
-            <FaqItem key={item.q + i} q={item.q} a={item.a} />
-          ))}
+            return (
+              <div
+                key={i}
+                style={{
+                  borderBottom: i !== faqs.length - 1 ? "1px solid #F0F0F0" : "none",
+                  paddingBottom: "24px"
+                }}
+              >
+                <div
+                  onClick={() => toggleFaq(i)}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    cursor: "pointer",
+                    gap: "16px"
+                  }}
+                >
+                  <h3
+                    style={{
+                      fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+                      fontWeight: 900,
+                      fontSize: "15px",
+                      color: "#111111",
+                      margin: "0 0 8px 0",
+                      lineHeight: 1.3
+                    }}
+                  >
+                    {faq.q}
+                  </h3>
+                  <span
+                    style={{
+                      fontSize: "18px",
+                      color: "#E31B23",
+                      fontWeight: 700,
+                      lineHeight: 1,
+                      transform: isOpen ? "rotate(45deg)" : "none",
+                      transition: "transform 0.2s ease"
+                    }}
+                  >
+                    +
+                  </span>
+                </div>
+
+                <p style={{ color: "#666666", fontSize: "13.5px", lineHeight: 1.6, margin: "0 0 14px 0", maxWidth: "880px" }}>
+                  {faq.a}
+                </p>
+
+                {isOpen && faq.details && faq.details.length > 0 && (
+                  <div
+                    style={{
+                      background: "#F8F8F6",
+                      borderLeft: "3px solid #E31B23",
+                      padding: "16px 20px",
+                      margin: "12px 0 16px 0",
+                      maxWidth: "880px"
+                    }}
+                  >
+                    <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase", color: "#111111", marginBottom: "8px", letterSpacing: "0.5px" }}>
+                      Belangrijke details &amp; specificaties:
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: "18px", color: "#555555", fontSize: "13px", lineHeight: 1.7 }}>
+                      {faq.details.map((item, dIdx) => (
+                        <li key={dIdx} style={{ marginBottom: "4px" }}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => toggleFaq(i)}
+                  style={{
+                    color: "#FFFFFF",
+                    background: "#E31B23",
+                    border: "none",
+                    padding: "6px 14px",
+                    fontSize: "11px",
+                    fontFamily: "Arial Black, Arial, sans-serif",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    letterSpacing: "0.4px",
+                    cursor: "pointer",
+                    borderRadius: "2px",
+                    transition: "opacity 0.2s ease"
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+                  onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                >
+                  {isOpen ? "− Sluit antwoord" : "+ Volledige antwoord"}
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -139,5 +176,3 @@ function FaqSection() {
 }
 
 export default FaqSection;
-
-

@@ -1,7 +1,7 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 
-function trimTrailingSlash(value) {
-  return value.endsWith("/") ? value.slice(0, -1) : value;
+function apiOrigin() {
+  return API_BASE.endsWith("/api") ? API_BASE.slice(0, -4) : API_BASE;
 }
 
 export function resolveMediaUrl(value) {
@@ -13,8 +13,9 @@ export function resolveMediaUrl(value) {
     return value;
   }
 
-  if (value.startsWith("/")) {
-    return API_BASE ? `${trimTrailingSlash(API_BASE)}${value}` : value;
+  if (value.startsWith("/uploads/")) {
+    const origin = apiOrigin();
+    return origin ? `${origin}${value}` : value;
   }
 
   return value;

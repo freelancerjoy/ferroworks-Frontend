@@ -1,62 +1,74 @@
+﻿import { useState } from "react";
 import { useCms } from "../cms/CmsContext";
 import { resolveMediaUrl } from "../utils/media";
+import logoImg from "../assets/ferroworks-logo.png";
+
+function LogoSkeleton({ width = "140px", height = "40px" }) {
+  return (
+    <div
+      style={{
+        width,
+        height,
+        borderRadius: "6px",
+        background: "linear-gradient(90deg, #181818 25%, #282828 50%, #181818 75%)",
+        backgroundSize: "200% 100%",
+        animation: "fwPulse 1.5s infinite ease-in-out",
+        display: "inline-block",
+      }}
+    >
+      <style>{`
+        @keyframes fwPulse {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+      `}</style>
+    </div>
+  );
+}
 
 function BrandLogo({ variant = "header" }) {
-  const { cms } = useCms();
-  const site = cms.site || {};
-  const websiteSettings = cms.websiteSettings || {};
-  const logoImage = resolveMediaUrl(websiteSettings.logoImage || "");
-  const brandName = site.naam || "FerroWorks";
-  const tagline = site.tagline || "Metaalmaatwerk";
+  const { cms, loading } = useCms();
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const websiteSettings = cms?.websiteSettings || {};
+  const customLogo = resolveMediaUrl(websiteSettings.logoImage || "");
+  const currentLogo = customLogo || logoImg;
 
-  if (variant === "footer") {
-    const footerSrc = logoImage || "/whitelogo.png";
-    return (
-      <img
-        src={footerSrc}
-        alt={brandName}
-        style={{
-          height: "42px",
-          width: "auto",
-          maxWidth: "240px",
-          objectFit: "contain",
-          display: "block",
-        }}
-      />
-    );
-  }
+  const isFooter = variant === "footer";
+  const logoHeight = isFooter ? "36px" : "42px";
+  const skeletonWidth = isFooter ? "130px" : "145px";
 
-  if (logoImage) {
-    return (
-      <img
-        src={logoImage}
-        alt={brandName}
-        style={{
-          height: "38px",
-          width: "auto",
-          maxWidth: "220px",
-          objectFit: "contain",
-          display: "block",
-        }}
-      />
-    );
+  if (loading && !currentLogo) {
+    return <LogoSkeleton width={skeletonWidth} height={logoHeight} />;
   }
 
   return (
-    <div className="flex items-center gap-2 shrink-0" style={{ maxWidth: "calc(100% - 56px)" }}>
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="36" height="36" rx="4" fill="var(--fw-website-primary)" />
-        <path d="M7 28 L11 14 L16 22 L21 14 L25 28" stroke="#1a1a1a" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
-      </svg>
-      <div className="flex flex-col leading-none">
-        <div className="flex items-baseline">
-          <span className="site-title text-[24px] font-black text-gray-900 tracking-tight">FERRO</span>
-          <span className="site-title text-[24px] font-black tracking-tight theme-primary-text">WORKS</span>
+    <div
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        height: isFooter ? "40px" : "46px",
+        position: "relative",
+      }}
+    >
+      {!imageLoaded && (
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center" }}>
+          <LogoSkeleton width={skeletonWidth} height={logoHeight} />
         </div>
-        <span className="text-[13px] italic text-gray-500 font-normal">
-          {tagline}
-        </span>
-      </div>
+      )}
+      <img
+        src={currentLogo}
+        alt="FerroWorks"
+        onLoad={() => setImageLoaded(true)}
+        style={{
+          height: logoHeight,
+          width: "auto",
+          maxWidth: "200px",
+          objectFit: "contain",
+          display: "block",
+          opacity: imageLoaded ? 1 : 0,
+          transition: "opacity 0.25s ease-in-out",
+        }}
+      />
     </div>
   );
 }

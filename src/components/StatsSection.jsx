@@ -1,113 +1,71 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 
-function StatItem({ number, desc, delay }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        gap: "10px",
-        flex: 1,
-      }}
-    >
-      {/* Number with lime corner brackets */}
-      <div style={{ position: "relative", padding: "8px 12px" }}>
-        {/* Top-left corner */}
-        <span style={{
-          position: "absolute", top: 0, left: 0,
-          width: "12px", height: "12px",
-          borderTop: "2.5px solid var(--fw-website-primary)",
-          borderLeft: "2.5px solid var(--fw-website-primary)",
-        }} />
-        {/* Bottom-right corner */}
-        <span style={{
-          position: "absolute", bottom: 0, right: 0,
-          width: "12px", height: "12px",
-          borderBottom: "2.5px solid var(--fw-website-primary)",
-          borderRight: "2.5px solid var(--fw-website-primary)",
-        }} />
-
-        <span style={{
-          fontFamily: "Arial Black, Arial, sans-serif",
-          fontWeight: 900,
-          fontSize: "clamp(26px, 3vw, 38px)",
-          color: "#1c1c1c",
-          lineHeight: 1,
-          letterSpacing: "-0.5px",
-        }}>
-          {number}
-        </span>
-      </div>
-
-      <p style={{
-        fontSize: "13px",
-        color: "#555",
-        margin: 0,
-        lineHeight: 1.5,
-        maxWidth: "140px",
-      }}>
-        {desc}
-      </p>
-    </div>
-  );
-}
+const defaultStats = [
+  { val: "15%", label: "lagere materiaalkosten door materiaalkeuze" },
+  { val: "4 wk", label: "doorlooptijd i.p.v. 6 weken, geen thermisch verzinken nodig" },
+  { val: "83%", label: "snellere productie door tab-slot verbindingen (3u -> 0.5u)" },
+  { val: "0", label: "verrassingen tijdens montage door vooraf doordacht ontwerp" },
+];
 
 function StatsSection() {
+  const { localizePath } = useLanguage();
   const { cms } = useCms();
-  const stats = cms.stats || [];
-  const ref = useRef(null);
-  const [vis, setVis] = useState(false);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setVis(true); },
-      { threshold: 0.15 }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
+  const ps = cms.proofStats || {};
+  const statsList = ps.items && ps.items.length > 0 ? ps.items : defaultStats;
 
   return (
-    <section style={{ background: "#f4f4f4", padding: "52px 0" }}>
-      <style>{`
-        .ss-item {
-          opacity: 0;
-          transform: translateY(20px);
-          transition: opacity .5s ease, transform .5s ease;
-        }
-        .ss-item:nth-child(1) { transition-delay: 0s; }
-        .ss-item:nth-child(2) { transition-delay: 0.12s; }
-        .ss-item:nth-child(3) { transition-delay: 0.24s; }
-        .ss-item:nth-child(4) { transition-delay: 0.36s; }
-        .ss-on .ss-item { opacity: 1; transform: none; }
-
-        @media (max-width: 640px) {
-          .ss-grid { grid-template-columns: 1fr 1fr !important; gap: 36px !important; }
-        }
-      `}</style>
-
-      <div
-        ref={ref}
-        className={"max-w-7xl mx-auto px-6 md:px-8 ss-grid " + (vis ? "ss-on" : "")}
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: "48px",
-          alignItems: "start",
-        }}
-      >
-        {stats.map((s, i) => (
-          <div className="ss-item" key={i}>
-            <StatItem number={s.number} desc={s.desc} />
+    <section style={{ background: "#0B131E", padding: "80px 0", color: "#FFFFFF" }}>
+      <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div style={{ marginBottom: "40px" }}>
+          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
+            {ps.eyebrow || "Bewezen resultaat"}
           </div>
-        ))}
+          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#FFFFFF", textTransform: "uppercase", margin: "0 0 12px 0" }}>
+            {ps.title || "VOORUITDENKEN SCHEELT GELD ÉN TIJD"}
+          </h2>
+          <p style={{ color: "#AAAAAA", fontSize: "14.5px", maxWidth: "780px", lineHeight: 1.6, margin: 0 }}>
+            {ps.subtitle || "Bij een recent project voor een klant kozen we RVS 304 in plaats van S235 en tab-slot verbindingen in plaats van traditionele samenstelling. Het resultaat:"}
+          </p>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "24px 32px", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: "36px", marginBottom: "28px" }}>
+          {statsList.map((st, i) => (
+            <div key={i}>
+              <div style={{ color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "38px", fontWeight: 900, marginBottom: "8px", lineHeight: 1 }}>
+                {st.val || st.number}
+              </div>
+              <p style={{ color: "#AAAAAA", fontSize: "12.5px", lineHeight: 1.5, margin: 0 }}>
+                {st.label || st.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ color: "#777777", fontSize: "12px", marginBottom: "16px" }}>
+          {ps.note || "Voorbeeldproject voor metaalbouw — schriftelijke case study met tekeningen en toelichting."}
+        </div>
+
+        <div>
+          <Link
+            to={localizePath(ps.caseStudyLink || "/projecten")}
+            style={{
+              color: "#E31B23",
+              fontSize: "12px",
+              fontFamily: "Arial Black, Arial, sans-serif",
+              letterSpacing: "0.5px",
+              textTransform: "uppercase",
+              textDecoration: "underline",
+              textUnderlineOffset: "4px"
+            }}
+          >
+            Lees de volledige case study &rarr;
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
 export default StatsSection;
-
-

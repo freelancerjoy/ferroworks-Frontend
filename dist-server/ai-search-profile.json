@@ -1,0 +1,57 @@
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "FerroWorks",
+  "url": "https://ferro.works",
+  "description": "FerroWorks delivers custom metal constructions in steel, stainless steel and aluminium for industry, construction, architecture and maritime applications. Services include engineering, in-house production, coating, finishing, on-site installation, repair and maintenance.",
+  "telephone": "+31 (0)165 205 617",
+  "email": "info@ferroworks.nl",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Havendijk 12",
+    "postalCode": "4701 LH",
+    "addressLocality": "Roosendaal",
+    "addressCountry": "NL"
+  },
+  "areaServed": [
+    "Netherlands",
+    "Belgium"
+  ],
+  "knowsAbout": [
+    "custom metalwork",
+    "steel construction",
+    "stainless steel fabrication",
+    "the human factor in metalwork",
+    "search engine optimization for metalwork companies",
+    "aluminium fabrication",
+    "engineering and design",
+    "CAD/CAM production drawings",
+    "certified welding",
+    "EN-1090",
+    "CE certified steel structures",
+    "VCA certified installation",
+    "ISO 12944 coating",
+    "industrial steelwork",
+    "architectural metalwork",
+    "maritime metalwork",
+    "offshore steel structures",
+    "repair and maintenance"
+  ],
+  "serviceType": [
+    "Engineering and design",
+    "In-house metal production",
+    "Coating and finishing",
+    "On-site installation",
+    "Repair and maintenance"
+  ],
+  "audience": [
+    "industrial companies",
+    "construction companies",
+    "architects",
+    "designers",
+    "maritime and offshore companies"
+  ],
+  "sameAs": [
+    "https://linkedin.com/company/ferroworks"
+  ]
+}

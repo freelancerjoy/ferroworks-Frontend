@@ -399,23 +399,23 @@ function PostHero({ post, imgSrc }) {
   const { t, localizePath } = useLanguage();
 
   return (
-    <section style={{ position: "relative", width: "100%", minHeight: "400px", display: "flex", alignItems: "flex-end", overflow: "hidden", background: "#141616" }}>
+    <section style={{ position: "relative", width: "100%", minHeight: "400px", display: "flex", alignItems: "flex-end", overflow: "hidden", background: "#0B131E" }}>
       <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${imgSrc})`, backgroundSize: "cover", backgroundPosition: "center" }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(20,22,22,0.97) 0%, rgba(20,22,22,0.7) 50%, rgba(20,22,22,0.35) 100%)" }} />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8" style={{ paddingBottom: "56px", paddingTop: "96px" }}>
         {/* Breadcrumb */}
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-          <Link to={localizePath("/")} style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("common.home", "Home")}</Link>
+          <Link to={localizePath("/")} style={{ color: "#E31B23", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("common.home", "Home")}</Link>
           <span style={{ color: "#555", fontSize: "12px" }}>›</span>
-          <Link to={localizePath("/blog")} style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("nav.blog", "Blog")}</Link>
+          <Link to={localizePath("/blog")} style={{ color: "#E31B23", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("nav.blog", "Blog")}</Link>
           <span style={{ color: "#555", fontSize: "12px" }}>›</span>
           <span style={{ color: "#888", fontSize: "12px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{post.category}</span>
         </div>
 
         {/* Category badge */}
         <div style={{ marginBottom: "16px" }}>
-          <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#1c1c1c", padding: "5px 12px" }}>{post.category}</span>
+          <span style={{ background: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#0B131E", padding: "5px 12px" }}>{post.category}</span>
         </div>
 
         {/* Title */}
@@ -426,11 +426,11 @@ function PostHero({ post, imgSrc }) {
         {/* Meta */}
         {/* <div style={{ display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" }}>
           <span style={{ color: "#888", fontSize: "13px" }}>{post.date}</span>
-          <span style={{ width: "4px", height: "4px", background: "var(--fw-website-primary)", borderRadius: "50%", flexShrink: 0 }} />
+          <span style={{ width: "4px", height: "4px", background: "#E31B23", borderRadius: "50%", flexShrink: 0 }} />
           <span style={{ color: "#888", fontSize: "13px" }}>{post.readTime} leestijd</span>
         </div> */}
 
-        <div style={{ width: "56px", height: "4px", background: "var(--fw-website-primary)", marginTop: "28px", borderRadius: "2px" }} />
+        <div style={{ width: "56px", height: "4px", background: "#E31B23", marginTop: "28px", borderRadius: "2px" }} />
       </div>
     </section>
   );
@@ -439,11 +439,17 @@ function PostHero({ post, imgSrc }) {
 /* â”€â”€ ARTICLE BODY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function ArticleBody({ post, allPosts }) {
   const [ref, vis] = useInView(0.05);
+  const bodyBlocks = Array.isArray(post.body) ? post.body : [];
+  const bodyText = typeof post.body === "string" ? post.body : "";
 
   return (
     <section style={{ background: "#f4f4f4", padding: "72px 0" }}>
       <style>{`
         .ab-wrap { opacity:0; transform:translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+        @media (max-width: 900px) {
+          .ab-layout { grid-template-columns: 1fr !important; gap: 36px !important; }
+          .ab-wrap { padding: 24px 18px !important; }
+        }
         .ab-on .ab-wrap { opacity:1; transform:none; }
         .ab-body h2 {
           font-family: "Arial Black", Arial, sans-serif;
@@ -451,7 +457,7 @@ function ArticleBody({ post, allPosts }) {
           font-size: clamp(18px, 2vw, 22px);
           text-transform: uppercase;
           letter-spacing: -0.2px;
-          color: #1c1c1c;
+          color: #0B131E;
           margin: 40px 0 16px 0;
           line-height: 1.2;
         }
@@ -464,14 +470,14 @@ function ArticleBody({ post, allPosts }) {
         .ab-body .intro-p {
           font-size: 17px;
           color: #444;
-          border-left: 4px solid var(--fw-website-primary);
+          border-left: 4px solid #E31B23;
           padding-left: 20px;
           margin-bottom: 32px;
           line-height: 1.8;
         }
         .ab-body blockquote {
-          background: #1c1c1c;
-          border-left: 5px solid var(--fw-website-primary);
+          background: #0B131E;
+          border-left: 5px solid #E31B23;
           margin: 36px 0;
           padding: 28px 32px;
           font-family: "Arial Black", Arial, sans-serif;
@@ -504,7 +510,7 @@ function ArticleBody({ post, allPosts }) {
           display: block;
           width: 8px;
           height: 8px;
-          background: var(--fw-website-primary);
+          background: #E31B23;
           flex-shrink: 0;
           margin-top: 6px;
         }
@@ -514,13 +520,14 @@ function ArticleBody({ post, allPosts }) {
 
         {/* Main article */}
         <article className="ab-wrap ab-body">
-          {typeof post.body === "string"
-            ? /<[^>]+>/.test(post.body)
-              ? <RichTextContent html={post.body} />
-              : post.body.split("\n\n").map((paragraph, i) => (
+          {bodyText
+            ? /<[^>]+>/.test(bodyText)
+              ? <RichTextContent html={bodyText} />
+              : bodyText.split("\n\n").filter(Boolean).map((paragraph, i) => (
                   i === 0 ? <p key={i} className="intro-p">{paragraph}</p> : <p key={i}>{paragraph}</p>
                 ))
-            : post.body.map((block, i) => {
+            : bodyBlocks.length
+              ? bodyBlocks.map((block, i) => {
                 if (block.type === "intro") return <p key={i} className="intro-p">{block.text}</p>;
                 if (block.type === "h2") return <h2 key={i}>{block.text}</h2>;
                 if (block.type === "quote") return <blockquote key={i}>"{block.text}"</blockquote>;
@@ -530,7 +537,8 @@ function ArticleBody({ post, allPosts }) {
                   </ul>
                 );
                 return <p key={i}>{block.text}</p>;
-              })}
+              })
+              : <p className="intro-p">{post.excerpt}</p>}
 
           {/* Tags */}
           <div style={{ marginTop: "48px", paddingTop: "32px", borderTop: "1.5px solid #e0e0e0" }}>
@@ -550,31 +558,33 @@ function ArticleBody({ post, allPosts }) {
 
 /* â”€â”€ SIDEBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Sidebar({ post, allPosts }) {
-  const others = allPosts.filter(p => p.id !== post.id).slice(0, 3);
+  const { localizePath } = useLanguage();
+  const currentKey = post.slug || post.id;
+  const others = allPosts.filter((p) => (p.slug || p.id) !== currentKey).slice(0, 3);
 
   return (
     <aside style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
       {/* Contact card */}
-      <div style={{ background: "#1c1c1c", padding: "28px 24px" }}>
+      <div style={{ background: "#0B131E", padding: "28px 24px" }}>
         <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", textTransform: "uppercase", letterSpacing: "-0.1px", color: "#fff", margin: "0 0 12px 0", lineHeight: 1.2 }}>
-          EEN PROJECT <span style={{ color: "var(--fw-website-primary)" }}>IN GEDACHTEN?</span>
+          EEN PROJECT <span style={{ color: "#E31B23" }}>IN GEDACHTEN?</span>
         </h3>
         <p style={{ color: "#888", fontSize: "13px", lineHeight: 1.6, margin: "0 0 20px 0" }}>
           Neem contact op met ons team. We reageren binnen 24 uur.
         </p>
         <Link
-          to="/contact"
-          style={{ display: "block", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#fff", background: "var(--fw-website-primary)", padding: "14px 20px", textDecoration: "none", transition: "background .2s" }}
-          onMouseEnter={e => e.currentTarget.style.background = "var(--fw-website-primary-strong)"}
-          onMouseLeave={e => e.currentTarget.style.background = "var(--fw-website-primary)"}
+          to={localizePath("/contact")}
+          style={{ display: "block", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#fff", background: "#E31B23", padding: "14px 20px", textDecoration: "none", transition: "background .2s" }}
+          onMouseEnter={e => e.currentTarget.style.background = "#C41219"}
+          onMouseLeave={e => e.currentTarget.style.background = "#E31B23"}
         >
           NEEM CONTACT OP
         </Link>
       </div>
 
       {/* Contact details */}
-      <div style={{ background: "#fff", padding: "24px", borderTop: "4px solid var(--fw-website-primary)" }}>
-        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", color: "#1c1c1c", margin: "0 0 16px 0" }}>DIRECT CONTACT</h4>
+      <div style={{ background: "#fff", padding: "24px", borderTop: "4px solid #E31B23" }}>
+        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", color: "#0B131E", margin: "0 0 16px 0" }}>DIRECT CONTACT</h4>
         <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
           {[
             { label: "Telefoon", val: "+31 (6)20 87 50 37", href: "tel:+31620875037" },
@@ -582,9 +592,9 @@ function Sidebar({ post, allPosts }) {
           ].map((item, i) => (
             <div key={i}>
               <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "#aaa", marginBottom: "2px" }}>{item.label}</div>
-              <a href={item.href} style={{ color: "#1c1c1c", fontSize: "13px", fontWeight: 700, textDecoration: "none" }}
-                onMouseEnter={e => e.currentTarget.style.color = "var(--fw-website-primary)"}
-                onMouseLeave={e => e.currentTarget.style.color = "#1c1c1c"}
+              <a href={item.href} style={{ color: "#0B131E", fontSize: "13px", fontWeight: 700, textDecoration: "none" }}
+                onMouseEnter={e => e.currentTarget.style.color = "#E31B23"}
+                onMouseLeave={e => e.currentTarget.style.color = "#0B131E"}
               >{item.val}</a>
             </div>
           ))}
@@ -593,22 +603,22 @@ function Sidebar({ post, allPosts }) {
 
       {/* Related posts */}
       <div>
-        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1.5px", color: "#1c1c1c", margin: "0 0 20px 0", paddingBottom: "12px", borderBottom: "2px solid var(--fw-website-primary)" }}>
+        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1.5px", color: "#0B131E", margin: "0 0 20px 0", paddingBottom: "12px", borderBottom: "2px solid #E31B23" }}>
           MEER ARTIKELEN
         </h4>
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {others.map(p => (
             <Link
               key={p.id}
-              to={`/blog/${p.slug || p.id}`}
+              to={localizePath(`/blog/${p.slug || p.id}`)}
               style={{ display: "flex", gap: "12px", textDecoration: "none", alignItems: "flex-start" }}
-              onMouseEnter={e => e.currentTarget.querySelector(".rel-title").style.color = "var(--fw-website-primary)"}
-              onMouseLeave={e => e.currentTarget.querySelector(".rel-title").style.color = "#1c1c1c"}
+              onMouseEnter={e => e.currentTarget.querySelector(".rel-title").style.color = "#E31B23"}
+              onMouseLeave={e => e.currentTarget.querySelector(".rel-title").style.color = "#0B131E"}
             >
               <img src={p.image || BLOG_FALLBACK_IMAGES[allPosts.indexOf(p) % BLOG_FALLBACK_IMAGES.length]} alt={p.title} style={{ width: "64px", height: "48px", objectFit: "cover", flexShrink: 0 }} />
               <div>
-                <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "1px", color: "var(--fw-website-primary)", textTransform: "uppercase", marginBottom: "4px" }}>{p.category}</div>
-                <div className="rel-title" style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", lineHeight: 1.3, transition: "color .2s" }}>{p.title}</div>
+                <div style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "1px", color: "#E31B23", textTransform: "uppercase", marginBottom: "4px" }}>{p.category}</div>
+                <div className="rel-title" style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#0B131E", lineHeight: 1.3, transition: "color .2s" }}>{p.title}</div>
               </div>
             </Link>
           ))}
@@ -621,10 +631,11 @@ function Sidebar({ post, allPosts }) {
 /* â”€â”€ MORE POSTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function MorePosts({ currentId, allPosts }) {
   const [ref, vis] = useInView(0.1);
-  const related = allPosts.filter(p => p.id !== currentId).slice(0, 3);
+  const { localizePath } = useLanguage();
+  const related = allPosts.filter((p) => (p.slug || p.id) !== currentId).slice(0, 3);
 
   return (
-    <section style={{ background: "#1c1c1c", padding: "72px 0" }}>
+    <section style={{ background: "#0B131E", padding: "72px 0" }}>
       <style>{`
         .mp-card { opacity:0; transform:translateY(24px); transition: opacity .55s ease, transform .55s ease; }
         .mp-on .mp-card:nth-child(1) { opacity:1; transform:none; transition-delay:.05s; }
@@ -636,17 +647,17 @@ function MorePosts({ currentId, allPosts }) {
       <div ref={ref} className={"max-w-7xl mx-auto px-6 md:px-8 " + (vis ? "mp-on" : "")}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "40px", flexWrap: "wrap", gap: "16px" }}>
           <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2vw, 24px)", textTransform: "uppercase", letterSpacing: "-0.3px", margin: 0 }}>
-            <span style={{ color: "#fff" }}>MEER </span><span style={{ color: "var(--fw-website-primary)" }}>ARTIKELEN</span>
+            <span style={{ color: "#fff" }}>MEER </span><span style={{ color: "#E31B23" }}>ARTIKELEN</span>
           </h2>
           <Link
-            to="/blog"
-            style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--fw-website-primary)", textDecoration: "none", display: "flex", alignItems: "center", gap: "6px" }}
+            to={localizePath("/blog")}
+            style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#E31B23", textDecoration: "none", display: "flex", alignItems: "center", gap: "6px" }}
             onMouseEnter={e => e.currentTarget.style.gap = "10px"}
             onMouseLeave={e => e.currentTarget.style.gap = "6px"}
           >
             ALLE ARTIKELEN
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M12 5l7 7-7 7" stroke="var(--fw-website-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M5 12h14M12 5l7 7-7 7" stroke="#E31B23" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </Link>
         </div>
@@ -655,9 +666,9 @@ function MorePosts({ currentId, allPosts }) {
           {related.map(p => (
             <Link
               key={p.id}
-              to={`/blog/${p.slug || p.id}`}
+              to={localizePath(`/blog/${p.slug || p.id}`)}
               className="mp-card"
-              style={{ textDecoration: "none", background: "#252525", display: "block", transition: "transform .25s ease, box-shadow .25s ease" }}
+              style={{ textDecoration: "none", background: "#111C2A", display: "block", transition: "transform .25s ease, box-shadow .25s ease" }}
               onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(0,0,0,0.3)"; }}
               onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}
             >
@@ -669,11 +680,11 @@ function MorePosts({ currentId, allPosts }) {
               </div>
               <div style={{ padding: "22px 20px" }}>
                 <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
-                  <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#1c1c1c", padding: "3px 8px" }}>{p.category}</span>
+                  <span style={{ background: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#0B131E", padding: "3px 8px" }}>{p.category}</span>
                   {/* <span style={{ color: "#666", fontSize: "12px" }}>{p.date}</span> */}
                 </div>
                 <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "13px", textTransform: "uppercase", color: "#fff", margin: "0 0 10px 0", lineHeight: 1.3, letterSpacing: "-0.1px" }}>{p.title}</h3>
-                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>LEES MEER →</span>
+                <span style={{ color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>LEES MEER →</span>
               </div>
             </Link>
           ))}
@@ -689,7 +700,8 @@ export default function BlogDetailPage() {
   const navigate = useNavigate();
   const { cms } = useCms();
 
-  const allPosts = (cms.blog && cms.blog.length) ? cms.blog : FALLBACK_POSTS;
+  const allPosts = ((cms.blogPosts && cms.blogPosts.length) ? cms.blogPosts : [])
+    .filter((item) => item.status !== "Concept");
   const post = allPosts.find(p => p.slug === slug) || allPosts.find(p => String(p.id) === String(slug));
   const postIdx = allPosts.indexOf(post);
   const imgSrc = post ? (post.image || BLOG_FALLBACK_IMAGES[postIdx % BLOG_FALLBACK_IMAGES.length]) : null;
@@ -705,7 +717,7 @@ export default function BlogDetailPage() {
     <>
       <PostHero post={post} imgSrc={imgSrc} />
       <ArticleBody post={post} allPosts={allPosts} />
-      <MorePosts currentId={post.id} allPosts={allPosts} />
+      <MorePosts currentId={post.slug || post.id} allPosts={allPosts} />
       <CtaSection />
     </>
   );

@@ -66,12 +66,12 @@ function ensureLeadingSlash(pathname) {
 	if (!pathname) return "/";
 	return pathname.startsWith("/") ? pathname : `/${pathname}`;
 }
-function trimTrailingSlash$1(pathname) {
+function trimTrailingSlash(pathname) {
 	if (pathname.length > 1 && pathname.endsWith("/")) return pathname.slice(0, -1);
 	return pathname;
 }
 function normalizePathname(pathname) {
-	return trimTrailingSlash$1(ensureLeadingSlash(pathname));
+	return trimTrailingSlash(ensureLeadingSlash(pathname));
 }
 function getLocaleFromPathname(pathname) {
 	const normalized = normalizePathname(pathname);
@@ -84,7 +84,7 @@ function getCanonicalPathname(pathname) {
 		if (normalized === entry.localizedBasePath) return entry.canonicalBasePath;
 		if (normalized.startsWith(`${entry.localizedBasePath}/`)) {
 			const suffix = normalized.slice(entry.localizedBasePath.length);
-			return trimTrailingSlash$1(`${entry.canonicalBasePath}${suffix}`);
+			return trimTrailingSlash(`${entry.canonicalBasePath}${suffix}`);
 		}
 	}
 	return normalized;
@@ -92,7 +92,7 @@ function getCanonicalPathname(pathname) {
 function localizePath(pathname, locale = "nl") {
 	const safeLocale = LOCALE_SET.has(locale) ? locale : "nl";
 	const canonicalPath = getCanonicalPathname(pathname);
-	for (const basePath of CANONICAL_BASES) if (canonicalPath === basePath || canonicalPath.startsWith(`${basePath}/`)) return trimTrailingSlash$1(`${LOCALIZED_ROUTE_MAP[basePath]?.[safeLocale] ?? LOCALIZED_ROUTE_MAP[basePath]?.["nl"] ?? basePath}${canonicalPath.slice(basePath.length)}`) || "/";
+	for (const basePath of CANONICAL_BASES) if (canonicalPath === basePath || canonicalPath.startsWith(`${basePath}/`)) return trimTrailingSlash(`${LOCALIZED_ROUTE_MAP[basePath]?.[safeLocale] ?? LOCALIZED_ROUTE_MAP[basePath]?.["nl"] ?? basePath}${canonicalPath.slice(basePath.length)}`) || "/";
 	if (safeLocale === "nl") return canonicalPath;
 	return canonicalPath === "/" ? `/${safeLocale}` : `/${safeLocale}${canonicalPath}`;
 }
@@ -134,7 +134,7 @@ function mergeLocalizedValue(baseValue, overlayValue) {
 var CONTENT_OVERLAYS = { en: {
 	site: {
 		tagline: "Metalwork",
-		metaTitle: "FerroWorks - Custom Metalwork in Steel, Stainless Steel & Aluminium",
+		metaTitle: "FerroWorks | Metaalbewerking & Constructies",
 		metaDesc: "FerroWorks delivers custom metal constructions for industry, construction and architecture. Engineering, production, coating and installation under one roof."
 	},
 	hero: {
@@ -390,7 +390,7 @@ var CONTENT_OVERLAYS = { en: {
 		{
 			key: "home",
 			name: "Homepage",
-			metaTitle: "FerroWorks - Custom Metalwork in Steel, Stainless Steel & Aluminium",
+			metaTitle: "FerroWorks | Metaalbewerking & Constructies",
 			metaDescription: "FerroWorks delivers custom metal constructions for industry, construction and architecture. Engineering, production, coating and installation under one roof."
 		},
 		{
@@ -479,9 +479,14 @@ function localizeCmsContent(cms, locale = "nl") {
 }
 //#endregion
 //#region src/api/client.js
-var API_BASE$1 = "https://feroworks-server.vercel.app";
+var API_BASE$1 = "https://feroworks-server.vercel.app/api".replace(/\/+$/, "");
+function apiUrl(path) {
+	if (!API_BASE$1) return path;
+	if (API_BASE$1.endsWith("/api") && path.startsWith("/api/")) return `${API_BASE$1}${path.slice(4)}`;
+	return `${API_BASE$1}${path}`;
+}
 async function request(path, options = {}) {
-	const response = await fetch(`${API_BASE$1}${path}`, {
+	const response = await fetch(apiUrl(path), {
 		credentials: "include",
 		headers: {
 			...options.body instanceof FormData ? {} : { "Content-Type": "application/json" },
@@ -1006,12 +1011,12 @@ var DEFAULT_CMS = {
 		adres: "Rijneveld 83a, 2771 XW Boskoop, Netherlands",
 		kvk: "12345678",
 		btw: "NL123456789B01",
-		website: "www.ferroworks.nl",
+		website: "https://ferro.works",
 		linkedin: "linkedin.com/company/ferroworks",
 		instagram: "",
 		facebook: "",
-		metaTitle: "FerroWorks – Metaalmaatwerk in Staal, RVS & Aluminium",
-		metaDesc: "FerroWorks levert maatwerk metaalconstructies voor industrie, bouw en architectuur. Engineering, productie, coating en montage onder één dak."
+		metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies",
+		metaDesc: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage."
 	},
 	hero: {
 		line1: "VORMGEVERS IN METAAL.",
@@ -1404,8 +1409,8 @@ var DEFAULT_CMS = {
 			key: "home",
 			name: "Homepage",
 			path: "/",
-			metaTitle: "FerroWorks – Metaalmaatwerk in Staal, RVS & Aluminium",
-			metaDescription: "FerroWorks levert maatwerk metaalconstructies voor industrie, bouw en architectuur. Engineering, productie, coating en montage onder één dak.",
+			metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies",
+			metaDescription: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.",
 			heroTitle: "",
 			heroSubtitle: "",
 			body: "",
@@ -1415,8 +1420,8 @@ var DEFAULT_CMS = {
 			key: "about",
 			name: "Over Ons",
 			path: "/over-ons",
-			metaTitle: "Over Ons | FerroWorks",
-			metaDescription: "Meer over FerroWorks, onze werkwijze en vakmanschap in staal, RVS en aluminium.",
+			metaTitle: "Over FerroWorks | Metaalbedrijf in Boskoop",
+			metaDescription: "Leer FerroWorks kennen: een praktisch metaalbedrijf in Boskoop voor engineering, productie, coating en montage van staal, RVS en aluminium.",
 			heroTitle: "",
 			heroSubtitle: "",
 			body: "",
@@ -1426,8 +1431,8 @@ var DEFAULT_CMS = {
 			key: "services",
 			name: "Diensten",
 			path: "/diensten",
-			metaTitle: "Diensten | FerroWorks",
-			metaDescription: "Engineering, productie, coating, montage en onderhoud voor maatwerk metaalprojecten.",
+			metaTitle: "Metaalbewerking Diensten | Engineering, Lassen, Coating & Montage",
+			metaDescription: "Bekijk FerroWorks diensten: engineering, productie, gecertificeerd lassen, coating, montage op locatie, reparatie en onderhoud.",
 			heroTitle: "",
 			heroSubtitle: "",
 			body: "",
@@ -1437,8 +1442,8 @@ var DEFAULT_CMS = {
 			key: "sectors",
 			name: "Sectoren",
 			path: "/sectoren",
-			metaTitle: "Sectoren | FerroWorks",
-			metaDescription: "Metaalmaatwerk voor bouw, industrie, architectuur en maritieme toepassingen.",
+			metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem",
+			metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.",
 			heroTitle: "",
 			heroSubtitle: "",
 			body: "",
@@ -1448,8 +1453,8 @@ var DEFAULT_CMS = {
 			key: "blog",
 			name: "Blog",
 			path: "/blog",
-			metaTitle: "Blog | FerroWorks",
-			metaDescription: "Kennisartikelen, projectverhalen en technische inzichten van FerroWorks.",
+			metaTitle: "Kennis over Staalconstructies, Lassen & Coating | FerroWorks",
+			metaDescription: "Lees technische artikelen over lassen, EN-1090, offshore staalconstructies, coating, productieprocessen en industrieel maatwerk.",
 			heroTitle: "",
 			heroSubtitle: "",
 			body: "",
@@ -1459,8 +1464,8 @@ var DEFAULT_CMS = {
 			key: "contactPage",
 			name: "Contact",
 			path: "/contact",
-			metaTitle: "Contact | FerroWorks",
-			metaDescription: "Neem contact op met FerroWorks voor advies, offerte of technische afstemming.",
+			metaTitle: "Contact FerroWorks | Offerte voor Metaalmaatwerk",
+			metaDescription: "Neem contact op met FerroWorks in Boskoop voor advies, offerte of technische afstemming over staal, RVS en aluminium maatwerk.",
 			heroTitle: "NEEM CONTACT OP",
 			heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.",
 			body: "",
@@ -1492,20 +1497,287 @@ var DEFAULT_CMS = {
 	seoSettings: {
 		global: {
 			titleSeparator: "|",
-			defaultOgImage: "",
+			defaultOgImage: "/whitelogo.png",
 			twitterUsername: "",
-			organizationType: "Organization",
+			organizationType: "LocalBusiness",
 			organizationName: "FerroWorks",
-			organizationLogo: "",
-			googleVerification: "",
+			organizationLogo: "/whitelogo.png",
+			googleVerification: "S5JVU19_Q7wy7g1FwoGikROogYWaJb1bb6uM9XP7ehs",
 			bingVerification: "",
 			defaultChangefreq: "weekly",
 			defaultPriority: "0.5"
 		},
-		pages: []
+		pages: [
+			{
+				path: "/",
+				focusKeyword: "metaalbewerking Boskoop",
+				metaTitle: "Metaalbewerking Boskoop | FerroWorks",
+				metaDescription: "Metaalbewerking Boskoop voor staal, RVS en aluminium. FerroWorks levert engineering, productie, coating en montage voor lokale bedrijven.",
+				ogTitle: "Metaalbewerking Boskoop | FerroWorks",
+				ogDescription: "Engineering, productie, coating en montage voor staal, RVS en aluminium in Boskoop en omgeving.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "WebPage",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "1.0"
+			},
+			{
+				path: "/over-ons",
+				focusKeyword: "metaalbedrijf Boskoop",
+				metaTitle: "Metaalbedrijf Boskoop | FerroWorks",
+				metaDescription: "Metaalbedrijf Boskoop met korte lijnen, eigen productie en gecertificeerde lassers voor staal, RVS en aluminium projecten in Nederland.",
+				ogTitle: "Metaalbedrijf Boskoop | FerroWorks",
+				ogDescription: "Maak kennis met FerroWorks, lokaal metaalbedrijf voor maatwerk constructies in Boskoop.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "AboutPage",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/diensten",
+				focusKeyword: "metaalbewerking diensten",
+				metaTitle: "Metaalbewerking diensten | FerroWorks",
+				metaDescription: "Metaalbewerking diensten voor engineering, lassen, coating, montage en onderhoud. FerroWorks helpt bedrijven in Nederland van tekening tot oplevering.",
+				ogTitle: "Metaalbewerking diensten | FerroWorks",
+				ogDescription: "Van engineering tot montage: metaalbewerking diensten voor Nederlandse bedrijven.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "0.9"
+			},
+			{
+				path: "/sectoren",
+				focusKeyword: "staalconstructies Nederland",
+				metaTitle: "Staalconstructies Nederland | FerroWorks",
+				metaDescription: "Staalconstructies Nederland voor bouw, industrie, architectuur en maritieme projecten. FerroWorks levert maatwerk in staal, RVS en aluminium.",
+				ogTitle: "Staalconstructies Nederland | FerroWorks",
+				ogDescription: "Maatwerk staalconstructies voor bouw, industrie, architectuur en maritieme projecten.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "WebPage",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/blog",
+				focusKeyword: "metaalconstructie kennis",
+				metaTitle: "Metaalconstructie kennis | FerroWorks",
+				metaDescription: "Metaalconstructie kennis over lassen, coating, EN-1090 en productie. Praktische inzichten voor Nederlandse bedrijven met staalprojecten.",
+				ogTitle: "Metaalconstructie kennis | FerroWorks",
+				ogDescription: "Praktische kennis over metaalconstructies, lassen, coating en EN-1090.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "WebPage",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "0.7"
+			},
+			{
+				path: "/contact",
+				focusKeyword: "offerte metaalbewerking",
+				metaTitle: "Offerte metaalbewerking | FerroWorks",
+				metaDescription: "Offerte metaalbewerking nodig in Nederland? Stuur uw tekening naar FerroWorks voor advies, planning en maatwerk in staal, RVS of aluminium.",
+				ogTitle: "Offerte metaalbewerking | FerroWorks",
+				ogDescription: "Vraag een offerte aan voor metaalbewerking, staalconstructies en montage in Nederland.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "ContactPage",
+				sitemapChangefreq: "weekly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/privacy-policy",
+				focusKeyword: "privacy FerroWorks",
+				metaTitle: "Privacy FerroWorks | Persoonsgegevens",
+				metaDescription: "Privacy FerroWorks legt uit hoe persoonsgegevens rond offerteaanvragen, contactformulieren en klantcommunicatie worden verwerkt en beschermd.",
+				ogTitle: "Privacy FerroWorks",
+				ogDescription: "Lees hoe FerroWorks persoonsgegevens verwerkt en beschermt.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "WebPage",
+				sitemapChangefreq: "yearly",
+				sitemapPriority: "0.2"
+			},
+			{
+				path: "/algemene-voorwaarden",
+				focusKeyword: "algemene voorwaarden FerroWorks",
+				metaTitle: "Algemene voorwaarden FerroWorks",
+				metaDescription: "Algemene voorwaarden FerroWorks voor offertes, levering, betaling en aansprakelijkheid bij metaalbewerking en constructieprojecten.",
+				ogTitle: "Algemene voorwaarden FerroWorks",
+				ogDescription: "De voorwaarden voor offertes, leveringen en opdrachten van FerroWorks.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "WebPage",
+				sitemapChangefreq: "yearly",
+				sitemapPriority: "0.2"
+			},
+			{
+				path: "/diensten/engineering",
+				focusKeyword: "engineering metaalconstructie",
+				metaTitle: "Engineering metaalconstructie | FerroWorks",
+				metaDescription: "Engineering metaalconstructie van schets tot productietekening. FerroWorks adviseert Nederlandse bedrijven over materiaal, maakbaarheid en productie.",
+				ogTitle: "Engineering metaalconstructie | FerroWorks",
+				ogDescription: "CAD, materiaaladvies en maakbare productietekeningen voor metaalconstructies.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/diensten/productie",
+				focusKeyword: "staal productie Nederland",
+				metaTitle: "Staal productie Nederland | FerroWorks",
+				metaDescription: "Staal productie Nederland voor maatwerk frames, constructies en onderdelen. FerroWorks verwerkt staal, RVS en aluminium in eigen werkplaats.",
+				ogTitle: "Staal productie Nederland | FerroWorks",
+				ogDescription: "Eigen productie voor staal, RVS en aluminium maatwerk in Nederland.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/diensten/coating",
+				focusKeyword: "coating staalconstructies",
+				metaTitle: "Coating staalconstructies | FerroWorks",
+				metaDescription: "Coating staalconstructies met natlak, poedercoating en corrosiebescherming. FerroWorks adviseert systemen voor industrie en maritieme omgeving.",
+				ogTitle: "Coating staalconstructies | FerroWorks",
+				ogDescription: "Natlak, poedercoating en corrosiebescherming voor staalconstructies.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/diensten/montage",
+				focusKeyword: "montage staalconstructie",
+				metaTitle: "Montage staalconstructie | FerroWorks",
+				metaDescription: "Montage staalconstructie op locatie door een VCA-gecertificeerde ploeg. FerroWorks plaatst staal, RVS en aluminium veilig in Nederland.",
+				ogTitle: "Montage staalconstructie | FerroWorks",
+				ogDescription: "Veilige montage op locatie voor staal, RVS en aluminium constructies.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/diensten/reparatie",
+				focusKeyword: "reparatie staalconstructie",
+				metaTitle: "Reparatie staalconstructie | FerroWorks",
+				metaDescription: "Reparatie staalconstructie voor schade, corrosie en onderhoud. FerroWorks herstelt staal, RVS en aluminium snel in werkplaats of op locatie.",
+				ogTitle: "Reparatie staalconstructie | FerroWorks",
+				ogDescription: "Onderhoud en reparatie van staalconstructies in werkplaats of op locatie.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Service",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.8"
+			},
+			{
+				path: "/blog/kwaliteitscontrole-lassen",
+				focusKeyword: "kwaliteitscontrole lassen",
+				metaTitle: "Kwaliteitscontrole lassen | FerroWorks",
+				metaDescription: "Kwaliteitscontrole lassen voorkomt fouten in staalconstructies. FerroWorks werkt met gecertificeerde lassers, visuele inspectie en NDO-methoden.",
+				ogTitle: "Kwaliteitscontrole lassen | FerroWorks",
+				ogDescription: "Waarom lascontrole essentieel is voor veilige metaalconstructies.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			},
+			{
+				path: "/blog/staalconstructies-offshore",
+				focusKeyword: "offshore staalconstructies",
+				metaTitle: "Offshore staalconstructies | FerroWorks",
+				metaDescription: "Offshore staalconstructies vragen sterke materialen, corrosiebescherming en strakke documentatie. FerroWorks legt de eisen helder uit.",
+				ogTitle: "Offshore staalconstructies | FerroWorks",
+				ogDescription: "Eisen, materialen en coatings voor offshore staalconstructies.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			},
+			{
+				path: "/blog/natlak-vs-poedercoating",
+				focusKeyword: "poedercoating staal",
+				metaTitle: "Poedercoating staal | FerroWorks",
+				metaDescription: "Poedercoating staal of natlak? FerroWorks vergelijkt uitstraling, bescherming en toepassing zodat u de juiste afwerking kiest.",
+				ogTitle: "Poedercoating staal | FerroWorks",
+				ogDescription: "Natlak of poedercoating kiezen voor uw staalconstructie.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			},
+			{
+				path: "/blog/en-1090-certificering",
+				focusKeyword: "EN-1090 certificering",
+				metaTitle: "EN-1090 certificering | FerroWorks",
+				metaDescription: "EN-1090 certificering is belangrijk voor dragende staalconstructies. FerroWorks legt uit wanneer certificering en CE-documentatie nodig zijn.",
+				ogTitle: "EN-1090 certificering | FerroWorks",
+				ogDescription: "Wat EN-1090 betekent voor staalconstructies en CE-documentatie.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			},
+			{
+				path: "/blog/productieproces-ferroworks",
+				focusKeyword: "productieproces metaal",
+				metaTitle: "Productieproces metaal | FerroWorks",
+				metaDescription: "Productieproces metaal van tekening tot montage. FerroWorks toont hoe engineering, productie, coating en oplevering samenkomen.",
+				ogTitle: "Productieproces metaal | FerroWorks",
+				ogDescription: "Van CAD-tekening naar afgewerkt metaalproduct en montage.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			},
+			{
+				path: "/blog/maatwerk-staal-industrie",
+				focusKeyword: "maatwerk staal industrie",
+				metaTitle: "Maatwerk staal industrie | FerroWorks",
+				metaDescription: "Maatwerk staal industrie vraagt heldere tekeningen, maakbaarheid en planning. FerroWorks bespreekt fouten die bedrijven kunnen voorkomen.",
+				ogTitle: "Maatwerk staal industrie | FerroWorks",
+				ogDescription: "Vijf fouten bij industrieel maatwerk staal en hoe u ze voorkomt.",
+				ogImage: "/whitelogo.png",
+				robotsIndex: true,
+				robotsFollow: true,
+				schemaType: "Article",
+				sitemapChangefreq: "monthly",
+				sitemapPriority: "0.6"
+			}
+		]
 	},
 	websiteSettings: {
-		robotsText: "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml",
+		robotsText: "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: {{siteUrl}}/sitemap.xml\nLLMS: {{siteUrl}}/llms.txt",
 		extraHeadHtml: "",
 		logoImage: "",
 		faviconImage: "",
@@ -1526,14 +1798,17 @@ var DEFAULT_CMS = {
 };
 //#endregion
 //#region src/utils/media.js
-var API_BASE = "https://feroworks-server.vercel.app";
-function trimTrailingSlash(value) {
-	return value.endsWith("/") ? value.slice(0, -1) : value;
+var API_BASE = "https://feroworks-server.vercel.app/api".replace(/\/+$/, "");
+function apiOrigin() {
+	return API_BASE.endsWith("/api") ? API_BASE.slice(0, -4) : API_BASE;
 }
 function resolveMediaUrl(value) {
 	if (!value || typeof value !== "string") return value || "";
 	if (/^https?:\/\//i.test(value) || value.startsWith("data:") || value.startsWith("blob:")) return value;
-	if (value.startsWith("/")) return `${trimTrailingSlash(API_BASE)}${value}`;
+	if (value.startsWith("/uploads/")) {
+		const origin = apiOrigin();
+		return origin ? `${origin}${value}` : value;
+	}
 	return value;
 }
 function resolveCmsMedia(value) {
@@ -1630,6 +1905,7 @@ function BrandLogo({ variant = "header" }) {
 	const logoImage = resolveMediaUrl((cms.websiteSettings || {}).logoImage || "");
 	const brandName = site.naam || "FerroWorks";
 	const tagline = site.tagline || "Metaalmaatwerk";
+	const needsDarkLogoPlate = /(^|\/)whitelogo\./i.test(logoImage);
 	if (variant === "footer") return /* @__PURE__ */ jsx("img", {
 		src: logoImage || "/whitelogo.png",
 		alt: brandName,
@@ -1641,16 +1917,27 @@ function BrandLogo({ variant = "header" }) {
 			display: "block"
 		}
 	});
-	if (logoImage) return /* @__PURE__ */ jsx("img", {
-		src: logoImage,
-		alt: brandName,
+	if (logoImage) return /* @__PURE__ */ jsx("span", {
+		"aria-label": brandName,
 		style: {
-			height: "38px",
-			width: "auto",
-			maxWidth: "220px",
-			objectFit: "contain",
-			display: "block"
-		}
+			display: "inline-flex",
+			alignItems: "center",
+			justifyContent: "center",
+			background: needsDarkLogoPlate ? "#141616" : "transparent",
+			borderRadius: needsDarkLogoPlate ? "4px" : 0,
+			padding: needsDarkLogoPlate ? "7px 10px" : 0
+		},
+		children: /* @__PURE__ */ jsx("img", {
+			src: logoImage,
+			alt: brandName,
+			style: {
+				height: "38px",
+				width: "auto",
+				maxWidth: "220px",
+				objectFit: "contain",
+				display: "block"
+			}
+		})
 	});
 	return /* @__PURE__ */ jsxs("div", {
 		className: "flex items-center gap-2 shrink-0",
@@ -2065,10 +2352,10 @@ var fallbackLogos = [
 ];
 function ClientLogosSection() {
 	const { cms } = useCms();
-	const logos = (cms.clientLogos?.items || fallbackLogos).map((item, index) => ({
+	const logos = (Array.isArray(cms.clientLogos?.items) && cms.clientLogos.items.length > 0 ? cms.clientLogos.items : fallbackLogos).map((item, index) => ({
 		image: item.image || fallbackLogos[index]?.image,
 		alt: item.alt || fallbackLogos[index]?.alt || `Logo ${index + 1}`
-	}));
+	})).filter((item) => item.image);
 	return /* @__PURE__ */ jsxs("section", {
 		style: {
 			background: "#fff",
@@ -3656,6 +3943,16 @@ var INPUT = {
 function cleanText(value = "") {
 	return String(value).replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
 }
+function deepText(value) {
+	if (value === null || value === void 0) return "";
+	if (typeof value === "string" || typeof value === "number") return String(value);
+	if (Array.isArray(value)) return value.map(deepText).join(" ");
+	if (typeof value === "object") return Object.entries(value).filter(([key]) => !/image|logo|favicon|url|link|slug|id|path/i.test(key)).map(([, item]) => deepText(item)).join(" ");
+	return "";
+}
+function collectText(...values) {
+	return cleanText(values.map(deepText).join(" "));
+}
 function normalizePath(path = "/") {
 	const value = String(path || "/").split("?")[0].split("#")[0];
 	if (value === "/") return value;
@@ -3664,6 +3961,15 @@ function normalizePath(path = "/") {
 function getLocalizedCms(cms, locale) {
 	if (locale === "nl") return cms;
 	return localizeCmsContent(cms, locale);
+}
+function buildPageContent(localized, page) {
+	if (page.key === "home") return collectText(localized.hero, localized.stats, localized.watFerna, localized.anders, localized.projecten, localized.faq, localized.uwProject, localized.sectorenHighlight);
+	if (page.key === "about") return collectText(page, localized.overOns, localized.uwProject, localized.anders, localized.clientLogos, localized.sectorenHighlight);
+	if (page.key === "services") return collectText(page, localized.hero, localized.diensten, localized.faq, localized.uwProject);
+	if (page.key === "sectors") return collectText(page, localized.sectoren, localized.sectorenHighlight, localized.diensten, localized.faq);
+	if (page.key === "blog") return collectText(page, localized.blog, localized.faq);
+	if (page.key === "contactPage") return collectText(page, localized.contact, localized.site, localized.diensten, localized.sectoren, localized.faq);
+	return collectText(page, localized.site, localized.contact, localized.diensten, localized.faq);
 }
 function buildInventory(cms) {
 	const localization = cms.websiteSettings?.localization || {};
@@ -3684,11 +3990,7 @@ function buildInventory(cms) {
 				title: page.metaTitle || `${page.name || "Pagina"} | ${localized.site?.naam || "FerroWorks"}`,
 				description: page.metaDescription || localized.site?.metaDesc || "",
 				image: localized.seoSettings?.global?.defaultOgImage || localized.websiteSettings?.defaultOgImage || "",
-				content: [
-					page.heroTitle,
-					page.heroSubtitle,
-					page.body
-				].filter(Boolean).join(" "),
+				content: buildPageContent(localized, page),
 				defaultSchema: page.key === "contactPage" ? "ContactPage" : page.key === "about" ? "AboutPage" : "WebPage",
 				indexed: page.isIndexed !== false
 			});
@@ -3704,13 +4006,7 @@ function buildInventory(cms) {
 				title: service.seoTitle || `${service.title} | ${localized.site?.naam || "FerroWorks"}`,
 				description: service.seoDescription || cleanText(service.excerpt) || localized.site?.metaDesc || "",
 				image: service.image || "",
-				content: [
-					service.title,
-					service.subtitle,
-					service.excerpt,
-					service.checklist,
-					service.body
-				].filter(Boolean).join(" "),
+				content: collectText(service, localized.diensten, localized.faq, localized.uwProject),
 				defaultSchema: "Service",
 				indexed: true
 			});
@@ -3727,11 +4023,7 @@ function buildInventory(cms) {
 				title: post.seoTitle || `${post.title} | ${localized.site?.naam || "FerroWorks"}`,
 				description: post.seoDescription || cleanText(post.excerpt) || localized.site?.metaDesc || "",
 				image: post.image || "",
-				content: [
-					post.title,
-					post.excerpt,
-					post.body
-				].filter(Boolean).join(" "),
+				content: collectText(post, localized.blog, localized.site),
 				defaultSchema: "Article",
 				indexed: true
 			});
@@ -4101,7 +4393,7 @@ function SeoToolsPage() {
 		},
 		pages: cms.seoSettings?.pages || []
 	}));
-	const [robotsText, setRobotsText] = useState(cms.websiteSettings?.robotsText || "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml");
+	const [robotsText, setRobotsText] = useState(cms.websiteSettings?.robotsText || "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: {{siteUrl}}/sitemap.xml\nLLMS: {{siteUrl}}/llms.txt");
 	const [selectedPath, setSelectedPath] = useState(inventory[0]?.path || "/");
 	const [search, setSearch] = useState("");
 	const [groupFilter, setGroupFilter] = useState("Alle");
@@ -4152,7 +4444,7 @@ function SeoToolsPage() {
 		setMessage(seoOk && websiteOk ? "SEO-instellingen zijn live opgeslagen." : "Opslaan is niet volledig gelukt.");
 		window.setTimeout(() => setMessage(""), 2600);
 	};
-	const siteOrigin = typeof window === "undefined" ? "https://www.ferroworks.nl" : window.location.origin;
+	const siteOrigin = typeof window === "undefined" ? "https://ferro.works" : window.location.origin;
 	const canonical = record?.canonicalUrl || `${siteOrigin}${selected?.path || "/"}`;
 	const socialTitle = record?.ogTitle || record?.metaTitle || "";
 	const socialDescription = record?.ogDescription || record?.metaDescription || "";

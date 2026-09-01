@@ -1,4 +1,4 @@
-export const FONT_OPTIONS = [
+﻿export const FONT_OPTIONS = [
   { value: "default", label: "Default", stack: '"Arial Black", Arial, sans-serif', bodyStack: 'system-ui, -apple-system, sans-serif' },
   { value: "inter", label: "Inter", stack: '"Inter", "Segoe UI", Arial, sans-serif', bodyStack: '"Inter", "Segoe UI", Arial, sans-serif' },
   { value: "poppins", label: "Poppins", stack: '"Poppins", "Segoe UI", Arial, sans-serif', bodyStack: '"Poppins", "Segoe UI", Arial, sans-serif' },
@@ -10,13 +10,12 @@ export const FONT_OPTIONS = [
 export const DEFAULT_THEME_SETTINGS = {
   dashboardFont: "default",
   websiteFont: "default",
-  dashboardPrimaryColor: "#c8d400",
-  dashboardSecondaryColor: "#1c1c1c",
-  websitePrimaryColor: "#c8d400",
-  websiteSecondaryColor: "#1c1c1c",
+  dashboardPrimaryColor: "#E31B23",
+  dashboardSecondaryColor: "#0B131E",
+  websitePrimaryColor: "#E31B23",
+  websiteSecondaryColor: "#0B131E",
 };
 
 export function getFontOption(value) {
   return FONT_OPTIONS.find((item) => item.value === value) || FONT_OPTIONS[0];
 }
-

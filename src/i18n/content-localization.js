@@ -53,7 +53,7 @@ function mergeLocalizedValue(baseValue, overlayValue) {
 const EN_CONTENT_OVERLAY = {
   site: {
     tagline: "Metalwork",
-    metaTitle: "FerroWorks - Custom Metalwork in Steel, Stainless Steel & Aluminium",
+    metaTitle: "FerroWorks | Metaalbewerking & Constructies",
     metaDesc: "FerroWorks delivers custom metal constructions for industry, construction and architecture. Engineering, production, coating and installation under one roof.",
   },
   hero: {
@@ -310,10 +310,11 @@ const EN_CONTENT_OVERLAY = {
     openingstijden: "Monday - Friday: 07:30 - 17:00\nSaturday: By appointment\nSunday: Closed",
   },
   pages: [
-    { key: "home", name: "Homepage", metaTitle: "FerroWorks - Custom Metalwork in Steel, Stainless Steel & Aluminium", metaDescription: "FerroWorks delivers custom metal constructions for industry, construction and architecture. Engineering, production, coating and installation under one roof." },
+    { key: "home", name: "Homepage", metaTitle: "FerroWorks | Metaalbewerking & Constructies", metaDescription: "FerroWorks delivers custom metal constructions for industry, construction and architecture. Engineering, production, coating and installation under one roof." },
     { key: "about", name: "About", path: "/en/about", metaTitle: "About | FerroWorks", metaDescription: "Learn more about FerroWorks, our way of working and our craftsmanship in steel, stainless steel and aluminium." },
     { key: "services", name: "Services", path: "/en/services", metaTitle: "Services | FerroWorks", metaDescription: "Engineering, production, coating, installation and maintenance for custom metal projects." },
     { key: "sectors", name: "Sectors", path: "/en/sectors", metaTitle: "Sectors | FerroWorks", metaDescription: "Custom metalwork for construction, industry, architecture and maritime applications." },
+    { key: "projects", name: "Projects", path: "/en/projects", metaTitle: "Projects | FerroWorks", metaDescription: "View FerroWorks projects in steel, stainless steel and aluminium for industry, construction and maritime applications." },
     { key: "blog", name: "Blog", path: "/en/blog", metaTitle: "Blog | FerroWorks", metaDescription: "Knowledge articles, project stories and technical insights from FerroWorks." },
     { key: "contactPage", name: "Contact", path: "/en/contact", metaTitle: "Contact | FerroWorks", metaDescription: "Contact FerroWorks for advice, quotations or technical coordination.", heroTitle: "GET IN TOUCH", heroSubtitle: "Send your drawing or ask your question. We respond within 24 hours." },
     { key: "privacy", name: "Privacy Policy", path: "/en/privacy-policy", metaTitle: "Privacy Policy | FerroWorks", metaDescription: "Read how FerroWorks processes and protects personal data.", heroTitle: "PRIVACY POLICY", heroSubtitle: "Clear information about what data we process and why.", body: "<h2>1. Who we are</h2><p>FerroWorks processes personal data in the context of quotation requests, client communication and service delivery.</p><h2>2. What data we collect</h2><p>We process contact details, company details and information that you actively share with us through forms, email or phone contact.</p><h2>3. Why we use this data</h2><p>We use this data to answer requests, prepare quotations, carry out assignments and improve our services.</p><h2>4. Retention periods</h2><p>We do not store personal data longer than necessary for the purpose for which it was collected, unless a legal retention period applies.</p><h2>5. Your rights</h2><p>You can request access, correction or deletion of your personal data by contacting us using the details on this website.</p>" },

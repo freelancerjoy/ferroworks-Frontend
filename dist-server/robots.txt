@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+Sitemap: https://ferro.works/sitemap.xml
+LLMS: https://ferro.works/llms.txt

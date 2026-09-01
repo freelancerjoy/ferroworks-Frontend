@@ -1,0 +1,52 @@
+import { useCms } from "../cms/CmsContext";
+
+const defaultTestimonials = [
+  {
+    stars: 5,
+    quote: "FerroWorks denkt actief mee voor een goedkoper en snellere oplossing — precies wat je wilt van een staalconstructeur.",
+    author: "Aannemer, projectleider bij BAM"
+  },
+  {
+    stars: 5,
+    quote: "Korte lijnen, duidelijke planning en geen verrassingen achteraf.",
+    author: "Klantnaam, Directie Scope"
+  }
+];
+
+function TestimonialsSection() {
+  const { cms } = useCms();
+  const list = cms.testimonials && cms.testimonials.length > 0 ? cms.testimonials : defaultTestimonials;
+
+  return (
+    <section style={{ background: "#FFFFFF", padding: "80px 0" }}>
+      <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div style={{ marginBottom: "36px" }}>
+          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
+            Klanten aan het woord
+          </div>
+          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0 }}>
+            WAT OPDRACHTGEVERS ZEGGEN
+          </h2>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
+          {list.map((item, i) => (
+            <div key={i} style={{ background: "#FBFBFA", border: "1px solid #EAEAEA", padding: "28px 24px" }}>
+              <div style={{ color: "#E31B23", fontSize: "14px", letterSpacing: "2px", marginBottom: "12px" }}>
+                {"★".repeat(item.stars || 5)}
+              </div>
+              <p style={{ color: "#444444", fontSize: "13.5px", lineHeight: 1.6, fontStyle: "italic", margin: "0 0 16px 0" }}>
+                "{item.quote}"
+              </p>
+              <div style={{ color: "#888888", fontSize: "12px", fontFamily: "Arial Black, Arial, sans-serif" }}>
+                — {item.author}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default TestimonialsSection;

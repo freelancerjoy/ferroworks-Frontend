@@ -30,26 +30,26 @@ function PageHero() {
   const cmsText = cmsPage.heroSubtitle || "";
 
   return (
-    <section style={{ position: "relative", width: "100%", minHeight: "340px", display: "flex", alignItems: "center", overflow: "hidden", background: "#141616" }}>
+    <section style={{ position: "relative", width: "100%", minHeight: "340px", display: "flex", alignItems: "center", overflow: "hidden", background: "#0B131E" }}>
       <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${cms.hero?.image || heroBg})`, backgroundSize: "cover", backgroundPosition: "center right" }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(20,22,22,0.93) 0%, rgba(20,22,22,0.75) 55%, rgba(20,22,22,0.4) 100%)" }} />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8" style={{ paddingTop: "64px", paddingBottom: "64px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "24px" }}>
-          <Link to={localizePath("/")} style={{ color: "var(--fw-website-primary)", fontSize: "13px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("common.home", "Home")}</Link>
+          <Link to={localizePath("/")} style={{ color: "#E31B23", fontSize: "13px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("common.home", "Home")}</Link>
           <span style={{ color: "#666", fontSize: "13px" }}>{">"}</span>
           <span style={{ color: "#aaa", fontSize: "13px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{t("contactPage.breadcrumb", "Contact")}</span>
         </div>
 
         <h1 style={{ margin: "0 0 16px 0", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(28px, 4vw, 56px)", lineHeight: 1.05, letterSpacing: "-0.5px", textTransform: "uppercase" }}>
           {cmsTitle
-            ? <span style={{ color: "var(--fw-website-primary)" }}>{cmsTitle}</span>
-            : <><span style={{ color: "var(--fw-website-primary)" }}>{hero.title1 || "NEEM"} </span><span style={{ color: "#fff" }}>{hero.title2 || "CONTACT OP"}</span></>}
+            ? <span style={{ color: "#E31B23" }}>{cmsTitle}</span>
+            : <><span style={{ color: "#E31B23" }}>{hero.title1 || "NEEM"} </span><span style={{ color: "#fff" }}>{hero.title2 || "CONTACT OP"}</span></>}
         </h1>
         <p style={{ margin: 0, color: "#bbb", fontSize: "clamp(14px, 1.6vw, 17px)", lineHeight: 1.6, maxWidth: "520px" }}>
           {cmsText || hero.subtitle || "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur."}
         </p>
-        <div style={{ width: "56px", height: "4px", background: "var(--fw-website-primary)", marginTop: "28px", borderRadius: "2px" }} />
+        <div style={{ width: "56px", height: "4px", background: "#E31B23", marginTop: "28px", borderRadius: "2px" }} />
       </div>
     </section>
   );
@@ -108,7 +108,7 @@ function ContactMain() {
     border: "1.5px solid #e0e0e0",
     padding: "14px 16px",
     fontSize: "14px",
-    color: "#1c1c1c",
+    color: "#0B131E",
     outline: "none",
     fontFamily: "Arial, sans-serif",
     boxSizing: "border-box",
@@ -132,7 +132,7 @@ function ContactMain() {
         .cm-form  { opacity:0; transform:translateX(-32px); transition: opacity .65s ease, transform .65s ease; }
         .cm-info  { opacity:0; transform:translateX(32px);  transition: opacity .65s .15s ease, transform .65s .15s ease; }
         .cm-on .cm-form, .cm-on .cm-info { opacity:1; transform:none; }
-        .fw-input:focus { border-color: var(--fw-website-primary) !important; }
+        .fw-input:focus { border-color: #E31B23 !important; }
         @media (max-width: 768px) { .cm-grid { grid-template-columns: 1fr !important; } }
       `}</style>
 
@@ -141,14 +141,14 @@ function ContactMain() {
 
         {/* LEFT â€” form */}
         <div className="cm-form">
-          <p style={{ margin: "0 0 12px 0", color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase" }}>{t("contactPage.sendMessage", "SEND A MESSAGE")}</p>
+          <p style={{ margin: "0 0 12px 0", color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase" }}>{t("contactPage.sendMessage", "SEND A MESSAGE")}</p>
           <h2 style={{ margin: "0 0 36px 0", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(22px, 2.4vw, 30px)", lineHeight: 1.1, textTransform: "uppercase", letterSpacing: "-0.3px" }}>
-            <span style={{ color: "#1c1c1c" }}>{t("contactPage.replyWithin", "WE RESPOND ")}</span><span style={{ color: "var(--fw-website-primary)" }}>{t("contactPage.replyWithinAccent", "WITHIN 24 HOURS")}</span>
+            <span style={{ color: "#0B131E" }}>{t("contactPage.replyWithin", "WE RESPOND ")}</span><span style={{ color: "#E31B23" }}>{t("contactPage.replyWithinAccent", "WITHIN 24 HOURS")}</span>
           </h2>
 
           {submitted ? (
-            <div style={{ background: "#f4f4f4", borderLeft: "4px solid var(--fw-website-primary)", padding: "32px 28px" }}>
-              <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "18px", color: "#1c1c1c", textTransform: "uppercase", marginBottom: "10px" }}>
+            <div style={{ background: "#f4f4f4", borderLeft: "4px solid #E31B23", padding: "32px 28px" }}>
+              <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "18px", color: "#0B131E", textTransform: "uppercase", marginBottom: "10px" }}>
                 {t("contactPage.successTitle", "Message received!")}
               </div>
               <p style={{ color: "#555", fontSize: "15px", lineHeight: 1.7, margin: 0 }}>
@@ -240,11 +240,11 @@ function ContactMain() {
                     style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }}
                   />
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" style={{ margin: "0 auto 8px" }}>
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <polyline points="17 8 12 3 7 8" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    <line x1="12" y1="3" x2="12" y2="15" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" />
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    <polyline points="17 8 12 3 7 8" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    <line x1="12" y1="3" x2="12" y2="15" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" />
                   </svg>
-                  <p style={{ fontSize: "13px", color: "#888", margin: 0 }}>{t("contactPage.uploadPrompt", "Drop a file or ")}<span style={{ color: "var(--fw-website-primary)", fontWeight: 700 }}>{t("contactPage.uploadAction", "click to upload")}</span></p>
+                  <p style={{ fontSize: "13px", color: "#888", margin: 0 }}>{t("contactPage.uploadPrompt", "Drop a file or ")}<span style={{ color: "#E31B23", fontWeight: 700 }}>{t("contactPage.uploadAction", "click to upload")}</span></p>
                   <p style={{ fontSize: "11px", color: "#bbb", margin: "4px 0 0" }}>{attachment ? attachment.name : t("contactPage.uploadTypes", "PDF, DWG, DXF, JPG, PNG")}</p>
                 </div>
               </div>
@@ -260,8 +260,8 @@ function ContactMain() {
                   fontSize: "13px",
                   textTransform: "uppercase",
                   letterSpacing: "0.8px",
-                  color: "#1c1c1c",
-                  background: sending ? "var(--fw-website-primary-strong)" : "var(--fw-website-primary)",
+                  color: "#0B131E",
+                  background: sending ? "var(--fw-website-primary-strong)" : "#E31B23",
                   border: "none",
                   padding: "18px 40px",
                   cursor: sending ? "default" : "pointer",
@@ -269,7 +269,7 @@ function ContactMain() {
                   alignSelf: "flex-start",
                 }}
                 onMouseEnter={e => { if (!sending) e.currentTarget.style.background = "var(--fw-website-primary-strong)"; }}
-                onMouseLeave={e => { if (!sending) e.currentTarget.style.background = "var(--fw-website-primary)"; }}
+                onMouseLeave={e => { if (!sending) e.currentTarget.style.background = "#E31B23"; }}
               >
                 {sending ? t("contactPage.sending", "SENDING...") : t("contactPage.send", "SEND MESSAGE")}
               </button>
@@ -279,9 +279,9 @@ function ContactMain() {
 
         {/* RIGHT â€” contact info */}
         <div className="cm-info" style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-          <p style={{ margin: "0 0 12px 0", color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase" }}>{t("contactPage.details", "CONTACT DETAILS")}</p>
+          <p style={{ margin: "0 0 12px 0", color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase" }}>{t("contactPage.details", "CONTACT DETAILS")}</p>
           <h2 style={{ margin: "0 0 36px 0", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(22px, 2.4vw, 30px)", lineHeight: 1.1, textTransform: "uppercase", letterSpacing: "-0.3px" }}>
-            <span style={{ color: "#1c1c1c" }}>{t("contactPage.reachable", "DIRECTLY ")}</span><span style={{ color: "var(--fw-website-primary)" }}>{t("contactPage.reachableAccent", "AVAILABLE")}</span>
+            <span style={{ color: "#0B131E" }}>{t("contactPage.reachable", "DIRECTLY ")}</span><span style={{ color: "#E31B23" }}>{t("contactPage.reachableAccent", "AVAILABLE")}</span>
           </h2>
 
           {/* Cards */}
@@ -289,7 +289,7 @@ function ContactMain() {
             {
               icon: (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.1 11.9a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.1 11.9a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ),
               label: t("contactPage.phone", "Phone"),
@@ -299,8 +299,8 @@ function ContactMain() {
             {
               icon: (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <polyline points="22,6 12,13 2,6" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline points="22,6 12,13 2,6" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               ),
               label: t("contactPage.email", "Email"),
@@ -310,8 +310,8 @@ function ContactMain() {
             {
               icon: (
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="12" cy="10" r="3" stroke="var(--fw-website-primary)" strokeWidth="2" />
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="12" cy="10" r="3" stroke="#E31B23" strokeWidth="2" />
                 </svg>
               ),
               label: t("contactPage.address", "Address"),
@@ -333,18 +333,18 @@ function ContactMain() {
               </div>
               <div>
                 <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#999", marginBottom: "4px" }}>{item.label}</div>
-                <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "15px", color: "#1c1c1c", whiteSpace: "pre-line", lineHeight: 1.5 }}>{item.value}</div>
+                <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "15px", color: "#0B131E", whiteSpace: "pre-line", lineHeight: 1.5 }}>{item.value}</div>
               </div>
             </a>
           ))}
 
           {/* Opening hours */}
           <div style={{ marginTop: "32px", background: "#f4f4f4", padding: "24px 24px" }}>
-            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase", color: "var(--fw-website-primary)", marginBottom: "16px" }}>{t("contactPage.hours", "OPENING HOURS")}</div>
+            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "2px", textTransform: "uppercase", color: "#E31B23", marginBottom: "16px" }}>{t("contactPage.hours", "OPENING HOURS")}</div>
             {openingstijden.map(([dag, tijd], i) => (
               <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: i < openingstijden.length - 1 ? "1px solid #e4e4e4" : "none" }}>
                 <span style={{ fontSize: "13px", color: "#555" }}>{dag}</span>
-                <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "13px", color: "#1c1c1c" }}>{tijd}</span>
+                <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "13px", color: "#0B131E" }}>{tijd}</span>
               </div>
             ))}
           </div>
@@ -375,8 +375,8 @@ function MapSection() {
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         />
-        <div className="map-badge" style={{ position: "absolute", top: "24px", left: "24px", background: "#1c1c1c", padding: "14px 20px", display: "flex", alignItems: "center", gap: "10px" }}>
-          <div style={{ width: "8px", height: "8px", background: "var(--fw-website-primary)", flexShrink: 0 }} />
+        <div className="map-badge" style={{ position: "absolute", top: "24px", left: "24px", background: "#0B131E", padding: "14px 20px", display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ width: "8px", height: "8px", background: "#E31B23", flexShrink: 0 }} />
           <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#fff", letterSpacing: "0.5px" }}>{adres.replace("\n", " \xB7 ")}</span>
         </div>
       </div>
@@ -396,20 +396,20 @@ function ContactStrip() {
   const adres = site.adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
   const items = [
     {
-      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.1 11.9a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.1 11.9a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
       title: t("contactPage.call", "CALL"), value: tel, href: `tel:${tel.replace(/[\s()]/g, "")}`,
     },
     {
-      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polyline points="22,6 12,13 2,6" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><polyline points="22,6 12,13 2,6" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>,
       title: t("contactPage.mail", "EMAIL"), value: email, href: `mailto:${email}`,
     },
     {
-      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="var(--fw-website-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="10" r="3" stroke="var(--fw-website-primary)" strokeWidth="2"/></svg>,
+      icon: <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="10" r="3" stroke="#E31B23" strokeWidth="2"/></svg>,
       title: t("contactPage.visit", "VISIT"), value: adres, href: `https://maps.google.com/?q=${encodeURIComponent(adres.replace(/\n/g, " "))}`,
     },
   ];
   return (
-    <section style={{ background: "#1c1c1c", padding: "52px 0" }}>
+    <section style={{ background: "#0B131E", padding: "52px 0" }}>
       <style>{`
         .cs-item { opacity:0; transform:translateY(16px); transition: opacity .5s ease, transform .5s ease; }
         .cs-on .cs-item:nth-child(1) { opacity:1; transform:none; transition-delay:.0s; }

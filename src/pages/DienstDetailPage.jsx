@@ -1,460 +1,492 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import heroBg from "../assets/hero-background.jpeg";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import imgAbout2 from "../assets/about/about-us2.jpeg";
 import imgAbout3 from "../assets/about/about-us3.jpeg";
 import imgMachine from "../assets/over-ons1.png";
 import imgLandscape from "../assets/over-ons2.png";
 import { useCms } from "../cms/CmsContext";
-import RichTextContent from "../components/RichTextContent";
+import { useLanguage } from "../i18n/LanguageContext";
 import CtaSection from "../components/CtaSection";
 
-const FALLBACK_IMAGES = { engineering: imgAbout1, productie: imgMachine, coating: imgLandscape, montage: imgAbout2, reparatie: imgAbout3 };
+const FALLBACK_IMAGES = {
+  engineering: imgAbout1,
+  productie: imgMachine,
+  coating: imgLandscape,
+  montage: imgAbout2,
+  reparatie: imgAbout3,
+};
 
-function useInView(threshold = 0.1) {
-  const ref = useRef(null);
-  const [vis, setVis] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) setVis(true); },
-      { threshold }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return [ref, vis];
-}
-
-/* â”€â”€ LEGACY DATA (fallback only, CMS takes precedence) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-const diensten_fallback = [
-  {
+const SERVICE_DATA = {
+  engineering: {
     id: "engineering",
     nr: "01",
     title: "Engineering & Ontwerp",
     subtitle: "Van eerste schets tot goedgekeurde productietekening",
-    img: imgAbout1,
-    excerpt: "Elk project begint met een goed ontwerp. Onze engineers werken met moderne CAD-software en vertalen uw wensen naar haalbare, maakbare productietekeningen.",
-    body: [
+    image: imgAbout1,
+    intro: "Een goed metaalproject begint niet in de werkplaats — het begint op de tekentafel. Bij FerroWorks beschikken we over een eigen engineeringsafdeling die uw idee of specificatie omzet naar een volledig uitgewerkte, maakbare productietekening. We denken actief mee over de beste constructieve oplossing, de juiste materiaalkeuze en eventuele kostenbesparingen.",
+    sections: [
       {
-        type: "intro",
-        text: "Een goed metaalproject begint niet in de werkplaats â€” het begint op de tekentafel. Bij FerroWorks beschikken we over een eigen engineeringsafdeling die uw idee of specificatie omzet naar een volledig uitgewerkte, maakbare productietekening. We denken actief mee over de beste constructieve oplossing, de juiste materiaalkeuze en eventuele kostenbesparingen.",
+        title: "Van schets tot goedgekeurde productietekening",
+        text: "Of u nu aankomt met een gedetailleerde constructietekening, een ruwe schets op papier of enkel een idee — wij werken het uit. We stellen gerichte vragen om uw toepassing, belasting, omgeving en eindgebruik goed te begrijpen. Vervolgens werken onze engineers de productietekeningen uit in 2D of 3D, afhankelijk van de complexiteit."
       },
       {
-        type: "h2",
-        text: "Van schets tot goedgekeurde tekening",
+        title: "Wat wij bieden in de ontwerpfase",
+        bullets: [
+          "2D- en 3D-modellering via moderne CAD/CAM software",
+          "Constructieve berekeningen en toetsing conform Eurocode en NEN-EN 1090",
+          "Materiaalkeuze en advies: staal (S235/S355), RVS (304/316) of aluminium",
+          "Kostenadvies en slimme optimalisatie in het ontwerp",
+          "Toetsing op maakbaarheid vóórdat de productie start",
+          "Heldere revisierondes en goedkeuringsproces met de opdrachtgever",
+          "As-built revisietekeningen na montage op locatie"
+        ]
       },
       {
-        text: "Of u nu aankomt met een gedetailleerde constructietekening, een ruwe schets op papier of enkel een idee â€” wij werken het uit. We stellen gerichte vragen om uw toepassing, belasting, omgeving en eindgebruik goed te begrijpen. Vervolgens werken onze engineers de productietekeningen uit in 2D of 3D, afhankelijk van de complexiteit.",
+        title: "Heeft u al een bestaande tekening?",
+        text: "Geen enkel probleem — we reviewen uw bestaande tekeningen op maakbaarheid, normconformiteit (EN-1090) en eventuele verbeterpunten. We passen tekeningen aan waar nodig en zorgen dat de uiteindelijke productietekening overeenkomt met wat u wilt en wat onze werkplaats exact kan maken."
       },
       {
-        type: "h2",
-        text: "Wat wij bieden",
+        quote: "Een uur extra aandacht in het ontwerp bespaart een dag in de productie."
       },
       {
-        type: "bullets",
-        items: [
-          "2D- en 3D-tekeningen via CAD/CAM software",
-          "Constructieve berekeningen en toetsing",
-          "Materiaalkeuze: staal, RVS of aluminium",
-          "Kostenadvies en optimalisatie in het ontwerp",
-          "Toetsing op maakbaarheid vÃ³Ã³r productie",
-          "Goedkeuringsproces met de opdrachtgever",
-          "Revisietekeningen na wijzigingen",
-        ],
-      },
-      {
-        type: "h2",
-        text: "Heeft u al een tekening?",
-      },
-      {
-        text: "Geen probleem â€” we reviewen uw bestaande tekeningen op maakbaarheid, normconformiteit (EN-1090) en eventuele verbeterpunten. We passen tekeningen aan waar nodig en zorgen dat de uiteindelijke productietekening overeenkomt met wat u wilt en wat wij kunnen maken.",
-      },
-      {
-        type: "quote",
-        text: "Een uur extra aandacht in het ontwerp bespaart een dag in de productie.",
-      },
-      {
-        type: "h2",
-        text: "Samenwerking met uw constructeur",
-      },
-      {
-        text: "Werkt u met een extern constructiebedrijf of architect? Dan stemmen wij direct met hen af. We brengen de uitvoerbaarheid in vanuit de fabrikant â€” zodat wat op papier staat ook echt te maken is.",
-      },
+        title: "Directe afstemming met uw architect of constructeur",
+        text: "Werkt u met een extern constructiebureau of architect? Dan stemmen wij direct met hen af. We brengen de uitvoerbaarheid in vanuit de fabrikant — zodat wat op papier staat ook daadwerkelijk veilig, duurzaam en efficiënt gebouwd kan worden."
+      }
     ],
-    checkitems: ["2D- en 3D-tekeningen (CAD/CAM)", "Constructieve berekeningen", "Materiaalkeuze en kostenadvies", "Toetsing op maakbaarheid", "Goedkeuringsproces met de opdrachtgever"],
-    tags: ["Engineering", "CAD", "Ontwerp", "Tekeningen"],
+    checklist: [
+      "2D- en 3D-tekeningen (CAD/CAM)",
+      "Constructieve berekeningen & toetsing",
+      "Materiaalkeuze en kostenadvies",
+      "Toetsing op maakbaarheid",
+      "Goedkeuringsproces met de opdrachtgever"
+    ],
+    tags: ["Engineering", "CAD", "Ontwerp", "Tekeningen", "EN-1090"]
   },
-  {
+  productie: {
     id: "productie",
     nr: "02",
     title: "Productie in eigen beheer",
-    subtitle: "Volledig machinepark, gecertificeerde lassers, volledige controle",
-    img: imgMachine,
-    excerpt: "In onze moderne werkplaats in Roosendaal produceren we alles in eigen beheer â€” staal, RVS en aluminium â€” zonder uitbesteding, met volledige kwaliteitscontrole.",
-    body: [
+    subtitle: "Volledig machinepark, gecertificeerde lassers, totale kwaliteitscontrole",
+    image: imgMachine,
+    intro: "In de werkplaats van FerroWorks in Boskoop ziet u vakmanschap in actie. Onze eigen machinisten, lassers en metaalbewerkers verwerken staal, RVS en aluminium tot constructies die op de millimeter nauwkeurig aansluiten op uw specificaties. Geen tussenpersonen, geen kwaliteitsverlies — volledige controle van begin tot eind.",
+    sections: [
       {
-        type: "intro",
-        text: "In de werkplaats van FerroWorks in Roosendaal ziet u vakmanschap in actie. Onze eigen machinisten, lassers en metaalbewerkers verwerken staal, RVS en aluminium tot producten die nauwkeurig aansluiten op uw specificaties. Geen uitbesteding, geen kwaliteitsverlies â€” volledige controle van begin tot eind.",
+        title: "Ons moderne machinepark",
+        text: "We beschikken over moderne machines voor het gehele bewerkingstraject: van zaag en lasersnijder tot knipmachine, buigpers en geavanceerde lasapparatuur. Dit stelt ons in staat om zowel enkelstuks als series efficiënt en nauwkeurig te produceren."
       },
       {
-        type: "h2",
-        text: "Ons machinepark",
+        title: "Mogelijkheden & Bewerkingen",
+        bullets: [
+          "Bandzaag en cirkelzaag voor staal, RVS en aluminium profielen",
+          "Lasersnijwerk met hoge nauwkeurigheid en minimale maattoleranties",
+          "Knipmachine en afkantpers voor complex plaatwerk",
+          "Buigen en walsen van buizen, kokers en profielen",
+          "Nauwkeurig boren, soevereinen, tappen en frezen",
+          "Prefab-productie en maatwerk in enkele stuks én middelgrote series"
+        ]
       },
       {
-        text: "We beschikken over moderne machines voor het gehele bewerkingstraject: van zaag en lasersnijder tot knipmachine, buigpers en lasapparatuur. Dit stelt ons in staat om zowel enkelstuks als series efficiÃ«nt en nauwkeurig te produceren.",
+        title: "Gecertificeerd laswerk conform EN-1090",
+        text: "Al onze lassers zijn gecertificeerd en werken conform de Europese norm EN-1090 (executieklasse EXC2). We beheersen MIG/MAG-, TIG- en WIG-lassen voor constructiestaal, roestvast staal en aluminium. Elk laswerk wordt tijdens en na productie visueel en maatvast gecontroleerd."
       },
       {
-        type: "bullets",
-        items: [
-          "Bandzaag en cirkelzaag voor staal en aluminium",
-          "Lasersnijwerk met hoge nauwkeurigheid",
-          "Knipmachine en afkantpers voor plaatwerk",
-          "Buigen en walsen van buizen en profielen",
-          "Boren en frezen",
-        ],
+        quote: "Eigen productie betekent geen verrassingen — wij zijn verantwoordelijk van eerste zaagsnede tot laatste las."
       },
       {
-        type: "h2",
-        text: "Gecertificeerd laswerk",
-      },
-      {
-        text: "Al onze lassers zijn gecertificeerd en werken conform de Europese norm EN-1090. We gebruiken MIG/MAG-, TIG- en WIG-lassen, afhankelijk van het materiaal en de toepassing. Elk laswerk wordt tijdens en na productie visueel geÃ¯nspecteerd. Waar vereist passen we niet-destructief onderzoek (NDO) toe.",
-      },
-      {
-        type: "h2",
-        text: "Kwaliteitscontrole",
-      },
-      {
-        text: "Kwaliteit zit ingebakken in ons proces. We werken met vastgestelde lasprocedures (WPS), houden een digitaal laslogboek bij en leveren bij gecertificeerde projecten volledige documentatie: materiaalcertificaten (EN 10204), inspectierapporten en de CE-verklaring van prestatie.",
-      },
-      {
-        type: "quote",
-        text: "Eigen productie betekent geen verrassingen â€” wij zijn verantwoordelijk van eerste zaagsnede tot laatste las.",
-      },
-      {
-        type: "h2",
-        text: "Materialen",
-      },
-      {
-        text: "We verwerken constructiestaal (S235/S355/S420), roestvast staal (AISI 304, AISI 316L, duplex) en aluminium (6060, 6082, 5083). Ons team kent de specifieke eigenschappen van elk materiaal en past de bewerkings- en lasparameters dienovereenkomstig aan.",
-      },
+        title: "Materialen & Kwaliteitsborging",
+        text: "We verwerken constructiestaal (S235/S355/S420), roestvast staal (AISI 304, AISI 316L, duplex) en aluminium (6060, 6082, 5083). We leveren bij oplevering desgewenst materiaalcertificaten (EN 10204 3.1) en een volledig CE-prestatieverklaring dossier."
+      }
     ],
-    checkitems: ["Zaag- en lasersnijwerk", "Boren, frezen en knippen", "Gecertificeerd lassen (MIG/MAG, TIG, WIG)", "Buigen en walsen", "Prefab-productie en maatwerk in alle series"],
-    tags: ["Productie", "Lassen", "Machinepark", "EN-1090"],
+    checklist: [
+      "Zaag- en lasersnijwerk",
+      "Boren, frezen en knippen",
+      "Gecertificeerd lassen (MIG/MAG, TIG)",
+      "Buigen en walsen van profielen",
+      "Prefab-productie en maatwerk in alle series"
+    ],
+    tags: ["Productie", "Lassen", "Machinepark", "EN-1090", "Werkplaats"]
   },
-  {
+  coating: {
     id: "coating",
     nr: "03",
     title: "Coating & Afwerking",
     subtitle: "De juiste bescherming en uitstraling voor uw constructie",
-    img: imgLandscape,
-    excerpt: "Een goede afwerking beschermt uw constructie en bepaalt de uitstraling. FerroWorks adviseert en verzorgt de juiste coatingoplossing op basis van omgeving, gebruik en levensduur.",
-    body: [
+    image: imgLandscape,
+    intro: "De coating is het laatste — en een van de belangrijkste — onderdelen van het productieproces. Het beschermt de constructie tegen corrosie, slijtage en weersinvloeden, en bepaalt mede de esthetische uitstraling. FerroWorks adviseert u over de meest geschikte coatingmethode en verzorgt de uitvoering conform ISO 12944.",
+    sections: [
       {
-        type: "intro",
-        text: "De coating is het laatste â€” en een van de belangrijkste â€” onderdelen van het productieproces. Het beschermt de constructie tegen corrosie, slijtage en weersinvloeden, en bepaalt mede de uitstraling. FerroWorks adviseert u over de meest geschikte coatingmethode en -systeem, en verzorgt de uitvoering conform de geldende normen.",
+        title: "Welke coatingmethode past bij uw project?",
+        text: "De keuze voor een coating hangt af van meerdere factoren: de corrosieklasse (C1 t/m C5), de gewenste levensduur, het basismateriaal en het beoogde gebruik. We adviseren u proactief en transparant over de beste behandeling voor uw toepassing."
       },
       {
-        type: "h2",
-        text: "Welke coatingmethode past bij uw project?",
+        title: "Onze behandelingsmethoden",
+        bullets: [
+          "Stralen tot Sa2,5 voor optimale reinheid en hechting",
+          "Zinkrijke of epoxy grondlagen voor maximale corrosiebescherming",
+          "Natlakken — ideaal voor zware constructies en maritieme C4/C5 omgevingen",
+          "Poedercoating — krasbestendig, egaal en leverbaar in alle RAL-kleuren",
+          "Thermisch verzinken (galvaniseren) conform NEN-EN-ISO 1461 voor langdurige buitenbescherming",
+          "RVS beitsen en passiveren voor optimale corrosieweerstand en hygiëne"
+        ]
       },
       {
-        text: "De keuze voor een coating hangt af van meerdere factoren: de omgevingscategorie (C1 t/m C5), de gewenste levensduur, het materiaal (staal, RVS, aluminium) en het gebruik. We adviseren u proactief en transparant over de voor- en nadelen van elke optie.",
+        quote: "Een goede coating kost geld eenmalig. Een slechte coating kost u elke paar jaar opnieuw."
       },
       {
-        type: "h2",
-        text: "Onze coatingmethoden",
-      },
-      {
-        type: "bullets",
-        items: [
-          "Stralen tot Sa2,5 voor optimale hechting van de coating",
-          "Zinkrijke of epoxy grondlaag (corrosiewerende basislaag)",
-          "Natlak â€” geschikt voor grote constructies, complexe geometrieÃ«n en C4/C5",
-          "Poedercoating â€” egaal, krasbestendig, ideaal voor seriematige productie",
-          "RVS-polijsten â€” decoratief of hygiÃ«nisch finish (spiegel, geborsteld)",
-          "Galvaniseren â€” langdurige zinkbescherming voor buitenapplicaties",
-        ],
-      },
-      {
-        type: "h2",
-        text: "Conform ISO 12944",
-      },
-      {
-        text: "Onze coatingsystemen worden toegepast conform ISO 12944 voor de corrosiviteitscategorie die aansluit op uw project. Dit varieert van C1 (droog binnenmilieu) tot C5 (industrieel of mariene omgeving). We documenteren de coatingdikte, laagopbouw en gebruikte producten in een coatingrapport.",
-      },
-      {
-        type: "quote",
-        text: "Een goede coating kost geld eenmalig. Een slechte coating kost u elke paar jaar opnieuw.",
-      },
-      {
-        type: "h2",
-        text: "Natlak vs. Poedercoating",
-      },
-      {
-        text: "Poedercoating is snel, egaal en milieuvriendelijk â€” ideaal voor seriematige, kleinere constructies die in een oven passen. Natlak is flexibeler en noodzakelijk voor grote of complexe constructies die niet verplaatst of verhit kunnen worden. We adviseren altijd de beste oplossing voor uw situatie.",
-      },
+        title: "Kwaliteitscontrole conform ISO 12944",
+        text: "Alle coatingsystemen worden strikt volgens de geldende normen aangebracht en gedocumenteerd. We voeren laagdikte-metingen en hechtingstests uit om de gegarandeerde levensduur te waarborgen."
+      }
     ],
-    checkitems: ["Stralen tot Sa2,5", "Grondlagen (zinkrijk/epoxy)", "Natlak voor complexe constructies", "Poedercoating seriematig", "RVS-polijsten en galvaniseren"],
-    tags: ["Coating", "Afwerking", "ISO 12944", "Corrosiebescherming"],
+    checklist: [
+      "Stralen tot Sa2,5 reinheid",
+      "Corrosiewerende grondlagen",
+      "Natlak & Poedercoating in RAL-kleuren",
+      "Thermisch verzinken volgens NEN-EN-ISO 1461",
+      "Coatingrapportage en diktemetingen"
+    ],
+    tags: ["Coating", "Poedercoating", "Verzinken", "ISO 12944", "Afwerking"]
   },
-  {
+  montage: {
     id: "montage",
     nr: "04",
     title: "Montage op locatie",
-    subtitle: "Eigen montageploeg â€” van prefab tot oplevering",
-    img: imgAbout2,
-    excerpt: "Onze montageploeg plaatst uw constructie op locatie, coÃ¶rdineert het kraanwerk en levert op met volledig documentatiepakket inclusief CE-verklaring.",
-    body: [
+    subtitle: "Eigen montageploeg — van prefab transport tot veilige oplevering",
+    image: imgAbout2,
+    intro: "Een vakkundige constructie verdient ook een vlekkeloze montage. FerroWorks beschikt over een eigen montageteam dat uw project op locatie monteert — veilig, nauwkeurig en volgens de afgesproken planning. Van trappen en balustrades tot zware staalconstructies: wij regelen het van A tot Z.",
+    sections: [
       {
-        type: "intro",
-        text: "Een ijzersterke constructie verdient ook een professionele montage. FerroWorks beschikt over een eigen montageploeg die uw project op locatie plaatst â€” veilig, nauwkeurig en conform de geldende bouwnormen. Van eenvoudige hekplaatsing tot complexe staalconstructies op hoogte: wij coÃ¶rdineren het gehele montageproces.",
+        title: "VCA-gecertificeerd montageteam",
+        text: "Onze monteurs zijn VCA-gecertificeerd en hebben ruime ervaring op bouwplaatsen, industrieterreinen en bij particulieren. Ze brengen professioneel gereedschap, hef- en hijsmiddelen mee en zorgen voor een veilige, gecontroleerde werkomgeving."
       },
       {
-        type: "h2",
-        text: "Wat doet onze montageploeg?",
-      },
-      {
-        text: "Onze monteurs zijn VCA-gecertificeerd en hebben jarenlange ervaring met montage op industriÃ«le locaties, bouwplaatsen en offshore-toepassingen. Ze brengen de benodigde gereedschappen, hef- en hijsmiddelen mee en werken nauw samen met de hoofdaannemer of projectleider ter plaatse.",
-      },
-      {
-        type: "bullets",
-        items: [
+        title: "Wat onze monteurs voor u verzorgen",
+        bullets: [
           "Montage van staal-, RVS- en aluminiumconstructies",
-          "Kraanbegeleiding en coÃ¶rdinatie hef- en hijswerk",
-          "Aansluitlassen en correcties op locatie",
-          "Werken op hoogte (gecertificeerd)",
-          "Afstemming met bouwplaatsleiding en hoofdaannemer",
-          "Eindinspectie na montage",
-        ],
+          "Kraanbegeleiding en coördinatie van zwaar hijswerk",
+          "Aansluitlassen en pasmaken direct op locatie",
+          "Veilig werken op hoogte met goedgekeurd materieel",
+          "Afstemming met hoofdaannemers, opzichters en nevenaannemers",
+          "Grondige eindinspectie voor definitieve oplevering"
+        ]
       },
       {
-        type: "h2",
-        text: "Veiligheid staat voorop",
+        quote: "Wij leveren niet aan de poort — wij leveren op locatie, vakkundig gemonteerd en opgeleverd."
       },
       {
-        text: "Al onze monteurs werken VCA-gecertificeerd. Voor elke montage stellen we een werkplan op met de montagevolgorde, de benodigde hef- en veiligheidsmiddelen en de risicobeoordeling. We werken altijd met een actueel VCA-veiligheidsplan en registreren incidenten conform de norm.",
-      },
-      {
-        type: "quote",
-        text: "Wij leveren niet aan de poort â€” wij leveren op locatie, gemonteerd en goedgekeurd.",
-      },
-      {
-        type: "h2",
-        text: "Opleverdossier",
-      },
-      {
-        text: "Bij oplevering ontvangt u een volledig documentatiepakket: as-built tekeningen, materiaalcertificaten (EN 10204 3.1 of 3.2), lasrapporten en â€” indien van toepassing â€” een CE-verklaring van prestatie (DoP) conform EN-1090-1. Zo heeft u alles wat u nodig heeft voor uw eigen dossier en eventuele keuring door derden.",
-      },
+        title: "Compleet Opleverdossier",
+        text: "Bij oplevering ontvangt u alle benodigde documentatie: as-built tekeningen, materiaalcertificaten (EN 10204 3.1 of 3.2), lasrapporten en de officiële CE-prestatieverklaring conform EN-1090."
+      }
     ],
-    checkitems: ["Eigen montageploeg, VCA gecertificeerd", "Montage van staal, RVS en aluminium", "Kraanbegeleiding en veiligheidsbeheer", "Aansluitlassen en correcties op locatie", "Eindinspectie en opleverdossier"],
-    tags: ["Montage", "VCA", "Oplevering", "CE-markering"],
+    checklist: [
+      "Eigen montageploeg (VCA gecertificeerd)",
+      "Montage staal, RVS en aluminium",
+      "Kraanwerk & logistieke begeleiding",
+      "Veilige verankering en stelwerk",
+      "Eindinspectie & CE-opleverdossier"
+    ],
+    tags: ["Montage", "VCA", "Hijswerk", "Oplevering", "Bouwplaats"]
   },
-  {
+  reparatie: {
     id: "reparatie",
     nr: "05",
     title: "Reparatie & Onderhoud",
-    subtitle: "Snel ter plaatse â€” ook voor spoedreparaties",
-    img: imgAbout3,
-    excerpt: "FerroWorks voert reparaties en onderhoud uit op staalconstructies, zowel in de werkplaats als direct op uw locatie. Snel, vakkundig, conform de normen.",
-    body: [
+    subtitle: "Snel ter plaatse — ook voor spoedreparaties en constructief herstel",
+    image: imgAbout3,
+    intro: "Staal- en metaalconstructies zijn oersterk, maar door slijtage, schade of corrosie kan er onderhoud nodig zijn. FerroWorks voert reparaties snel en vakkundig uit, zowel in onze werkplaats in Boskoop als direct bij u op locatie.",
+    sections: [
       {
-        type: "intro",
-        text: "Staalconstructies zijn duurzaam â€” maar niet onverwoestbaar. Door mechanische schade, corrosie, vermoeiing of onvoorziene belastingen kunnen reparaties noodzakelijk zijn. FerroWorks voert deze reparaties snel en vakkundig uit, zowel in onze eigen werkplaats als bij u op locatie.",
+        title: "Welke reparaties voeren wij uit?",
+        text: "We verzorgen zowel constructieve reparaties (gescheurde lassen, verbogen balken, verzwakte verbindingen) als optisch herstel van coatings en hekwerken."
       },
       {
-        type: "h2",
-        text: "Welke reparaties voeren wij uit?",
-      },
-      {
-        text: "We behandelen zowel structurele reparaties (gebroken lassen, vervormd staalwerk, scheurvorming) als oppervlaktereparaties (corrosie, beschadigde coating). Onze lassers beoordelen de schade, bepalen de oorzaak en voeren de reparatie uit conform de geldende normen.",
-      },
-      {
-        type: "bullets",
-        items: [
+        title: "Onze hersteldiensten",
+        bullets: [
           "Lasreparaties in staal, RVS en aluminium",
-          "Herstel van corrosieschade en beschadigde coating",
-          "Structurele versterking van bestaande constructies",
-          "Vervanging van slijtdelen en beschadigde onderdelen",
-          "Spoedreparaties op locatie (korte responstijd)",
-          "Onderhoudscontracten op aanvraag",
-        ],
+          "Herstel van aanrijdschade en constructieve versterkingen",
+          "Vervangen van versleten scharnieren, bouten en loopdelen",
+          "Corrosiebehandeling en plaatselijk bijwerken van coatings",
+          "Spoedservice bij acute veiligheidsrisico's op industriële sites of bouwplaatsen"
+        ]
       },
       {
-        type: "h2",
-        text: "Reparatie op locatie",
+        quote: "Stilstand kost geld. Wij zorgen dat uw constructie weer snel en veilig operationeel is."
       },
       {
-        text: "Niet alles kan naar onze werkplaats worden gebracht. Daarom beschikken we over een mobiele reparatieploeg die bij u op locatie aan de slag gaat â€” of het nu gaat om een industrieel platform, een hekwerk op een bouwplaats of een maritieme constructie. We brengen alles mee wat nodig is.",
-      },
-      {
-        type: "quote",
-        text: "Stilstand kost geld. Wij zorgen dat uw constructie snel en veilig weer in bedrijf is.",
-      },
-      {
-        type: "h2",
-        text: "Preventief onderhoud",
-      },
-      {
-        text: "Voorkomen is beter dan genezen. We bieden ook preventieve inspecties en onderhoudsprogramma's aan voor bedrijven die regelmatig staalwerk in gebruik hebben. Tijdige inspectie en coatingherstel verlengen de levensduur van uw constructies aanzienlijk en voorkomt dure onverwachte uitval.",
-      },
-      {
-        type: "h2",
-        text: "Documentatie na reparatie",
-      },
-      {
-        text: "Na elke reparatie leveren we een kortrapport met de aard van de schade, de uitgevoerde werkzaamheden en de gebruikte materialen. Zo heeft u een volledig dossier voor uw eigen administratie en eventuele keuringsinstanties.",
-      },
+        title: "Preventief Onderhoud",
+        text: "Voorkomen is beter dan genezen. We bieden ook periodieke inspecties en preventief onderhoud aan om de levensduur van uw constructies aanzienlijk te verlengen en onverwachte uitval te voorkomen."
+      }
     ],
-    checkitems: ["Lasreparaties in staal, RVS en aluminium", "Herstel van corrosieschade en coating", "Structurele versterking", "Spoedreparaties op locatie", "Onderhoudscontracten op aanvraag"],
-    tags: ["Reparatie", "Onderhoud", "Spoed", "Locatie"],
-  },
-];
+    checklist: [
+      "Lasreparaties in staal, RVS en aluminium",
+      "Structurele versterkingen op maat",
+      "Mobiele lassers & snelle responstijd",
+      "Herstel van coating en corrosiebescherming",
+      "Inspectierapport na herstelwerkzaamheden"
+    ],
+    tags: ["Reparatie", "Onderhoud", "Spoedservice", "Laswerk", "Herstel"]
+  }
+};
 
-/* â”€â”€ HERO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+function normalizeSlug(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function DienstHero({ dienst }) {
+  const { localizePath } = useLanguage();
+  const image = dienst.image || FALLBACK_IMAGES[dienst.id] || imgAbout1;
+
   return (
-    <section style={{ position: "relative", width: "100%", minHeight: "400px", display: "flex", alignItems: "flex-end", overflow: "hidden", background: "#141616" }}>
-      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${dienst.image || FALLBACK_IMAGES[dienst.id] || imgAbout1})`, backgroundSize: "cover", backgroundPosition: "center" }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg, rgba(20,22,22,0.97) 0%, rgba(20,22,22,0.72) 50%, rgba(20,22,22,0.35) 100%)" }} />
+    <section
+      style={{
+        position: "relative",
+        width: "100%",
+        minHeight: "380px",
+        display: "flex",
+        alignItems: "center",
+        overflow: "hidden",
+        backgroundColor: "#0B131E",
+        paddingTop: "90px",
+        paddingBottom: "70px"
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: `url(${image})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center right",
+          backgroundRepeat: "no-repeat"
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "linear-gradient(90deg, rgba(20,22,22,0.96) 0%, rgba(20,22,22,0.88) 45%, rgba(20,22,22,0.6) 80%, rgba(20,22,22,0.3) 100%)"
+        }}
+      />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8" style={{ paddingBottom: "56px", paddingTop: "96px" }}>
-        {/* Breadcrumb */}
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap" }}>
-          <Link to="/" style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>Home</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
-          <Link to="/diensten" style={{ color: "var(--fw-website-primary)", fontSize: "12px", textDecoration: "none", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>Diensten</Link>
-          <span style={{ color: "#555", fontSize: "12px" }}>›</span>
-          <span style={{ color: "#888", fontSize: "12px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase" }}>{dienst.title}</span>
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8">
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "20px", flexWrap: "wrap", fontSize: "12px", fontFamily: "Arial, sans-serif" }}>
+          <Link to={localizePath("/")} style={{ color: "#E31B23", textDecoration: "none", fontWeight: 700, textTransform: "uppercase" }}>
+            Home
+          </Link>
+          <span style={{ color: "#777777" }}>&gt;</span>
+          <Link to={localizePath("/diensten")} style={{ color: "#E31B23", textDecoration: "none", fontWeight: 700, textTransform: "uppercase" }}>
+            Diensten
+          </Link>
+          <span style={{ color: "#777777" }}>&gt;</span>
+          <span style={{ color: "#CCCCCC", textTransform: "uppercase" }}>{dienst.title}</span>
         </div>
 
-        {/* Number badge */}
-        <div style={{ marginBottom: "16px" }}>
-          <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#1c1c1c", padding: "5px 12px" }}>{dienst.nr} — DIENST</span>
+        <div style={{ marginBottom: "14px" }}>
+          <span
+            style={{
+              background: "#E31B23",
+              color: "#0B131E",
+              fontFamily: "Arial Black, Arial, sans-serif",
+              fontWeight: 900,
+              fontSize: "11px",
+              letterSpacing: "1px",
+              textTransform: "uppercase",
+              padding: "4px 12px",
+              display: "inline-block"
+            }}
+          >
+            {dienst.nr || "01"} — DIENST
+          </span>
         </div>
 
-        {/* Title */}
-        <h1 style={{ margin: "0 0 14px 0", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.5vw, 52px)", lineHeight: 1.08, letterSpacing: "-0.5px", textTransform: "uppercase", color: "#fff", maxWidth: "780px" }}>
-          {dienst.title.toUpperCase()}
+        <h1
+          style={{
+            margin: "0 0 16px 0",
+            fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+            fontWeight: 900,
+            fontSize: "clamp(28px, 4vw, 52px)",
+            lineHeight: 1.05,
+            letterSpacing: "-0.5px",
+            textTransform: "uppercase",
+            color: "#FFFFFF",
+            maxWidth: "820px"
+          }}
+        >
+          {dienst.title}
         </h1>
 
-        <p style={{ margin: "0 0 28px 0", color: "#aaa", fontSize: "clamp(13px, 1.4vw, 16px)", lineHeight: 1.6, maxWidth: "520px" }}>{dienst.subtitle}</p>
-
-        <div style={{ width: "56px", height: "4px", background: "var(--fw-website-primary)", borderRadius: "2px" }} />
+        <p
+          style={{
+            margin: 0,
+            color: "#DDDDDD",
+            fontSize: "15px",
+            lineHeight: 1.6,
+            maxWidth: "600px"
+          }}
+        >
+          {dienst.subtitle}
+        </p>
       </div>
     </section>
   );
 }
 
-/* â”€â”€ ARTICLE BODY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function DienstBody({ dienst, allDiensten = [] }) {
-  const [ref, vis] = useInView(0.05);
+  const { localizePath } = useLanguage();
+  const sections = dienst.sections || [];
 
   return (
-    <section style={{ background: "#f4f4f4", padding: "72px 0" }}>
+    <section style={{ background: "#FBFBFA", padding: "70px 0 90px 0" }}>
       <style>{`
-        .db-wrap { opacity:0; transform:translateY(20px); transition: opacity .6s ease, transform .6s ease; }
-        .db-on .db-wrap { opacity:1; transform:none; }
-        .db-article h2 {
-          font-family: "Arial Black", Arial, sans-serif;
-          font-weight: 900;
-          font-size: clamp(18px, 2vw, 22px);
-          text-transform: uppercase;
-          letter-spacing: -0.2px;
-          color: #1c1c1c;
-          margin: 40px 0 16px 0;
-          line-height: 1.2;
+        .dienst-detail-layout {
+          display: grid;
+          grid-template-columns: 1fr 340px;
+          gap: 56px;
+          align-items: start;
         }
-        .db-article p {
-          color: #555;
-          font-size: 15.5px;
-          line-height: 1.8;
-          margin: 0 0 18px 0;
+        .dienst-detail-article {
+          background: #FFFFFF;
+          border: 1px solid #EAEAEA;
+          padding: 48px;
+          border-radius: 2px;
         }
-        .db-article .intro-p {
-          font-size: 17px;
-          color: #444;
-          border-left: 4px solid var(--fw-website-primary);
-          padding-left: 20px;
-          margin-bottom: 32px;
-          line-height: 1.8;
-        }
-        .db-article blockquote {
-          background: #1c1c1c;
-          border-left: 5px solid var(--fw-website-primary);
-          margin: 36px 0;
-          padding: 28px 32px;
-          font-family: "Arial Black", Arial, sans-serif;
-          font-weight: 900;
-          font-size: clamp(15px, 1.6vw, 18px);
-          color: #fff;
-          line-height: 1.4;
-          font-style: italic;
-          text-transform: uppercase;
-          letter-spacing: -0.2px;
-        }
-        .db-article ul {
-          margin: 8px 0 24px 0;
-          padding: 0;
-          list-style: none;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-        .db-article ul li {
-          display: flex;
-          align-items: flex-start;
-          gap: 10px;
-          color: #555;
-          font-size: 15px;
-          line-height: 1.6;
-        }
-        .db-article ul li::before {
-          content: "";
-          display: block;
-          width: 8px;
-          height: 8px;
-          background: var(--fw-website-primary);
-          flex-shrink: 0;
-          margin-top: 6px;
-        }
-        @media (max-width: 900px) { .db-layout { grid-template-columns: 1fr !important; } }
-      `}</style>
-
-      <div ref={ref} className={"max-w-7xl mx-auto px-6 md:px-8 db-layout " + (vis ? "db-on" : "")}
-        style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: "64px", alignItems: "start" }}>
-
-        {/* Main article */}
-        <article className="db-wrap db-article">
-          {typeof dienst.body === "string"
-            ? /<[^>]+>/.test(dienst.body)
-              ? <RichTextContent html={dienst.body} />
-              : dienst.body.split("\n\n").map((para, i) =>
-                  i === 0
-                    ? <p key={i} className="intro-p">{para}</p>
-                    : <p key={i}>{para}</p>
-                )
-            : (dienst.body || []).map((block, i) => {
-                if (block.type === "intro")   return <p key={i} className="intro-p">{block.text}</p>;
-                if (block.type === "h2")      return <h2 key={i}>{block.text}</h2>;
-                if (block.type === "quote")   return <blockquote key={i}>"{block.text}"</blockquote>;
-                if (block.type === "bullets") return (
-                  <ul key={i}>{block.items.map((item, j) => <li key={j}>{item}</li>)}</ul>
-                );
-                return <p key={i}>{block.text}</p>;
-              })
+        @media (max-width: 900px) {
+          .dienst-detail-layout {
+            grid-template-columns: 1fr !important;
+            gap: 36px !important;
           }
+          .dienst-detail-article {
+            padding: 24px 18px !important;
+          }
+        }
+      `}</style>
+      <div className="max-w-7xl mx-auto px-6 md:px-8 dienst-detail-layout">
+        {/* Main article */}
+        <article className="dienst-detail-article">
+          {/* Intro lead */}
+          {dienst.intro && (
+            <div
+              style={{
+                fontSize: "16.5px",
+                color: "#333333",
+                borderLeft: "4px solid #E31B23",
+                paddingLeft: "20px",
+                marginBottom: "36px",
+                lineHeight: 1.75,
+                fontFamily: "Georgia, serif"
+              }}
+            >
+              {dienst.intro}
+            </div>
+          )}
+
+          {/* Sections */}
+          {sections.map((sec, i) => (
+            <div key={i} style={{ marginBottom: "28px" }}>
+              {sec.title && (
+                <h2
+                  style={{
+                    fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+                    fontWeight: 900,
+                    fontSize: "clamp(17px, 2vw, 22px)",
+                    textTransform: "uppercase",
+                    letterSpacing: "-0.2px",
+                    color: "#111111",
+                    margin: "32px 0 14px 0",
+                    lineHeight: 1.25
+                  }}
+                >
+                  {sec.title}
+                </h2>
+              )}
+
+              {sec.text && (
+                <p style={{ color: "#555555", fontSize: "15px", lineHeight: 1.75, margin: "0 0 16px 0" }}>
+                  {sec.text}
+                </p>
+              )}
+
+              {sec.bullets && (
+                <ul style={{ margin: "12px 0 20px 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" }}>
+                  {sec.bullets.map((b, j) => (
+                    <li key={j} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#555555", fontSize: "14.5px", lineHeight: 1.6 }}>
+                      <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1.4, flexShrink: 0 }}>✓</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {sec.quote && (
+                <blockquote
+                  style={{
+                    background: "#0B131E",
+                    borderLeft: "4px solid #E31B23",
+                    margin: "28px 0",
+                    padding: "24px 28px",
+                    fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+                    fontWeight: 900,
+                    fontSize: "clamp(14px, 1.5vw, 17px)",
+                    color: "#FFFFFF",
+                    lineHeight: 1.45,
+                    fontStyle: "italic",
+                    textTransform: "uppercase"
+                  }}
+                >
+                  "{sec.quote}"
+                </blockquote>
+              )}
+            </div>
+          ))}
 
           {/* Tags */}
-          {dienst.tags && dienst.tags.length > 0 && (
-            <div style={{ marginTop: "48px", paddingTop: "32px", borderTop: "1.5px solid #e0e0e0" }}>
-              <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "1.5px", textTransform: "uppercase", color: "#aaa", marginRight: "12px" }}>Tags:</span>
+          {dienst.tags && (
+            <div style={{ marginTop: "36px", paddingTop: "24px", borderTop: "1px solid #EAEAEA" }}>
+              <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", letterSpacing: "1px", textTransform: "uppercase", color: "#888888", marginRight: "12px" }}>
+                Tags:
+              </span>
               {dienst.tags.map((tag, i) => (
-                <span key={i} style={{ display: "inline-block", background: "#e8e8e8", color: "#555", fontSize: "12px", fontWeight: 700, padding: "4px 12px", marginRight: "8px", marginBottom: "8px", letterSpacing: "0.3px" }}>{tag}</span>
+                <span
+                  key={i}
+                  style={{
+                    display: "inline-block",
+                    background: "#F4F4F4",
+                    color: "#444444",
+                    fontSize: "11.5px",
+                    fontWeight: 700,
+                    padding: "4px 10px",
+                    marginRight: "6px",
+                    marginBottom: "6px",
+                    borderRadius: "2px"
+                  }}
+                >
+                  {tag}
+                </span>
               ))}
             </div>
           )}
+
+          {/* Back link */}
+          <div style={{ marginTop: "28px", paddingTop: "20px", borderTop: "1px solid #EAEAEA" }}>
+            <Link
+              to={localizePath("/diensten")}
+              style={{
+                color: "#111111",
+                fontFamily: "Arial Black, Arial, sans-serif",
+                fontSize: "12px",
+                textTransform: "uppercase",
+                textDecoration: "none",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px"
+              }}
+            >
+              &larr; Terug naar overzicht diensten
+            </Link>
+          </div>
         </article>
 
         {/* Sidebar */}
@@ -464,69 +496,140 @@ function DienstBody({ dienst, allDiensten = [] }) {
   );
 }
 
-/* â”€â”€ SIDEBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Sidebar({ dienst, allDiensten = [] }) {
-  const others = allDiensten.filter(d => d.id !== dienst.id);
+  const { localizePath } = useLanguage();
+  const others = Object.values(SERVICE_DATA).filter((d) => d.id !== dienst.id);
+  const checklist = dienst.checklist || [];
 
   return (
-    <aside style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
+    <aside style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
       {/* Checklist card */}
-      <div style={{ background: "#1c1c1c", padding: "28px 24px" }}>
-        <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", color: "#fff", margin: "0 0 20px 0" }}>
-          WAT WIJ <span style={{ color: "var(--fw-website-primary)" }}>LEVEREN</span>
-        </h3>
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-          {(typeof dienst.checklist === "string" ? dienst.checklist.split("\n").filter(Boolean) : (dienst.checkitems || [])).map((item, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
-              <svg width="16" height="16" viewBox="0 0 22 22" fill="none" style={{ flexShrink: 0, marginTop: "2px" }}>
-                <polyline points="3,11 9,17 20,5" stroke="var(--fw-website-primary)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span style={{ color: "#ccc", fontSize: "13px", lineHeight: 1.55 }}>{item}</span>
-            </div>
-          ))}
+      {checklist.length > 0 && (
+        <div style={{ background: "#0B131E", padding: "28px 24px", color: "#FFFFFF", borderTop: "3px solid #E31B23" }}>
+          <h3
+            style={{
+              fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+              fontWeight: 900,
+              fontSize: "13px",
+              textTransform: "uppercase",
+              letterSpacing: "1px",
+              color: "#FFFFFF",
+              margin: "0 0 16px 0"
+            }}
+          >
+            WAT WIJ <span style={{ color: "#E31B23" }}>LEVEREN</span>
+          </h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            {checklist.map((item, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+                <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1 }}>✓</span>
+                <span style={{ color: "#DDDDDD", fontSize: "13px", lineHeight: 1.5 }}>{item}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Contact card */}
-      <div style={{ background: "#fff", padding: "24px", borderTop: "4px solid var(--fw-website-primary)" }}>
-        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", color: "#1c1c1c", margin: "0 0 10px 0" }}>
+      {/* CTA card */}
+      <div style={{ background: "#FFFFFF", padding: "28px 24px", border: "1px solid #EAEAEA" }}>
+        <h4
+          style={{
+            fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+            fontWeight: 900,
+            fontSize: "13px",
+            textTransform: "uppercase",
+            letterSpacing: "0.5px",
+            color: "#111111",
+            margin: "0 0 10px 0"
+          }}
+        >
           OFFERTE AANVRAGEN
         </h4>
-        <p style={{ color: "#888", fontSize: "13px", lineHeight: 1.6, margin: "0 0 16px 0" }}>
-          Interesse in {dienst.title.toLowerCase()}? Neem contact op â€” we reageren binnen 24 uur.
+        <p style={{ color: "#666666", fontSize: "13px", lineHeight: 1.6, margin: "0 0 20px 0" }}>
+          Interesse in {dienst.title.toLowerCase()}? Neem direct contact met ons op — we reageren binnen 24 uur.
         </p>
         <Link
-          to="/contact"
-          style={{ display: "block", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#fff", background: "var(--fw-website-primary)", padding: "14px 20px", textDecoration: "none", transition: "background .2s", marginBottom: "10px" }}
-          onMouseEnter={e => e.currentTarget.style.background = "var(--fw-website-primary-strong)"}
-          onMouseLeave={e => e.currentTarget.style.background = "var(--fw-website-primary)"}
+          to={localizePath("/contact")}
+          className="fw-btn fw-btn-primary"
+          style={{
+            display: "block",
+            textAlign: "center",
+            fontFamily: "Arial, sans-serif",
+            fontWeight: 700,
+            fontSize: "12px",
+            textTransform: "uppercase",
+            letterSpacing: "1px",
+            padding: "14px 20px",
+            borderRadius: "40px",
+            textDecoration: "none",
+            marginBottom: "12px"
+          }}
         >
           NEEM CONTACT OP
         </Link>
         <a
           href="tel:+31165205601"
-          style={{ display: "block", textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "#888", textDecoration: "none", fontSize: "12px", marginTop: "8px" }}
+          style={{
+            display: "block",
+            textAlign: "center",
+            fontFamily: "Arial, sans-serif",
+            fontWeight: 700,
+            fontSize: "12.5px",
+            color: "#777777",
+            textDecoration: "none"
+          }}
         >
           +31 (0)165 205 601
         </a>
       </div>
 
       {/* Other services */}
-      <div>
-        <h4 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "1.5px", color: "#1c1c1c", margin: "0 0 20px 0", paddingBottom: "12px", borderBottom: "2px solid var(--fw-website-primary)" }}>
+      <div style={{ background: "#FFFFFF", border: "1px solid #EAEAEA", padding: "24px" }}>
+        <h4
+          style={{
+            fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
+            fontWeight: 900,
+            fontSize: "12px",
+            textTransform: "uppercase",
+            letterSpacing: "1px",
+            color: "#111111",
+            margin: "0 0 16px 0",
+            paddingBottom: "10px",
+            borderBottom: "2px solid #E31B23"
+          }}
+        >
           ANDERE DIENSTEN
         </h4>
-        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-          {others.map(d => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+          {others.map((d, i) => (
             <Link
-              key={d.id}
-              to={`/diensten/${d.id}`}
-              style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 0", borderBottom: "1px solid #eee", textDecoration: "none" }}
-              onMouseEnter={e => { e.currentTarget.querySelector(".od-nr").style.background = "var(--fw-website-primary)"; e.currentTarget.querySelector(".od-title").style.color = "var(--fw-website-primary)"; }}
-              onMouseLeave={e => { e.currentTarget.querySelector(".od-nr").style.background = "#1c1c1c"; e.currentTarget.querySelector(".od-title").style.color = "#1c1c1c"; }}
+              key={d.id || i}
+              to={localizePath(`/diensten/${d.id}`)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "8px 0",
+                borderBottom: "1px solid #F2F2F2",
+                textDecoration: "none",
+                color: "#111111"
+              }}
             >
-              <span className="od-nr" style={{ background: "#1c1c1c", color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "10px", padding: "3px 7px", flexShrink: 0, transition: "background .2s" }}>{d.nr}</span>
-              <span className="od-title" style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", lineHeight: 1.3, transition: "color .2s" }}>{d.title}</span>
+              <span
+                style={{
+                  background: "#0B131E",
+                  color: "#E31B23",
+                  fontFamily: "Arial Black, Arial, sans-serif",
+                  fontWeight: 900,
+                  fontSize: "10px",
+                  padding: "3px 6px"
+                }}
+              >
+                {d.nr || String(i + 1).padStart(2, "0")}
+              </span>
+              <span style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "13px", lineHeight: 1.3 }}>
+                {d.title}
+              </span>
             </Link>
           ))}
         </div>
@@ -535,62 +638,67 @@ function Sidebar({ dienst, allDiensten = [] }) {
   );
 }
 
-/* â”€â”€ MORE DIENSTEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-function MeerDiensten({ currentId, allDiensten }) {
-  const [ref, vis] = useInView(0.1);
-  const related = allDiensten.filter(d => d.id !== currentId).slice(0, 3);
+function MeerDiensten({ currentId }) {
+  const { localizePath } = useLanguage();
+  const related = Object.values(SERVICE_DATA).filter((d) => d.id !== currentId).slice(0, 3);
 
   return (
-    <section style={{ background: "#1c1c1c", padding: "72px 0" }}>
-      <style>{`
-        .md-card { opacity:0; transform:translateY(24px); transition: opacity .55s ease, transform .55s ease; }
-        .md-on .md-card:nth-child(1) { opacity:1; transform:none; transition-delay:.05s; }
-        .md-on .md-card:nth-child(2) { opacity:1; transform:none; transition-delay:.18s; }
-        .md-on .md-card:nth-child(3) { opacity:1; transform:none; transition-delay:.31s; }
-        @media (max-width: 768px) { .md-grid { grid-template-columns: 1fr !important; } }
-      `}</style>
-
-      <div ref={ref} className={"max-w-7xl mx-auto px-6 md:px-8 " + (vis ? "md-on" : "")}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "40px", flexWrap: "wrap", gap: "16px" }}>
-          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2vw, 24px)", textTransform: "uppercase", letterSpacing: "-0.3px", margin: 0 }}>
-            <span style={{ color: "#fff" }}>ANDERE </span><span style={{ color: "var(--fw-website-primary)" }}>DIENSTEN</span>
+    <section style={{ background: "#0B131E", padding: "70px 0", color: "#FFFFFF" }}>
+      <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "36px", flexWrap: "wrap", gap: "16px" }}>
+          <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(18px, 2vw, 24px)", textTransform: "uppercase", margin: 0 }}>
+            ANDERE <span style={{ color: "#E31B23" }}>DIENSTEN</span>
           </h2>
           <Link
-            to="/diensten"
-            style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.5px", color: "var(--fw-website-primary)", textDecoration: "none", display: "flex", alignItems: "center", gap: "6px", transition: "gap .2s" }}
-            onMouseEnter={e => e.currentTarget.style.gap = "10px"}
-            onMouseLeave={e => e.currentTarget.style.gap = "6px"}
+            to={localizePath("/diensten")}
+            style={{
+              fontFamily: "Arial Black, Arial, sans-serif",
+              fontWeight: 900,
+              fontSize: "11.5px",
+              textTransform: "uppercase",
+              letterSpacing: "0.5px",
+              color: "#E31B23",
+              textDecoration: "none"
+            }}
           >
-            ALLE DIENSTEN
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-              <path d="M5 12h14M12 5l7 7-7 7" stroke="var(--fw-website-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            ALLE DIENSTEN &rarr;
           </Link>
         </div>
 
-        <div className="md-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "24px" }}>
-          {related.map(d => (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "24px" }}>
+          {related.map((d, idx) => (
             <Link
-              key={d.id}
-              to={`/diensten/${d.id}`}
-              className="md-card"
-              style={{ textDecoration: "none", background: "#252525", display: "block", transition: "transform .25s ease, box-shadow .25s ease" }}
-              onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 8px 28px rgba(0,0,0,0.3)"; }}
-              onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}
+              key={d.id || idx}
+              to={localizePath(`/diensten/${d.id}`)}
+              style={{
+                textDecoration: "none",
+                background: "#111C2A",
+                border: "1px solid rgba(255,255,255,0.08)",
+                display: "block"
+              }}
             >
-              <div style={{ overflow: "hidden", height: "180px" }}>
-                <img src={d.image || FALLBACK_IMAGES[d.id] || imgAbout1} alt={d.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform .4s ease" }}
-                  onMouseEnter={e => e.currentTarget.style.transform = "scale(1.05)"}
-                  onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
+              <div style={{ overflow: "hidden", height: "170px" }}>
+                <img
+                  src={d.image || FALLBACK_IMAGES[d.id] || imgAbout1}
+                  alt={d.title}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 />
               </div>
-              <div style={{ padding: "22px 20px" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
-                  <span style={{ background: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#1c1c1c", padding: "3px 8px" }}>{d.nr}</span>
+              <div style={{ padding: "20px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                  <span style={{ background: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#0B131E", padding: "3px 8px" }}>
+                    {d.nr || "01"}
+                  </span>
                 </div>
-                <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", textTransform: "uppercase", color: "#fff", margin: "0 0 10px 0", lineHeight: 1.3, letterSpacing: "-0.1px" }}>{d.title}</h3>
-                <p style={{ color: "#777", fontSize: "12.5px", lineHeight: 1.6, margin: "0 0 14px 0" }}>{d.excerpt.substring(0, 90)}...</p>
-                <span style={{ color: "var(--fw-website-primary)", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.5px" }}>MEER INFORMATIE →</span>
+                <h3 style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "15px", color: "#FFFFFF", margin: "0 0 8px 0" }}>
+                  {d.title}
+                </h3>
+                <p style={{ color: "#888888", fontSize: "12.5px", lineHeight: 1.55, margin: "0 0 12px 0" }}>
+                  {(d.subtitle || d.intro || "").substring(0, 85)}...
+                </p>
+                <span style={{ color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "11px", textTransform: "uppercase" }}>
+                  MEER INFORMATIE &rarr;
+                </span>
               </div>
             </Link>
           ))}
@@ -600,29 +708,30 @@ function MeerDiensten({ currentId, allDiensten }) {
   );
 }
 
-/* â”€â”€ PAGE EXPORT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function DienstDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { cms } = useCms();
+  const { localizePath } = useLanguage();
 
-  const allDiensten = cms.diensten && cms.diensten.length ? cms.diensten : diensten_fallback;
-  const dienst = allDiensten.find(d => d.id === slug);
+  const normalized = normalizeSlug(slug);
+  const matchedKey = Object.keys(SERVICE_DATA).find(
+    (k) => k === normalized || normalized.includes(k) || k.includes(normalized)
+  );
+
+  const dienst = SERVICE_DATA[matchedKey] || SERVICE_DATA.engineering;
 
   useEffect(() => {
-    if (!dienst) navigate("/diensten", { replace: true });
-    else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [id, dienst, navigate]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [slug]);
 
   if (!dienst) return null;
 
   return (
     <>
       <DienstHero dienst={dienst} />
-      <DienstBody dienst={dienst} allDiensten={allDiensten} />
-      <MeerDiensten currentId={dienst.id} allDiensten={allDiensten} />
+      <DienstBody dienst={dienst} />
+      <MeerDiensten currentId={dienst.id} />
       <CtaSection />
     </>
   );
 }
-

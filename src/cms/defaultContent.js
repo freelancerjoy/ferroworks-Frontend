@@ -1,10 +1,10 @@
-// ─── Default CMS content for all pages ───────────────────────────────────────
+// â”€â”€â”€ Default CMS content for all pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 // Images: null means the component will use its bundled static fallback image.
 // When admin uploads an image, this becomes a base64 string.
 
 export const DEFAULT_CMS = {
 
-  /* ── GLOBAL SITE SETTINGS ─────────────────────────────────────────── */
+  /* â”€â”€ GLOBAL SITE SETTINGS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   site: {
     naam:      "FerroWorks",
     tagline:   "Metaalmaatwerk",
@@ -13,19 +13,19 @@ export const DEFAULT_CMS = {
     adres:     "Rijneveld 83a, 2771 XW Boskoop, Netherlands",
     kvk:       "12345678",
     btw:       "NL123456789B01",
-    website:   "www.ferroworks.nl",
+    website:   "https://ferro.works",
     linkedin:  "linkedin.com/company/ferroworks",
     instagram: "",
     facebook:  "",
-    metaTitle: "FerroWorks – Metaalmaatwerk in Staal, RVS & Aluminium",
-    metaDesc:  "FerroWorks levert maatwerk metaalconstructies voor industrie, bouw en architectuur. Engineering, productie, coating en montage onder één dak.",
+    metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies",
+    metaDesc:  "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.",
   },
 
-  /* ── HOMEPAGE: HERO BANNER ────────────────────────────────────────── */
+  /* â”€â”€ HOMEPAGE: HERO BANNER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   hero: {
-    line1:    "VORMGEVERS IN METAAL.",
+    line1:    "VORMGEVERS IN METAAL UIT BOSKOOP.",
     line2:    "VAN ONTWERP TOT MONTAGE.",
-    subtitle: "FerroWorks begeleidt metaalprojecten van ontwerp en engineering\ntot productie en montage. Specialist in Staal, RVS & Aluminium.",
+    subtitle: "Vanuit Boskoop (Zuid-Holland) begeleidt FerroWorks metaalprojecten van ontwerp en engineering\ntot productie en montage. Specialist in Staal, RVS & Aluminium.",
     cta:      "NEEM CONTACT OP",
     ctaLink:  "/contact",
     checkItems: [
@@ -37,7 +37,7 @@ export const DEFAULT_CMS = {
     image: null,
   },
 
-  /* ── STATS (shared by homepage + over ons + other pages) ─────────── */
+  /* â”€â”€ STATS (shared by homepage + over ons + other pages) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   stats: [
     { number: "15+",  desc: "jaar ervaring in metaalmaatwerk" },
     { number: "3",    desc: "materialen: Staal, RVS & Aluminium" },
@@ -45,7 +45,50 @@ export const DEFAULT_CMS = {
     { number: "A-Z",  desc: "van ontwerp en engineering tot montage" },
   ],
 
-  /* ── HOMEPAGE: WAT FERROWORKS VOOR JE DOET ───────────────────────── */
+  /* â”€â”€ HOMEPAGE: WAT FERROWORKS VOOR JE DOET â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  
+  /* ── HOMEPAGE: PROOF STATS ─────────────────────────────────────────── */
+  proofStats: {
+    eyebrow: 'Bewezen resultaat',
+    title: 'VOORUITDENKEN SCHEELT GELD ÉN TIJD',
+    subtitle: 'Bij een recent project voor een klant kozen we RVS 304 in plaats van S235 en tab-slot verbindingen in plaats van traditionele samenstelling. Het resultaat:',
+    note: 'Voorbeeldproject voor metaalbouw — schriftelijke case study met tekeningen en toelichting.',
+    caseStudyLink: '/projecten',
+    items: [
+      { val: '15%', label: 'lagere materiaalkosten door materiaalkeuze' },
+      { val: '4 wk', label: 'doorlooptijd i.p.v. 6 weken, geen thermisch verzinken nodig' },
+      { val: '83%', label: 'snellere productie door tab-slot verbindingen (3u -> 0.5u)' },
+      { val: '0', label: 'verrassingen tijdens montage door vooraf doordacht ontwerp' },
+    ]
+  },
+
+  /* ── HOMEPAGE: TESTIMONIALS ────────────────────────────────────────── */
+  testimonials: {
+    eyebrow: 'Klanten aan het woord',
+    title: 'WAT OPDRACHTGEVERS ZEGGEN',
+    items: [
+      {
+        stars: 5,
+        quote: 'FerroWorks denkt actief mee over een goedkopere en snellere oplossing — precies wat je wilt van een staalbouwpartner.',
+        author: '— [Klantnaam], projectleider bij [Bedrijf]'
+      },
+      {
+        stars: 5,
+        quote: 'Korte lijnen, duidelijke planning en geen verrassingen achteraf.',
+        author: '— [Klantnaam], Donker Groep'
+      }
+    ]
+  },
+
+  /* ── HOMEPAGE: FEATURED CASE STUDY ─────────────────────────────────── */
+  featuredCaseStudy: {
+    eyebrow: 'Uitgelicht project',
+    title: 'MEETBUIZEN T.B.V. VLOEISTOFTANK',
+    sectorTag: 'INDUSTRIE',
+    itemTitle: 'Maatwerk meetbuizen voor een vloeistoftank',
+    description: 'Voor deze klant produceerden we maatwerk meetbuizen op basis van de specifieke eisen van de tankinstallatie — inclusief materiaalkeuze en toleranties.',
+    image: null
+  },
   watFerna: {
     title1: "WAT FERROWORKS",
     title2: "VOOR JE DOET",
@@ -54,7 +97,7 @@ export const DEFAULT_CMS = {
       "Totaal ontzorgen van ontwerp tot montage.",
       "Reparatie en onderhoud op locatie.",
       "Advies en ondersteuning bij ontwerp en uitvoerbaarheid.",
-      "Eén partner voor het volledige traject.",
+      "EÃ©n partner voor het volledige traject.",
       "Maakbaar, praktisch en doordacht.",
       "Transparant in kosten en planning.",
     ],
@@ -62,7 +105,7 @@ export const DEFAULT_CMS = {
     image2: null,
   },
 
-  /* ── HOMEPAGE: WAT ONS ANDERS MAAKT ──────────────────────────────── */
+  /* â”€â”€ HOMEPAGE: WAT ONS ANDERS MAAKT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   anders: {
     items: [
       {
@@ -81,7 +124,7 @@ export const DEFAULT_CMS = {
     image: null,
   },
 
-  /* ── HOMEPAGE: PROJECTEN SLIDER ───────────────────────────────────── */
+  /* â”€â”€ HOMEPAGE: PROJECTEN SLIDER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   projecten: [
     {
       title: "MEETBUIZEN T.B.V. VLOEISTOFTANK",
@@ -105,15 +148,15 @@ export const DEFAULT_CMS = {
     },
   ],
 
-  /* ── HOMEPAGE: FAQ ────────────────────────────────────────────────── */
+  /* â”€â”€ HOMEPAGE: FAQ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   faq: [
     {
       q: "WIJ HEBBEN AL EEN VASTE STAALPARTNER. WAAROM ZOUDEN WE MET FERROWORKS PRATEN?",
-      a: "Omdat FerroWorks zich richt op de complexe, maatwerk opdrachten die vaak buiten het profiel van een standaard staalpartner vallen. We werken snel, nauwkeurig en volledig in eigen beheer — zonder onderaannemers.",
+      a: "Omdat FerroWorks zich richt op de complexe, maatwerk opdrachten die vaak buiten het profiel van een standaard staalpartner vallen. We werken snel, nauwkeurig en volledig in eigen beheer â€” zonder onderaannemers.",
     },
     {
       q: "ZIJN JULLIE GROOT GENOEG VOOR ONZE PROJECTEN?",
-      a: "Met 16 gespecialiseerde vakmensen en een volledig eigen machinepark — inclusief watersnijder 6 x 3 meter — zijn we toegerust voor complexe industriële projecten. Gecertificeerd voor de meest veeleisende opdrachtgevers.",
+      a: "Met 16 gespecialiseerde vakmensen en een volledig eigen machinepark â€” inclusief watersnijder 6 x 3 meter â€” zijn we toegerust voor complexe industriÃ«le projecten. Gecertificeerd voor de meest veeleisende opdrachtgevers.",
     },
     {
       q: "WELKE CERTIFICERINGEN HEEFT FERROWORKS?",
@@ -125,7 +168,7 @@ export const DEFAULT_CMS = {
     },
   ],
 
-  /* ── OVER ONS PAGE ────────────────────────────────────────────────── */
+  /* â”€â”€ OVER ONS PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   clientLogos: {
     items: [
       { alt: "Scope", image: null },
@@ -149,7 +192,7 @@ export const DEFAULT_CMS = {
   uwProject: {
     titleAccent: "UW PROJECT IN",
     titleMain: "GOEDE HANDEN",
-    text1: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, één partner voor het volledige traject.",
+    text1: "FerroWorks is opgericht als familiebedrijf en werkt nog steeds zo. Korte lijnen, persoonlijke betrokkenheid, Ã©Ã©n partner voor het volledige traject.",
     text2: "Van ontwerp en engineering tot productie, coating en montage op locatie. Specialist in maatwerk staal, RVS en aluminium projecten voor industrie, bouw, architectuur en maritiem.",
     ctaLabel: "NEEM CONTACT OP",
     ctaLink: "/contact",
@@ -162,19 +205,65 @@ export const DEFAULT_CMS = {
     verhaal: {
       title1: "GEBOUWD OP",
       title2: "VAKMANSCHAP",
-      tekst1: "FerroWorks is een familiebedrijf met meer dan 15 jaar ervaring in metaalmaatwerk. We begeleiden projecten van A tot Z — van ontwerp en engineering tot productie, coating en montage op locatie.",
+      tekst1: "FerroWorks is een familiebedrijf met meer dan 15 jaar ervaring in metaalmaatwerk. We begeleiden projecten van A tot Z â€” van ontwerp en engineering tot productie, coating en montage op locatie.",
       tekst2: "Specialist in maatwerk staal, RVS en aluminium voor industrie, bouw & utiliteit, architectuur & design en maritieme toepassingen.",
-      tekst3: "Heldere afspraken, transparante kosten en één aanspreekpunt van begin tot eind. Dat is hoe wij werken.",
+      tekst3: "Heldere afspraken, transparante kosten en Ã©Ã©n aanspreekpunt van begin tot eind. Dat is hoe wij werken.",
       image1: null,
       image2: null,
     },
-    watWeDoen: {
+          
+      timeline: [
+        {
+          badge: '[oprichtingsjaar]',
+          title: 'De start in Boskoop',
+          text: 'FerroWorks begint als kleine metaalwerkplaats, gericht op maatwerk voor lokale aannemers.'
+        },
+        {
+          badge: '[jaartal]',
+          title: 'Eerste EN-1090 certificering',
+          text: 'Formele erkenning om constructieve staalconstructies te mogen vervaardigen en leveren.'
+        },
+        {
+          badge: '[jaartal]',
+          title: 'Uitbreiding naar RVS & aluminium',
+          text: 'Groei van zuiver staalwerk naar volwaardige maatwerkoplossingen in drie materialen.'
+        },
+        {
+          badge: 'Vandaag',
+          title: 'Vast team, eigen werkplaats in Boskoop',
+          text: 'Van ontwerp tot montage — alles onder één dak, met korte lijnen naar de klant.'
+        }
+      ],
+      locations: ['Boskoop', 'Gouda', 'Alphen aan den Rijn', 'Waddinxveen', 'Zoetermeer', 'Regio Randstad'],
+      team: [
+        {
+          name: "Naam Achternaam",
+          role: "OPRICHTER & ENGINEER",
+          description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers. [X] jaar ervaring in staalconstructies.",
+          quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.",
+          image: null
+        },
+        {
+          name: "Naam Achternaam",
+          role: "HOOFD PRODUCTIE & MONTAGE",
+          description: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
+          quote: null,
+          image: null
+        }
+      ],
+      waarden: [
+        { title: "We bellen liever dan mailen", text: "Bij twijfel over een detail pakken we de telefoon � dat scheelt dagen wachten op een reactie.", number: "01" },
+        { title: "Dezelfde persoon van schets tot montage", text: "Geen wisselende contactpersonen per fase van het project.", number: "02" },
+        { title: "We zeggen ook wel eens nee", text: "Past een idee niet binnen budget of planning, dan zeggen we dat vooraf � niet achteraf.", number: "03" },
+        { title: "Vast bezoek aan de werkplaats", text: "Grotere projecten kunnen op afspraak de werkplaats in Boskoop bezoeken.", number: "04" }
+      ],
+      watWeDoen: {
       items: [
         "Heldere afspraken, zonder verrassingen.",
         "Totaal ontzorgen van ontwerp tot montage.",
         "Reparatie en onderhoud op locatie.",
         "Advies en ondersteuning bij ontwerp en uitvoerbaarheid.",
-        "Één partner voor het volledige traject.",
+        "Ã‰Ã©n partner voor het volledige traject.",
         "Maakbaar, praktisch en doordacht.",
         "Transparant in kosten en planning.",
       ],
@@ -187,9 +276,9 @@ export const DEFAULT_CMS = {
     ],
     team: {
       title1: "VAKMANNEN MET",
-      title2: "EÉN DOEL",
+      title2: "EÃ‰N DOEL",
       tekst1: "Ons team bestaat uit gespecialiseerde metaalbewerkers, lassers, engineers en projectleiders. Elk met diepgaande kennis van staal, RVS en aluminium.",
-      tekst2: "Wij werken nauw samen met onze klanten: van de eerste tekening tot de laatste bout op locatie. Altijd één aanspreekpunt, altijd persoonlijk.",
+      tekst2: "Wij werken nauw samen met onze klanten: van de eerste tekening tot de laatste bout op locatie. Altijd Ã©Ã©n aanspreekpunt, altijd persoonlijk.",
       items: [
         "Ruim 15 jaar ervaring in metaalmaatwerk",
         "Maakbaar, praktisch en doordacht",
@@ -201,7 +290,7 @@ export const DEFAULT_CMS = {
     },
   },
 
-  /* ── DIENSTEN ─────────────────────────────────────────────────────── */
+  /* â”€â”€ DIENSTEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   diensten: [
     {
       id: "engineering",
@@ -210,7 +299,7 @@ export const DEFAULT_CMS = {
       subtitle: "Van eerste schets tot goedgekeurde productietekening",
       excerpt: "Elk project begint met een goed ontwerp. Onze engineers werken met moderne CAD-software en vertalen uw wensen naar haalbare, maakbare productietekeningen.",
       checklist: "2D- en 3D-tekeningen (CAD/CAM)\nConstructieve berekeningen\nMateriaalkeuze en kostenadvies\nToetsing op maakbaarheid\nGoedkeuringsproces met de opdrachtgever",
-      body: "Een goed metaalproject begint niet in de werkplaats — het begint op de tekentafel. Bij FerroWorks beschikken we over een eigen engineeringsafdeling die uw idee of specificatie omzet naar een volledig uitgewerkte, maakbare productietekening.\n\nOf u nu aankomt met een gedetailleerde constructietekening, een ruwe schets op papier of enkel een idee — wij werken het uit. We stellen gerichte vragen om uw toepassing, belasting, omgeving en eindgebruik goed te begrijpen.\n\nWerkt u met een extern constructiebedrijf of architect? Dan stemmen wij direct met hen af. We brengen de uitvoerbaarheid in vanuit de fabrikant — zodat wat op papier staat ook echt te maken is.",
+      body: "Een goed metaalproject begint niet in de werkplaats â€” het begint op de tekentafel. Bij FerroWorks beschikken we over een eigen engineeringsafdeling die uw idee of specificatie omzet naar een volledig uitgewerkte, maakbare productietekening.\n\nOf u nu aankomt met een gedetailleerde constructietekening, een ruwe schets op papier of enkel een idee â€” wij werken het uit. We stellen gerichte vragen om uw toepassing, belasting, omgeving en eindgebruik goed te begrijpen.\n\nWerkt u met een extern constructiebedrijf of architect? Dan stemmen wij direct met hen af. We brengen de uitvoerbaarheid in vanuit de fabrikant â€” zodat wat op papier staat ook echt te maken is.",
       image: null,
     },
     {
@@ -220,7 +309,7 @@ export const DEFAULT_CMS = {
       subtitle: "Volledig machinepark, geen uitbesteding",
       excerpt: "In onze moderne werkplaats in Roosendaal beschikken we over een volledig machinepark voor het verwerken van staal, RVS en aluminium.",
       checklist: "Zaag- en lasersnijwerk\nBoren, frezen en knippen\nGecertificeerd lassen (MIG/MAG, TIG, WIG)\nBuigen en walsen\nPrefab-productie en maatwerk in alle series",
-      body: "In onze moderne werkplaats beschikken we over een volledig machinepark. Wij besteden niets uit — alles wordt bij ons in eigen beheer geproduceerd, van de eerste zaagsnede tot de laatste lassnaad.\n\nOf het nu gaat om enkelstuks maatwerk of grotere series — FerroWorks heeft de capaciteit en expertise om uw project efficiënt en nauwkeurig te produceren.\n\nOns team van gecertificeerde lassers werkt met staal, RVS en aluminium. We beheersen alle gangbare lasmethodes: MIG/MAG, TIG en WIG.",
+      body: "In onze moderne werkplaats beschikken we over een volledig machinepark. Wij besteden niets uit â€” alles wordt bij ons in eigen beheer geproduceerd, van de eerste zaagsnede tot de laatste lassnaad.\n\nOf het nu gaat om enkelstuks maatwerk of grotere series â€” FerroWorks heeft de capaciteit en expertise om uw project efficiÃ«nt en nauwkeurig te produceren.\n\nOns team van gecertificeerde lassers werkt met staal, RVS en aluminium. We beheersen alle gangbare lasmethodes: MIG/MAG, TIG en WIG.",
       image: null,
     },
     {
@@ -230,7 +319,7 @@ export const DEFAULT_CMS = {
       subtitle: "Meerlaagse coatingsystemen conform ISO 12944",
       excerpt: "Een goede afwerking beschermt uw constructie en bepaalt de uitstraling. FerroWorks adviseert de juiste coatingoplossing.",
       checklist: "Stralen tot Sa2,5\nZinkrijke of epoxy grondlaag\nNatlak voor grote constructies\nPoedercoating seriematig\nRVS-polijsten\nGalvaniseren",
-      body: "Een coating is meer dan een verflaag. Het is de bescherming van uw investering. FerroWorks adviseert het juiste coatingsysteem op basis van de omgeving, belasting en gewenste levensduur.\n\nWij stralen, gronden en lakken in eigen beheer. Van zinkrijke grondlagen voor offshore toepassingen tot poedercoating voor architecturale elementen — we dekken het volledige spectrum.\n\nAlle coatingsystemen worden toegepast conform ISO 12944, de internationale norm voor corrosieprotectie van staalconstructies.",
+      body: "Een coating is meer dan een verflaag. Het is de bescherming van uw investering. FerroWorks adviseert het juiste coatingsysteem op basis van de omgeving, belasting en gewenste levensduur.\n\nWij stralen, gronden en lakken in eigen beheer. Van zinkrijke grondlagen voor offshore toepassingen tot poedercoating voor architecturale elementen â€” we dekken het volledige spectrum.\n\nAlle coatingsystemen worden toegepast conform ISO 12944, de internationale norm voor corrosieprotectie van staalconstructies.",
       image: null,
     },
     {
@@ -240,7 +329,7 @@ export const DEFAULT_CMS = {
       subtitle: "Eigen gecertificeerde montageploeg",
       excerpt: "Onze montageploeg plaatst uw constructie op locatie, van eenvoudige hekwerken tot complexe staalconstructies op hoogte.",
       checklist: "Eigen montageploeg, gecertificeerd VCA\nMontage van staal, RVS en aluminium\nKraanbegeleiding en veiligheidsbeheer\nAansluitlassen en correcties op locatie\nEindinspectie en opleverdossier",
-      body: "Productie is pas compleet als uw constructie op de juiste plek staat. Onze eigen montageploeg plaatst alles op locatie — van eenvoudige hekwerken tot complexe staalconstructies op hoogte.\n\nWe werken VCA-gecertificeerd en nemen alle veiligheidsmaatregelen in acht. Onze monteurs zijn opgeleid voor werken op hoogte, in besloten ruimten en op industrieterreinen.\n\nNa montage voeren we een eindcontrole uit en leveren we een volledig opleverdossier op.",
+      body: "Productie is pas compleet als uw constructie op de juiste plek staat. Onze eigen montageploeg plaatst alles op locatie â€” van eenvoudige hekwerken tot complexe staalconstructies op hoogte.\n\nWe werken VCA-gecertificeerd en nemen alle veiligheidsmaatregelen in acht. Onze monteurs zijn opgeleid voor werken op hoogte, in besloten ruimten en op industrieterreinen.\n\nNa montage voeren we een eindcontrole uit en leveren we een volledig opleverdossier op.",
       image: null,
     },
     {
@@ -250,12 +339,12 @@ export const DEFAULT_CMS = {
       subtitle: "Snel, vakkundig, zonder lange wachttijden",
       excerpt: "Staalconstructies slijten, vervormen of beschadigen. FerroWorks voert reparaties en onderhoud uit.",
       checklist: "Lasreparaties in staal, RVS en aluminium\nHerstel van corrosieschade en coating\nStructurele versterking van bestaande constructies\nSpoedreparaties op locatie mogelijk\nOnderhoudscontracten op aanvraag",
-      body: "Staalconstructies slijten, vervormen of beschadigen door gebruik, corrosie of externe invloeden. FerroWorks voert reparaties snel en vakkundig uit — in de werkplaats of op locatie.\n\nWe beoordelen de schade, adviseren de beste aanpak en lossen het op. Van kleine lasreparaties tot structurele versterkingen van bestaande constructies.\n\nHeeft u een noodgeval? Bel ons direct. Spoedreparaties op locatie zijn mogelijk.",
+      body: "Staalconstructies slijten, vervormen of beschadigen door gebruik, corrosie of externe invloeden. FerroWorks voert reparaties snel en vakkundig uit â€” in de werkplaats of op locatie.\n\nWe beoordelen de schade, adviseren de beste aanpak en lossen het op. Van kleine lasreparaties tot structurele versterkingen van bestaande constructies.\n\nHeeft u een noodgeval? Bel ons direct. Spoedreparaties op locatie zijn mogelijk.",
       image: null,
     },
   ],
 
-  /* ── SECTOREN ─────────────────────────────────────────────────────── */
+  /* â”€â”€ SECTOREN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   sectoren: [
     {
       id: "bouw",
@@ -263,7 +352,7 @@ export const DEFAULT_CMS = {
       naam: "Bouw & Utiliteit",
       tagline: "Staalconstructies, hekwerken en prefab balkons voor de bouwsector",
       description: "Staalconstructies, standaard hekwerken en prefab balkons voor bouw- en utiliteitsprojecten.",
-      intro: "In de bouw- en utiliteitssector levert FerroWorks staalconstructies die voldoen aan de strengste normen. Van draagframes tot prefab balkons — alles CE-gecertificeerd conform EN-1090.",
+      intro: "In de bouw- en utiliteitssector levert FerroWorks staalconstructies die voldoen aan de strengste normen. Van draagframes tot prefab balkons â€” alles CE-gecertificeerd conform EN-1090.",
       items: "Staalconstructies en draagframes\nStandaard hekwerken\nPrefab balkons en bordessen\nTrappen, leuningen en vluchttrapstructuren\nGevelelementen en kozijnstaal\nCE-gecertificeerd conform EN-1090",
       image: null,
     },
@@ -272,9 +361,9 @@ export const DEFAULT_CMS = {
       nr: "02",
       naam: "Industrie",
       tagline: "Machinebouw, procesinstallaties en maatwerk staalwerk",
-      description: "Machinebouw, maatwerk staalconstructies, industriële installaties en laswerkzaamheden op locatie.",
-      intro: "Industriële klanten vertrouwen op FerroWorks voor maatwerk staalconstructies en procesinstallaties. We leveren snel en nauwkeurig, ook op locatie.",
-      items: "Machinebouw en machineframes\nMaatwerk staalconstructies\nIndustriële installaties en procesframes\nLaswerkzaamheden op locatie\nRVS voor food- en farmaceutische industrie\nDraagstructuren en mezzanine vloeren",
+      description: "Machinebouw, maatwerk staalconstructies, industriÃ«le installaties en laswerkzaamheden op locatie.",
+      intro: "IndustriÃ«le klanten vertrouwen op FerroWorks voor maatwerk staalconstructies en procesinstallaties. We leveren snel en nauwkeurig, ook op locatie.",
+      items: "Machinebouw en machineframes\nMaatwerk staalconstructies\nIndustriÃ«le installaties en procesframes\nLaswerkzaamheden op locatie\nRVS voor food- en farmaceutische industrie\nDraagstructuren en mezzanine vloeren",
       image: null,
     },
     {
@@ -293,13 +382,13 @@ export const DEFAULT_CMS = {
       naam: "Maritiem",
       tagline: "Jachtbouw, offshore constructies en maritieme coating",
       description: "Maatwerk staal- en aluminium constructies voor jachtbouw en maritieme toepassingen.",
-      intro: "Maritieme omstandigheden vereisen het beste materiaal en de beste coating. FerroWorks levert voor jachtbouw, offshore en haven­infrastructuur.",
+      intro: "Maritieme omstandigheden vereisen het beste materiaal en de beste coating. FerroWorks levert voor jachtbouw, offshore en havenÂ­infrastructuur.",
       items: "Jachtbouw en scheepsinterieurs\nOffshore staal- en RVS-constructies\nDekuitrusting en handrelingen\nAluminium loopbruggen en vlonders\nMaritieme coating (C5-M, ISO 12944)\nReparaties in haven en aan boord",
       image: null,
     },
   ],
 
-  /* ── BLOG POSTS ───────────────────────────────────────────────────── */
+  /* â”€â”€ BLOG POSTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   blog: [
     {
       id: 1,
@@ -310,8 +399,8 @@ export const DEFAULT_CMS = {
       readTime: "4 min",
       status:   "Gepubliceerd",
       featured: true,
-      excerpt:  "In de metaalbewerking is lassen een van de meest kritische processen. Een kleine fout in de las kan grote gevolgen hebben voor de veiligheid en levensduur van een constructie. Ontdek hoe FerroWorks kwaliteitscontrole inzet als standaard — niet als uitzondering.",
-      body:     "Kwaliteitscontrole bij lassen begint niet bij de eindcontrole, maar bij elk stap in het proces. Van de keuze van het lassmateriaal tot de voorbereiding van het basismateriaal.\n\nBij FerroWorks werken we uitsluitend met gecertificeerde lassers die voldoen aan de EN-1090 norm. Iedere las wordt visueel gecontroleerd en — waar vereist — getest met NDO-methoden.\n\nEen kleine afwijking in een las kan grote gevolgen hebben bij belasting. Daarom hanteren we strenge procedures en documentatie bij elk project.",
+      excerpt:  "In de metaalbewerking is lassen een van de meest kritische processen. Een kleine fout in de las kan grote gevolgen hebben voor de veiligheid en levensduur van een constructie. Ontdek hoe FerroWorks kwaliteitscontrole inzet als standaard â€” niet als uitzondering.",
+      body:     "Kwaliteitscontrole bij lassen begint niet bij de eindcontrole, maar bij elk stap in het proces. Van de keuze van het lassmateriaal tot de voorbereiding van het basismateriaal.\n\nBij FerroWorks werken we uitsluitend met gecertificeerde lassers die voldoen aan de EN-1090 norm. Iedere las wordt visueel gecontroleerd en â€” waar vereist â€” getest met NDO-methoden.\n\nEen kleine afwijking in een las kan grote gevolgen hebben bij belasting. Daarom hanteren we strenge procedures en documentatie bij elk project.",
       image:    null,
     },
     {
@@ -337,7 +426,7 @@ export const DEFAULT_CMS = {
       status:   "Gepubliceerd",
       featured: false,
       excerpt:  "De keuze tussen natlak en poedercoating heeft invloed op zowel de uitstraling als de beschermingsgraad van een staalconstructie. We zetten de voor- en nadelen van beide methoden op een rij.",
-      body:     "Natlak en poedercoating zijn beide uitstekende afwerkingsmethoden voor staal, maar ze hebben elk hun eigen toepassingsgebied.\n\nNatlak is ideaal voor grote constructies die niet in een oven passen, voor meerlaagse coatingsystemen en voor toepassingen in agressieve omgevingen. Poedercoating is duurzamer, milieuvriendelijker en geeft een uniforme afwerking — perfect voor seriematige productie.\n\nBij FerroWorks adviseren we altijd de meest geschikte methode op basis van uw specifieke situatie.",
+      body:     "Natlak en poedercoating zijn beide uitstekende afwerkingsmethoden voor staal, maar ze hebben elk hun eigen toepassingsgebied.\n\nNatlak is ideaal voor grote constructies die niet in een oven passen, voor meerlaagse coatingsystemen en voor toepassingen in agressieve omgevingen. Poedercoating is duurzamer, milieuvriendelijker en geeft een uniforme afwerking â€” perfect voor seriematige productie.\n\nBij FerroWorks adviseren we altijd de meest geschikte methode op basis van uw specifieke situatie.",
       image:    null,
     },
     {
@@ -350,7 +439,7 @@ export const DEFAULT_CMS = {
       status:   "Gepubliceerd",
       featured: false,
       excerpt:  "Sinds de invoering van de EN-1090 norm is een lascertificaat voor veel staalconstructies verplicht. Maar wat houdt dat precies in, en wanneer is het van toepassing? FerroWorks legt het u helder uit.",
-      body:     "De EN-1090 norm is de Europese standaard voor de fabricage van staal- en aluminiumconstructies. Constructies die vallen onder de CE-markeringsplicht moeten door een gecertificeerde fabrikant worden geproduceerd.\n\nFerroWorks is gecertificeerd conform EN-1090-2 voor uitvoeringsklasse EXC2. Dit betekent dat onze constructies voldoen aan de strengste Europese eisen voor dragende staalconstructies.\n\nVraagt u zich af of uw project EN-1090 certificering vereist? Neem contact op — wij adviseren u graag.",
+      body:     "De EN-1090 norm is de Europese standaard voor de fabricage van staal- en aluminiumconstructies. Constructies die vallen onder de CE-markeringsplicht moeten door een gecertificeerde fabrikant worden geproduceerd.\n\nFerroWorks is gecertificeerd conform EN-1090-2 voor uitvoeringsklasse EXC2. Dit betekent dat onze constructies voldoen aan de strengste Europese eisen voor dragende staalconstructies.\n\nVraagt u zich af of uw project EN-1090 certificering vereist? Neem contact op â€” wij adviseren u graag.",
       image:    null,
     },
     {
@@ -375,13 +464,15 @@ export const DEFAULT_CMS = {
       readTime: "5 min",
       status:   "Gepubliceerd",
       featured: false,
-      excerpt:  "Bij industrieel staalmaatwerk gaat het soms mis — niet door slechte intenties, maar door gebrek aan kennis of slechte communicatie. We bespreken vijf veelgemaakte fouten en hoe u ze kunt voorkomen.",
-      body:     "Fout 1: te laat betrekken van de fabrikant. Wacht niet tot de tekening klaar is — betrek FerroWorks al vroeg in het ontwerpproces voor advies over maakbaarheid.\n\nFout 2: onvoldoende toleranties specificeren. Staal heeft toleranties. Zorg dat uw tekening haalbare toleranties vermeldt voor de gekozen productietechniek.\n\nFout 3: coating vergeten in het ontwerp. Denk al in het ontwerp na over coating: toegankelijkheid, dikte en methode bepalen mede de constructie.\n\nFout 4: geen rekening houden met montage. Een constructie die in de werkplaats perfect is, maar op locatie moeilijk te plaatsen is, kost tijd en geld.\n\nFout 5: geen duidelijke documentatie. Goede tekeningen en specificaties zijn de basis voor een succesvol project. Investeer in duidelijkheid.",
+      excerpt:  "Bij industrieel staalmaatwerk gaat het soms mis â€” niet door slechte intenties, maar door gebrek aan kennis of slechte communicatie. We bespreken vijf veelgemaakte fouten en hoe u ze kunt voorkomen.",
+      body:     "Fout 1: te laat betrekken van de fabrikant. Wacht niet tot de tekening klaar is â€” betrek FerroWorks al vroeg in het ontwerpproces voor advies over maakbaarheid.\n\nFout 2: onvoldoende toleranties specificeren. Staal heeft toleranties. Zorg dat uw tekening haalbare toleranties vermeldt voor de gekozen productietechniek.\n\nFout 3: coating vergeten in het ontwerp. Denk al in het ontwerp na over coating: toegankelijkheid, dikte en methode bepalen mede de constructie.\n\nFout 4: geen rekening houden met montage. Een constructie die in de werkplaats perfect is, maar op locatie moeilijk te plaatsen is, kost tijd en geld.\n\nFout 5: geen duidelijke documentatie. Goede tekeningen en specificaties zijn de basis voor een succesvol project. Investeer in duidelijkheid.",
       image:    null,
     },
   ],
 
-  /* ── CONTACT PAGE ─────────────────────────────────────────────────── */
+  /* â”€â”€ CONTACT PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  blogPosts: [],
+
   contact: {
     hero: {
       title1:   "NEEM",
@@ -391,16 +482,17 @@ export const DEFAULT_CMS = {
     adres:          "Rijneveld 83a, 2771 XW Boskoop, Netherlands",
     tel:            "+31 (0)165 205 617",
     email:          "info@ferroworks.nl",
-    openingstijden: "Ma–Vr: 07:30 – 17:00",
+    openingstijden: "Maâ€“Vr: 07:30 â€“ 17:00",
     mapEmbed:       "",
   },
   pages: [
-    { key: "home", name: "Homepage", path: "/", metaTitle: "FerroWorks – Metaalmaatwerk in Staal, RVS & Aluminium", metaDescription: "FerroWorks levert maatwerk metaalconstructies voor industrie, bouw en architectuur. Engineering, productie, coating en montage onder één dak.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "about", name: "Over Ons", path: "/over-ons", metaTitle: "Over Ons | FerroWorks", metaDescription: "Meer over FerroWorks, onze werkwijze en vakmanschap in staal, RVS en aluminium.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "services", name: "Diensten", path: "/diensten", metaTitle: "Diensten | FerroWorks", metaDescription: "Engineering, productie, coating, montage en onderhoud voor maatwerk metaalprojecten.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Sectoren | FerroWorks", metaDescription: "Metaalmaatwerk voor bouw, industrie, architectuur en maritieme toepassingen.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "blog", name: "Blog", path: "/blog", metaTitle: "Blog | FerroWorks", metaDescription: "Kennisartikelen, projectverhalen en technische inzichten van FerroWorks.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "contactPage", name: "Contact", path: "/contact", metaTitle: "Contact | FerroWorks", metaDescription: "Neem contact op met FerroWorks voor advies, offerte of technische afstemming.", heroTitle: "NEEM CONTACT OP", heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.", body: "", isIndexed: true },
+    { key: "home", name: "Homepage", path: "/", metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies", metaDescription: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "about", name: "Over Ons", path: "/over-ons", metaTitle: "Over FerroWorks | Metaalbedrijf in Boskoop", metaDescription: "Leer FerroWorks kennen: een praktisch metaalbedrijf in Boskoop voor engineering, productie, coating en montage van staal, RVS en aluminium.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "services", name: "Diensten", path: "/diensten", metaTitle: "Metaalbewerking Diensten | Engineering, Lassen, Coating & Montage", metaDescription: "Bekijk FerroWorks diensten: engineering, productie, gecertificeerd lassen, coating, montage op locatie, reparatie en onderhoud.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem", metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "projects", name: "Projecten", path: "/projecten", metaTitle: "Projecten | FerroWorks Metaalbewerking", metaDescription: "Bekijk FerroWorks projecten in staal, RVS en aluminium: industriÃ«le constructies, tankbouw, piping, coating en montage.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "blog", name: "Blog", path: "/blog", metaTitle: "Kennis over Staalconstructies, Lassen & Coating | FerroWorks", metaDescription: "Lees technische artikelen over lassen, EN-1090, offshore staalconstructies, coating, productieprocessen en industrieel maatwerk.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
+    { key: "contactPage", name: "Contact", path: "/contact", metaTitle: "Contact FerroWorks | Offerte voor Metaalmaatwerk", metaDescription: "Neem contact op met FerroWorks in Boskoop voor advies, offerte of technische afstemming over staal, RVS en aluminium maatwerk.", heroTitle: "NEEM CONTACT OP", heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.", body: "", isIndexed: true },
     { key: "privacy", name: "Privacy Policy", path: "/privacy-policy", metaTitle: "Privacy Policy | FerroWorks", metaDescription: "Lees hoe FerroWorks persoonsgegevens verwerkt en beschermt.", heroTitle: "PRIVACY POLICY", heroSubtitle: "Heldere informatie over welke gegevens wij verwerken en waarom.", body: "<h2>1. Wie wij zijn</h2><p>FerroWorks verwerkt persoonsgegevens in het kader van offerteaanvragen, klantcommunicatie en dienstverlening.</p><h2>2. Welke gegevens wij verzamelen</h2><p>Wij verwerken contactgegevens, bedrijfsgegevens en informatie die u actief met ons deelt via formulieren, e-mail of telefonisch contact.</p><h2>3. Waarom wij deze gegevens gebruiken</h2><p>Wij gebruiken deze gegevens om aanvragen te beantwoorden, offertes op te stellen, opdrachten uit te voeren en onze dienstverlening te verbeteren.</p><h2>4. Bewaartermijnen</h2><p>Wij bewaren persoonsgegevens niet langer dan nodig is voor het doel waarvoor ze zijn verzameld, tenzij een wettelijke bewaartermijn geldt.</p><h2>5. Uw rechten</h2><p>U kunt verzoeken om inzage, correctie of verwijdering van uw persoonsgegevens door contact op te nemen via onze contactgegevens op deze website.</p>", isIndexed: true },
     { key: "terms", name: "Algemene Voorwaarden", path: "/algemene-voorwaarden", metaTitle: "Algemene Voorwaarden | FerroWorks", metaDescription: "De algemene voorwaarden van FerroWorks.", heroTitle: "ALGEMENE VOORWAARDEN", heroSubtitle: "De voorwaarden die van toepassing zijn op offertes, leveringen en opdrachten.", body: "<h2>1. Toepasselijkheid</h2><p>Deze voorwaarden zijn van toepassing op alle offertes, overeenkomsten en leveringen van FerroWorks.</p><h2>2. Offertes en opdrachten</h2><p>Offertes zijn vrijblijvend tenzij uitdrukkelijk anders vermeld. Een opdracht komt tot stand na schriftelijke bevestiging.</p><h2>3. Levering en uitvoering</h2><p>Opgegeven levertijden zijn indicatief. FerroWorks spant zich in om afspraken zorgvuldig na te komen.</p><h2>4. Betaling</h2><p>Facturen dienen te worden voldaan binnen de overeengekomen betaaltermijn. Bij overschrijding kunnen aanvullende kosten in rekening worden gebracht.</p><h2>5. Aansprakelijkheid</h2><p>Onze aansprakelijkheid is beperkt tot directe schade en tot het bedrag dat in het betreffende geval door onze verzekering wordt gedekt of anderszins contractueel is overeengekomen.</p>", isIndexed: true },
   ],
@@ -408,20 +500,41 @@ export const DEFAULT_CMS = {
   seoSettings: {
     global: {
       titleSeparator: "|",
-      defaultOgImage: "",
+      defaultOgImage: "/whitelogo.png",
       twitterUsername: "",
-      organizationType: "Organization",
+      organizationType: "LocalBusiness",
       organizationName: "FerroWorks",
-      organizationLogo: "",
-      googleVerification: "",
+      organizationLogo: "/whitelogo.png",
+      googleVerification: "S5JVU19_Q7wy7g1FwoGikROogYWaJb1bb6uM9XP7ehs",
       bingVerification: "",
       defaultChangefreq: "weekly",
       defaultPriority: "0.5",
     },
-    pages: [],
+    pages: [
+      { path: "/", focusKeyword: "metaalbewerking Boskoop", metaTitle: "Metaalbewerking Boskoop | FerroWorks", metaDescription: "Metaalbewerking Boskoop voor staal, RVS en aluminium. FerroWorks levert engineering, productie, coating en montage voor lokale bedrijven.", ogTitle: "Metaalbewerking Boskoop | FerroWorks", ogDescription: "Engineering, productie, coating en montage voor staal, RVS en aluminium in Boskoop en omgeving.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "1.0" },
+      { path: "/over-ons", focusKeyword: "metaalbedrijf Boskoop", metaTitle: "Metaalbedrijf Boskoop | FerroWorks", metaDescription: "Metaalbedrijf Boskoop met korte lijnen, eigen productie en gecertificeerde lassers voor staal, RVS en aluminium projecten in Nederland.", ogTitle: "Metaalbedrijf Boskoop | FerroWorks", ogDescription: "Maak kennis met FerroWorks, lokaal metaalbedrijf voor maatwerk constructies in Boskoop.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "AboutPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
+      { path: "/diensten", focusKeyword: "metaalbewerking diensten", metaTitle: "Metaalbewerking diensten | FerroWorks", metaDescription: "Metaalbewerking diensten voor engineering, lassen, coating, montage en onderhoud. FerroWorks helpt bedrijven in Nederland van tekening tot oplevering.", ogTitle: "Metaalbewerking diensten | FerroWorks", ogDescription: "Van engineering tot montage: metaalbewerking diensten voor Nederlandse bedrijven.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "weekly", sitemapPriority: "0.9" },
+      { path: "/sectoren", focusKeyword: "staalconstructies Nederland", metaTitle: "Staalconstructies Nederland | FerroWorks", metaDescription: "Staalconstructies Nederland voor bouw, industrie, architectuur en maritieme projecten. FerroWorks levert maatwerk in staal, RVS en aluminium.", ogTitle: "Staalconstructies Nederland | FerroWorks", ogDescription: "Maatwerk staalconstructies voor bouw, industrie, architectuur en maritieme projecten.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
+      { path: "/projecten", focusKeyword: "metaalbewerking projecten", metaTitle: "Metaalbewerking projecten | FerroWorks", metaDescription: "Metaalbewerking projecten van FerroWorks: staalconstructies, piping, tankbouw en maatwerk montage voor bedrijven in Nederland.", ogTitle: "Metaalbewerking projecten | FerroWorks", ogDescription: "Bekijk gerealiseerde staal, RVS en aluminium projecten.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "monthly", sitemapPriority: "0.7" },
+      { path: "/blog", focusKeyword: "metaalconstructie kennis", metaTitle: "Metaalconstructie kennis | FerroWorks", metaDescription: "Metaalconstructie kennis over lassen, coating, EN-1090 en productie. Praktische inzichten voor Nederlandse bedrijven met staalprojecten.", ogTitle: "Metaalconstructie kennis | FerroWorks", ogDescription: "Praktische kennis over metaalconstructies, lassen, coating en EN-1090.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "0.7" },
+      { path: "/contact", focusKeyword: "offerte metaalbewerking", metaTitle: "Offerte metaalbewerking | FerroWorks", metaDescription: "Offerte metaalbewerking nodig in Nederland? Stuur uw tekening naar FerroWorks voor advies, planning en maatwerk in staal, RVS of aluminium.", ogTitle: "Offerte metaalbewerking | FerroWorks", ogDescription: "Vraag een offerte aan voor metaalbewerking, staalconstructies en montage in Nederland.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "ContactPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
+      { path: "/privacy-policy", focusKeyword: "privacy FerroWorks", metaTitle: "Privacy FerroWorks | Persoonsgegevens", metaDescription: "Privacy FerroWorks legt uit hoe persoonsgegevens rond offerteaanvragen, contactformulieren en klantcommunicatie worden verwerkt en beschermd.", ogTitle: "Privacy FerroWorks", ogDescription: "Lees hoe FerroWorks persoonsgegevens verwerkt en beschermt.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "yearly", sitemapPriority: "0.2" },
+      { path: "/algemene-voorwaarden", focusKeyword: "algemene voorwaarden FerroWorks", metaTitle: "Algemene voorwaarden FerroWorks", metaDescription: "Algemene voorwaarden FerroWorks voor offertes, levering, betaling en aansprakelijkheid bij metaalbewerking en constructieprojecten.", ogTitle: "Algemene voorwaarden FerroWorks", ogDescription: "De voorwaarden voor offertes, leveringen en opdrachten van FerroWorks.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "yearly", sitemapPriority: "0.2" },
+      { path: "/diensten/engineering", focusKeyword: "engineering metaalconstructie", metaTitle: "Engineering metaalconstructie | FerroWorks", metaDescription: "Engineering metaalconstructie van schets tot productietekening. FerroWorks adviseert Nederlandse bedrijven over materiaal, maakbaarheid en productie.", ogTitle: "Engineering metaalconstructie | FerroWorks", ogDescription: "CAD, materiaaladvies en maakbare productietekeningen voor metaalconstructies.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "monthly", sitemapPriority: "0.8" },
+      { path: "/diensten/productie", focusKeyword: "staal productie Nederland", metaTitle: "Staal productie Nederland | FerroWorks", metaDescription: "Staal productie Nederland voor maatwerk frames, constructies en onderdelen. FerroWorks verwerkt staal, RVS en aluminium in eigen werkplaats.", ogTitle: "Staal productie Nederland | FerroWorks", ogDescription: "Eigen productie voor staal, RVS en aluminium maatwerk in Nederland.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "monthly", sitemapPriority: "0.8" },
+      { path: "/diensten/coating", focusKeyword: "coating staalconstructies", metaTitle: "Coating staalconstructies | FerroWorks", metaDescription: "Coating staalconstructies met natlak, poedercoating en corrosiebescherming. FerroWorks adviseert systemen voor industrie en maritieme omgeving.", ogTitle: "Coating staalconstructies | FerroWorks", ogDescription: "Natlak, poedercoating en corrosiebescherming voor staalconstructies.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "monthly", sitemapPriority: "0.8" },
+      { path: "/diensten/montage", focusKeyword: "montage staalconstructie", metaTitle: "Montage staalconstructie | FerroWorks", metaDescription: "Montage staalconstructie op locatie door een VCA-gecertificeerde ploeg. FerroWorks plaatst staal, RVS en aluminium veilig in Nederland.", ogTitle: "Montage staalconstructie | FerroWorks", ogDescription: "Veilige montage op locatie voor staal, RVS en aluminium constructies.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "monthly", sitemapPriority: "0.8" },
+      { path: "/diensten/reparatie", focusKeyword: "reparatie staalconstructie", metaTitle: "Reparatie staalconstructie | FerroWorks", metaDescription: "Reparatie staalconstructie voor schade, corrosie en onderhoud. FerroWorks herstelt staal, RVS en aluminium snel in werkplaats of op locatie.", ogTitle: "Reparatie staalconstructie | FerroWorks", ogDescription: "Onderhoud en reparatie van staalconstructies in werkplaats of op locatie.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "monthly", sitemapPriority: "0.8" },
+      { path: "/blog/kwaliteitscontrole-lassen", focusKeyword: "kwaliteitscontrole lassen", metaTitle: "Kwaliteitscontrole lassen | FerroWorks", metaDescription: "Kwaliteitscontrole lassen voorkomt fouten in staalconstructies. FerroWorks werkt met gecertificeerde lassers, visuele inspectie en NDO-methoden.", ogTitle: "Kwaliteitscontrole lassen | FerroWorks", ogDescription: "Waarom lascontrole essentieel is voor veilige metaalconstructies.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+      { path: "/blog/staalconstructies-offshore", focusKeyword: "offshore staalconstructies", metaTitle: "Offshore staalconstructies | FerroWorks", metaDescription: "Offshore staalconstructies vragen sterke materialen, corrosiebescherming en strakke documentatie. FerroWorks legt de eisen helder uit.", ogTitle: "Offshore staalconstructies | FerroWorks", ogDescription: "Eisen, materialen en coatings voor offshore staalconstructies.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+      { path: "/blog/natlak-vs-poedercoating", focusKeyword: "poedercoating staal", metaTitle: "Poedercoating staal | FerroWorks", metaDescription: "Poedercoating staal of natlak? FerroWorks vergelijkt uitstraling, bescherming en toepassing zodat u de juiste afwerking kiest.", ogTitle: "Poedercoating staal | FerroWorks", ogDescription: "Natlak of poedercoating kiezen voor uw staalconstructie.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+      { path: "/blog/en-1090-certificering", focusKeyword: "EN-1090 certificering", metaTitle: "EN-1090 certificering | FerroWorks", metaDescription: "EN-1090 certificering is belangrijk voor dragende staalconstructies. FerroWorks legt uit wanneer certificering en CE-documentatie nodig zijn.", ogTitle: "EN-1090 certificering | FerroWorks", ogDescription: "Wat EN-1090 betekent voor staalconstructies en CE-documentatie.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+      { path: "/blog/productieproces-ferroworks", focusKeyword: "productieproces metaal", metaTitle: "Productieproces metaal | FerroWorks", metaDescription: "Productieproces metaal van tekening tot montage. FerroWorks toont hoe engineering, productie, coating en oplevering samenkomen.", ogTitle: "Productieproces metaal | FerroWorks", ogDescription: "Van CAD-tekening naar afgewerkt metaalproduct en montage.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+      { path: "/blog/maatwerk-staal-industrie", focusKeyword: "maatwerk staal industrie", metaTitle: "Maatwerk staal industrie | FerroWorks", metaDescription: "Maatwerk staal industrie vraagt heldere tekeningen, maakbaarheid en planning. FerroWorks bespreekt fouten die bedrijven kunnen voorkomen.", ogTitle: "Maatwerk staal industrie | FerroWorks", ogDescription: "Vijf fouten bij industrieel maatwerk staal en hoe u ze voorkomt.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Article", sitemapChangefreq: "monthly", sitemapPriority: "0.6" },
+    ],
   },
   websiteSettings: {
-    robotsText: "User-agent: *\nAllow: /\nSitemap: {{siteUrl}}/sitemap.xml",
+    robotsText: "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: {{siteUrl}}/sitemap.xml\nLLMS: {{siteUrl}}/llms.txt",
     extraHeadHtml: "",
     logoImage: "",
     faviconImage: "",
@@ -433,10 +546,11 @@ export const DEFAULT_CMS = {
     theme: {
       dashboardFont: "default",
       websiteFont: "default",
-      dashboardPrimaryColor: "#c8d400",
-      dashboardSecondaryColor: "#1c1c1c",
-      websitePrimaryColor: "#c8d400",
-      websiteSecondaryColor: "#1c1c1c",
+      dashboardPrimaryColor: "#E31B23",
+      dashboardSecondaryColor: "#0B131E",
+      websitePrimaryColor: "#E31B23",
+      websiteSecondaryColor: "#0B131E",
     },
   },
 };
+

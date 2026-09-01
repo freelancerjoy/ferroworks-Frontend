@@ -165,6 +165,17 @@ function toMultiline(value) {
   return Array.isArray(value) ? value.join("\n") : value || "";
 }
 
+function toTagInput(value) {
+  return Array.isArray(value) ? value.join(", ") : value || "";
+}
+
+function parseTags(value) {
+  return String(value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function baseInputStyle() {
   return {
     width: "100%",
@@ -457,6 +468,7 @@ const NAV_GROUPS = [
   {
     label: "Collections",
     items: [
+      { to: "/admin/projecten", label: "Projecten", permission: "collections.blog", d: "M3 4h18v14H3z M7 8h10 M7 12h6 M5 20h14" },
       { to: "/admin/blog", label: "Blog", permission: "collections.blog", d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8" },
       { to: "/admin/diensten", label: "Diensten", permission: "collections.services", d: "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5" },
       { to: "/admin/sectoren", label: "Sectoren", permission: "collections.sectors", d: "M1 6l11-5 11 5v6c0 5.5-4.67 10.74-11 12C5.67 22.74 1 17.5 1 12V6z" },
@@ -481,6 +493,7 @@ const NAV_GROUPS = [
 function pageMeta(pathname) {
   const list = [
     { match: "/admin/dashboard", title: "Dashboard", sub: "Overzicht van content en snelle acties" },
+    { match: "/admin/projecten", title: "Projecten", sub: "Beheer projectcases via aparte overzichts- en editpagina's" },
     { match: "/admin/blog", title: "Blog", sub: "Beheer alle blogposts via aparte overzichts- en editpagina's" },
     { match: "/admin/diensten", title: "Diensten", sub: "Beheer diensten en hun SEO apart" },
     { match: "/admin/sectoren", title: "Sectoren", sub: "Beheer sectoren en hun SEO apart" },
@@ -756,7 +769,7 @@ function DashboardPage() {
   const { can } = useAuth();
   const { cms } = useCms();
   const stats = [
-    { label: "Blog Posts", value: String((cms.blog || []).length), color: "#c8d400", d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8" },
+    { label: "Blog Posts", value: String((cms.blog || []).length), color: "#E31B23", d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8" },
     { label: "Diensten", value: String((cms.diensten || []).length), color: "#3b82f6", d: "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5" },
     { label: "Sectoren", value: String((cms.sectoren || []).length), color: "#10b981", d: "M1 6l11-5 11 5v6c0 5.5-4.67 10.74-11 12C5.67 22.74 1 17.5 1 12V6z" },
     { label: "FAQ", value: String((cms.faq || []).length), color: "#f59e0b", d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
@@ -793,7 +806,7 @@ function DashboardPage() {
         <Card>
           <div style={{ padding: "18px 22px", borderBottom: "1px solid #f2f2f2", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <span style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "13px", textTransform: "uppercase", color: "#1c1c1c" }}>Recente blogposts</span>
-            <Link to="/admin/blog" style={{ fontSize: "12px", color: "#c8d400", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, textTransform: "uppercase", textDecoration: "none" }}>Alles bekijken</Link>
+            <Link to="/admin/blog" style={{ fontSize: "12px", color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, textTransform: "uppercase", textDecoration: "none" }}>Alles bekijken</Link>
           </div>
           <div style={{ padding: "10px 22px 22px" }}>
             {recentBlog.length ? recentBlog.map((post) => (
@@ -1019,12 +1032,28 @@ function CollectionRowActions({ editTo, publicTo, onDelete }) {
   );
 }
 
-function BlogListPage() {
+function articleCollectionConfig(type = "blog") {
+  const isProject = type === "projects";
+  return {
+    sectionKey: isProject ? "blog" : "blogPosts",
+    title: isProject ? "Projecten" : "Blog",
+    singular: isProject ? "project" : "blogpost",
+    newLabel: isProject ? "Nieuw project" : "Nieuwe blogpost",
+    editTitle: isProject ? "Project Bewerken" : "Blogpost Bewerken",
+    newTitle: isProject ? "Nieuw Project" : "Nieuwe Blogpost",
+    baseAdminPath: isProject ? "/admin/projecten" : "/admin/blog",
+    publicBasePath: isProject ? "/projecten" : "/blog",
+    slugFallback: isProject ? "project" : "blog-post",
+  };
+}
+
+function BlogListPage({ type = "blog" }) {
+  const config = articleCollectionConfig(type);
   const { cms, updateCms } = useCms();
   const localizationSettings = getLocalizationSettings(cms.websiteSettings || {});
   const enabledLocales = localizationSettings.enabled ? localizationSettings.locales || ["nl", "en"] : ["nl"];
   const [locale, setLocale] = useState("nl");
-  const blogItems = useMemo(() => getLocalizedSectionValue(cms, locale, "blog") || [], [cms, locale]);
+  const blogItems = useMemo(() => getLocalizedSectionValue(cms, locale, config.sectionKey) || [], [cms, locale, config.sectionKey]);
 
   useEffect(() => {
     if (!enabledLocales.includes(locale)) {
@@ -1037,21 +1066,21 @@ function BlogListPage() {
       window.alert("Items aanmaken of verwijderen doe je in de Nederlandse basiscontent. Gebruik EN alleen voor vertalingen.");
       return;
     }
-    if (!window.confirm("Weet je zeker dat je deze blogpost wilt verwijderen?")) {
+    if (!window.confirm(`Weet je zeker dat je deze ${config.singular} wilt verwijderen?`)) {
       return;
     }
-    await updateCms("blog", (cms.blog || []).filter((item) => (item.slug || item.id) !== slug));
+    await updateCms(config.sectionKey, (cms[config.sectionKey] || []).filter((item) => (item.slug || item.id) !== slug));
   };
 
   return (
     <div>
       <SectionHeader
-        title="Blog"
-        sub={locale === "nl" ? "Elke post heeft een eigen create- en editpagina" : "Je bewerkt nu alleen de Engelse vertalingen van bestaande blogposts"}
+        title={config.title}
+        sub={locale === "nl" ? `Elke ${config.singular} heeft een eigen create- en editpagina` : `Je bewerkt nu alleen de Engelse vertalingen van bestaande ${config.title.toLowerCase()}`}
         action={
           <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
             <LocaleToggle enabled={localizationSettings.enabled} locale={locale} onChange={setLocale} />
-            {locale === "nl" ? <Link to="/admin/blog/new" style={{ textDecoration: "none" }}><PrimaryButton type="button">Nieuwe blogpost</PrimaryButton></Link> : null}
+            {locale === "nl" ? <Link to={`${config.baseAdminPath}/new`} style={{ textDecoration: "none" }}><PrimaryButton type="button">{config.newLabel}</PrimaryButton></Link> : null}
           </div>
         }
       />
@@ -1070,10 +1099,10 @@ function BlogListPage() {
             </div>
             <div style={{ color: "#666", fontSize: "13px" }}>{post.category}</div>
             <div style={{ color: post.status === "Gepubliceerd" ? "#10b981" : "#999", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", textTransform: "uppercase" }}>{post.status}</div>
-            <CollectionRowActions editTo={`/admin/blog/${post.slug || post.id}/edit`} publicTo={`/blog/${post.slug || post.id}`} onDelete={() => handleDelete(post.slug || post.id)} />
+            <CollectionRowActions editTo={`${config.baseAdminPath}/${post.slug || post.id}/edit`} publicTo={`${config.publicBasePath}/${post.slug || post.id}`} onDelete={() => handleDelete(post.slug || post.id)} />
           </div>
         ))}
-        {!blogItems.length ? <div style={{ padding: "24px", color: "#999" }}>Nog geen blogposts.</div> : null}
+        {!blogItems.length ? <div style={{ padding: "24px", color: "#999" }}>Nog geen {config.title.toLowerCase()}.</div> : null}
       </Card>
     </div>
   );
@@ -1118,7 +1147,7 @@ function ServiceListPage() {
       <Card>
         {serviceItems.map((item) => (
           <div key={item.id} style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", display: "grid", gridTemplateColumns: "90px 1.5fr 1fr 1fr", gap: "16px", alignItems: "center" }}>
-            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", color: "#c8d400" }}>{item.nr}</div>
+            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", color: "#E31B23" }}>{item.nr}</div>
             <div>
               <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{item.title}</div>
               <div style={{ fontSize: "12px", color: "#888" }}>{item.subtitle}</div>
@@ -1172,7 +1201,7 @@ function SectorListPage() {
       <Card>
         {sectorItems.map((item) => (
           <div key={item.id} className="admin-table-row-4" style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", alignItems: "center" }}>
-            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", color: "#c8d400" }}>{item.nr}</div>
+            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", color: "#E31B23" }}>{item.nr}</div>
             <div>
               <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{item.naam}</div>
               <div style={{ fontSize: "12px", color: "#888" }}>{item.tagline}</div>
@@ -1186,7 +1215,8 @@ function SectorListPage() {
   );
 }
 
-function BlogFormPage() {
+function BlogFormPage({ type = "blog" }) {
+  const config = articleCollectionConfig(type);
   const { slug } = useParams();
   const { cms, updateCms } = useCms();
   const navigate = useNavigate();
@@ -1194,7 +1224,7 @@ function BlogFormPage() {
   const localizationSettings = getLocalizationSettings(cms.websiteSettings || {});
   const enabledLocales = localizationSettings.enabled ? localizationSettings.locales || ["nl", "en"] : ["nl"];
   const [locale, setLocale] = useState("nl");
-  const blogItems = useMemo(() => getLocalizedSectionValue(cms, locale, "blog") || [], [cms, locale]);
+  const blogItems = useMemo(() => getLocalizedSectionValue(cms, locale, config.sectionKey) || [], [cms, locale, config.sectionKey]);
   const source = useMemo(() => blogItems.find((item) => (item.slug || item.id) === slug), [blogItems, slug]);
   const [form, setForm] = useState({
     title: "",
@@ -1206,6 +1236,7 @@ function BlogFormPage() {
     featured: false,
     excerpt: "",
     body: "",
+    tags: "",
     image: "",
     seoTitle: "",
     seoDescription: "",
@@ -1231,6 +1262,7 @@ function BlogFormPage() {
         featured: Boolean(source.featured),
         excerpt: source.excerpt || "",
         body: source.body || "",
+        tags: toTagInput(source.tags),
         image: source.image || "",
         seoTitle: source.seoTitle || "",
         seoDescription: source.seoDescription || "",
@@ -1239,7 +1271,7 @@ function BlogFormPage() {
   }, [source]);
 
   if (editing && !source) {
-    return <Navigate to="/admin/blog" replace />;
+    return <Navigate to={config.baseAdminPath} replace />;
   }
 
   const setField = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -1251,28 +1283,28 @@ function BlogFormPage() {
     }
     setSaving(true);
     const finalSlug = locale === "nl"
-      ? makeSlug(form.slug || form.title, "blog-post")
+      ? makeSlug(form.slug || form.title, config.slugFallback)
       : (source?.slug || source?.id || slug);
-    const payload = { ...form, slug: finalSlug };
+    const payload = { ...form, slug: finalSlug, tags: parseTags(form.tags) };
     const items = editing
       ? blogItems.map((item) => ((item.slug || item.id) === slug ? { ...item, ...payload, id: finalSlug } : item))
       : [...blogItems, { ...payload, id: finalSlug }];
 
     const ok = locale === "nl"
-      ? await updateCms("blog", items)
-      : await updateCms("websiteSettings", buildLocalizedWebsiteSettings(cms.websiteSettings, locale, "blog", items));
+      ? await updateCms(config.sectionKey, items)
+      : await updateCms("websiteSettings", buildLocalizedWebsiteSettings(cms.websiteSettings, locale, config.sectionKey, items));
     setSaving(false);
     if (ok) {
-      setMessage("Blogpost opgeslagen.");
-      navigate("/admin/blog");
+      setMessage(`${config.singular} opgeslagen.`);
+      navigate(config.baseAdminPath);
     }
   };
 
   return (
     <div>
       <SectionHeader
-        title={editing ? "Blogpost Bewerken" : "Nieuwe Blogpost"}
-        sub={locale === "nl" ? "Titel, inhoud, rich text en SEO op een eigen pagina" : "Je bewerkt nu de Engelse vertaling van deze blogpost"}
+        title={editing ? config.editTitle : config.newTitle}
+        sub={locale === "nl" ? "Titel, inhoud, rich text en SEO op een eigen pagina" : `Je bewerkt nu de Engelse vertaling van deze ${config.singular}`}
         action={<LocaleToggle enabled={localizationSettings.enabled} locale={locale} onChange={setLocale} />}
       />
       <Card style={{ padding: "28px", maxWidth: "980px" }}>
@@ -1287,9 +1319,10 @@ function BlogFormPage() {
             <FormField label="Leestijd" value={form.readTime} onChange={setField("readTime")} placeholder="4 min" />
             <SelectField label="Status" value={form.status} onChange={setField("status")} options={[{ value: "Concept", label: "Concept" }, { value: "Gepubliceerd", label: "Gepubliceerd" }]} />
           </div>
-          <CheckboxField label="Uitgelichte blogpost" checked={form.featured} onChange={setField("featured")} />
+          <CheckboxField label={type === "projects" ? "Uitgelicht project" : "Uitgelichte blogpost"} checked={form.featured} onChange={setField("featured")} />
           <FormField label="Excerpt" value={form.excerpt} onChange={setField("excerpt")} multiline rows={4} />
           <RichTextEditor label="Beschrijving / artikelinhoud" value={form.body} onChange={setField("body")} />
+          <FormField label="Tags" value={form.tags} onChange={setField("tags")} placeholder="Lassen, EN-1090, Kwaliteit" />
           <ImageUpload label="Uitgelichte afbeelding" value={form.image} onChange={setField("image")} />
           <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
             <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", marginBottom: "16px" }}>SEO Meta Info</div>
@@ -1299,7 +1332,7 @@ function BlogFormPage() {
             </div>
           </Card>
         </div>
-        <SaveBar saving={saving} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : "Blogpost aanmaken"} />
+        <SaveBar saving={saving} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : `${config.singular} aanmaken`} />
       </Card>
     </div>
   );
@@ -2549,6 +2582,9 @@ export default function AdminPage() {
       <Route element={<AdminShell />}>
         <Route index element={<DefaultAdminRedirect />} />
         <Route path="dashboard" element={<PermissionRoute permission="dashboard.view"><DashboardPage /></PermissionRoute>} />
+        <Route path="projecten" element={<PermissionRoute permission="collections.blog"><BlogListPage type="projects" /></PermissionRoute>} />
+        <Route path="projecten/new" element={<PermissionRoute permission="collections.blog"><BlogFormPage type="projects" /></PermissionRoute>} />
+        <Route path="projecten/:slug/edit" element={<PermissionRoute permission="collections.blog"><BlogFormPage type="projects" /></PermissionRoute>} />
         <Route path="blog" element={<PermissionRoute permission="collections.blog"><BlogListPage /></PermissionRoute>} />
         <Route path="blog/new" element={<PermissionRoute permission="collections.blog"><BlogFormPage /></PermissionRoute>} />
         <Route path="blog/:slug/edit" element={<PermissionRoute permission="collections.blog"><BlogFormPage /></PermissionRoute>} />

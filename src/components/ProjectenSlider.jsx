@@ -34,20 +34,8 @@ const defaultSlides = [
 function ProjectenSlider() {
   const { cms } = useCms();
 
-  // Use blog posts as primary source (featured first, then newest-first).
-  // Fall back to cms.projecten, then hardcoded defaults.
+  // Project slider should stay separate from blog posts.
   const slides = (() => {
-    const blog = cms.blog && cms.blog.length ? cms.blog : null;
-    if (blog) {
-      const featured = blog.filter(p => p.featured);
-      const rest = blog.filter(p => !p.featured).slice().reverse();
-      return [...featured, ...rest].map(p => ({
-        title: p.title,
-        desc: p.excerpt || p.body || "",
-        image: p.image || null,
-        slug: p.slug || p.id,
-      }));
-    }
     return cms.projecten && cms.projecten.length ? cms.projecten : defaultSlides;
   })();
   const [current, setCurrent] = useState(0);

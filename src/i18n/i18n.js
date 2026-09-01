@@ -12,6 +12,7 @@ export const LOCALIZED_ROUTE_MAP = {
   "/over-ons": { nl: "/over-ons", en: "/en/about" },
   "/diensten": { nl: "/diensten", en: "/en/services" },
   "/sectoren": { nl: "/sectoren", en: "/en/sectors" },
+  "/projecten": { nl: "/projecten", en: "/en/projects" },
   "/blog": { nl: "/blog", en: "/en/blog" },
   "/contact": { nl: "/contact", en: "/en/contact" },
   "/privacy-policy": { nl: "/privacy-policy", en: "/en/privacy-policy" },
