@@ -1,4 +1,4 @@
-﻿import { useEffect } from "react";
+import { useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import imgAbout2 from "../assets/about/about-us2.jpeg";
@@ -8,6 +8,7 @@ import imgLandscape from "../assets/over-ons2.png";
 import { useCms } from "../cms/CmsContext";
 import { useLanguage } from "../i18n/LanguageContext";
 import CtaSection from "../components/CtaSection";
+import RichTextContent, { stripHtml } from "../components/RichTextContent";
 
 const FALLBACK_IMAGES = {
   engineering: imgAbout1,
@@ -20,6 +21,7 @@ const FALLBACK_IMAGES = {
 const SERVICE_DATA = {
   engineering: {
     id: "engineering",
+    slug: "engineering",
     nr: "01",
     title: "Engineering & Ontwerp",
     subtitle: "Van eerste schets tot goedgekeurde productietekening",
@@ -65,6 +67,7 @@ const SERVICE_DATA = {
   },
   productie: {
     id: "productie",
+    slug: "productie",
     nr: "02",
     title: "Productie in eigen beheer",
     subtitle: "Volledig machinepark, gecertificeerde lassers, totale kwaliteitscontrole",
@@ -109,6 +112,7 @@ const SERVICE_DATA = {
   },
   coating: {
     id: "coating",
+    slug: "coating",
     nr: "03",
     title: "Coating & Afwerking",
     subtitle: "De juiste bescherming en uitstraling voor uw constructie",
@@ -149,6 +153,7 @@ const SERVICE_DATA = {
   },
   montage: {
     id: "montage",
+    slug: "montage",
     nr: "04",
     title: "Montage op locatie",
     subtitle: "Eigen montageploeg — van prefab transport tot veilige oplevering",
@@ -189,6 +194,7 @@ const SERVICE_DATA = {
   },
   reparatie: {
     id: "reparatie",
+    slug: "reparatie",
     nr: "05",
     title: "Reparatie & Onderhoud",
     subtitle: "Snel ter plaatse — ook voor spoedreparaties en constructief herstel",
@@ -235,9 +241,64 @@ function normalizeSlug(str) {
     .replace(/^-+|-+$/g, "");
 }
 
+function getAllServices(cms) {
+  const defaults = Object.values(SERVICE_DATA);
+  if (!cms?.diensten || cms.diensten.length === 0) {
+    return defaults;
+  }
+
+  // Map each known default service with its matching CMS item
+  const mappedDefaults = defaults.map((def) => {
+    const cmsItem = cms.diensten.find((d) => {
+      const dSlug = normalizeSlug(d.slug || d.id || d.title);
+      return dSlug === def.slug || dSlug.startsWith(def.slug) || def.slug.startsWith(dSlug);
+    });
+
+    if (!cmsItem) return def;
+
+    return {
+      ...def,
+      title: stripHtml(cmsItem.title) || def.title,
+      subtitle: stripHtml(cmsItem.subtitle) || def.subtitle,
+      intro: stripHtml(cmsItem.excerpt || cmsItem.body || cmsItem.desc || cmsItem.intro) || def.intro,
+      body: cmsItem.body || def.body || "",
+      image: cmsItem.image || def.image,
+      nr: cmsItem.nr || def.nr,
+      checklist: (cmsItem.checklist && Array.isArray(cmsItem.checklist) && cmsItem.checklist.length > 0)
+        ? cmsItem.checklist.map(stripHtml)
+        : (typeof cmsItem.checklist === "string" && cmsItem.checklist.trim()
+            ? cmsItem.checklist.split("\n").map(s => s.trim()).filter(Boolean)
+            : def.checklist),
+    };
+  });
+
+  // Append any extra services added via CMS that are not in defaults
+  const extraServices = cms.diensten
+    .filter((d) => {
+      const dSlug = normalizeSlug(d.slug || d.id || d.title);
+      return !defaults.some((def) => dSlug === def.slug || dSlug.startsWith(def.slug) || def.slug.startsWith(dSlug));
+    })
+    .map((cmsItem, idx) => ({
+      slug: normalizeSlug(cmsItem.slug || cmsItem.id || cmsItem.title),
+      id: normalizeSlug(cmsItem.slug || cmsItem.id || cmsItem.title),
+      nr: cmsItem.nr || String(defaults.length + idx + 1).padStart(2, "0"),
+      title: stripHtml(cmsItem.title),
+      subtitle: stripHtml(cmsItem.subtitle),
+      intro: stripHtml(cmsItem.excerpt || cmsItem.body || cmsItem.desc || cmsItem.intro),
+      body: cmsItem.body || "",
+      image: cmsItem.image,
+      checklist: typeof cmsItem.checklist === "string"
+        ? cmsItem.checklist.split("\n").map(s => s.trim()).filter(Boolean)
+        : (Array.isArray(cmsItem.checklist) ? cmsItem.checklist.map(stripHtml) : []),
+      sections: [],
+    }));
+
+  return [...mappedDefaults, ...extraServices];
+}
+
 function DienstHero({ dienst }) {
   const { localizePath } = useLanguage();
-  const image = dienst.image || FALLBACK_IMAGES[dienst.id] || imgAbout1;
+  const image = dienst.image || FALLBACK_IMAGES[dienst.slug || dienst.id] || imgAbout1;
 
   return (
     <section
@@ -267,7 +328,7 @@ function DienstHero({ dienst }) {
         style={{
           position: "absolute",
           inset: 0,
-          background: "linear-gradient(90deg, rgba(20,22,22,0.96) 0%, rgba(20,22,22,0.88) 45%, rgba(20,22,22,0.6) 80%, rgba(20,22,22,0.3) 100%)"
+          background: "linear-gradient(90deg, rgba(11,19,30,0.96) 0%, rgba(11,19,30,0.90) 45%, rgba(11,19,30,0.65) 80%, rgba(11,19,30,0.3) 100%)"
         }}
       />
 
@@ -288,14 +349,15 @@ function DienstHero({ dienst }) {
           <span
             style={{
               background: "#E31B23",
-              color: "#0B131E",
+              color: "#FFFFFF",
               fontFamily: "Arial Black, Arial, sans-serif",
               fontWeight: 900,
               fontSize: "11px",
               letterSpacing: "1px",
               textTransform: "uppercase",
               padding: "4px 12px",
-              display: "inline-block"
+              display: "inline-block",
+              borderRadius: "2px"
             }}
           >
             {dienst.nr || "01"} — DIENST
@@ -334,8 +396,9 @@ function DienstHero({ dienst }) {
   );
 }
 
-function DienstBody({ dienst, allDiensten = [] }) {
+function DienstBody({ dienst, allServices = [] }) {
   const { localizePath } = useLanguage();
+  const hasCustomBody = Boolean(dienst.body && dienst.body.trim().length > 0);
   const sections = dienst.sections || [];
 
   return (
@@ -352,6 +415,45 @@ function DienstBody({ dienst, allDiensten = [] }) {
           border: 1px solid #EAEAEA;
           padding: 48px;
           border-radius: 2px;
+        }
+        .dienst-detail-article h2 {
+          font-family: var(--fw-website-heading-font, 'Arial Black', sans-serif);
+          font-weight: 900;
+          font-size: clamp(17px, 2vw, 22px);
+          text-transform: uppercase;
+          letter-spacing: -0.2px;
+          color: #111111;
+          margin: 32px 0 14px 0;
+          line-height: 1.25;
+        }
+        .dienst-detail-article p {
+          color: #555555;
+          font-size: 15px;
+          line-height: 1.75;
+          margin: 0 0 16px 0;
+        }
+        .dienst-detail-article ul {
+          margin: 12px 0 20px 0;
+          padding-left: 20px;
+          color: #555555;
+          font-size: 14.5px;
+          line-height: 1.6;
+        }
+        .dienst-detail-article li {
+          margin-bottom: 8px;
+        }
+        .dienst-detail-article blockquote {
+          background: #0B131E;
+          border-left: 4px solid #E31B23;
+          margin: 28px 0;
+          padding: 24px 28px;
+          font-family: var(--fw-website-heading-font, 'Arial Black', sans-serif);
+          font-weight: 900;
+          font-size: clamp(14px, 1.5vw, 17px);
+          color: #FFFFFF;
+          line-height: 1.45;
+          font-style: italic;
+          text-transform: uppercase;
         }
         @media (max-width: 900px) {
           .dienst-detail-layout {
@@ -383,64 +485,37 @@ function DienstBody({ dienst, allDiensten = [] }) {
             </div>
           )}
 
-          {/* Sections */}
-          {sections.map((sec, i) => (
-            <div key={i} style={{ marginBottom: "28px" }}>
-              {sec.title && (
-                <h2
-                  style={{
-                    fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
-                    fontWeight: 900,
-                    fontSize: "clamp(17px, 2vw, 22px)",
-                    textTransform: "uppercase",
-                    letterSpacing: "-0.2px",
-                    color: "#111111",
-                    margin: "32px 0 14px 0",
-                    lineHeight: 1.25
-                  }}
-                >
-                  {sec.title}
-                </h2>
-              )}
+          {/* Dynamic Rich Text Body from CMS */}
+          {hasCustomBody ? (
+            <RichTextContent content={dienst.body} />
+          ) : (
+            sections.map((sec, i) => (
+              <div key={i} style={{ marginBottom: "28px" }}>
+                {sec.title && (
+                  <h2>{sec.title}</h2>
+                )}
 
-              {sec.text && (
-                <p style={{ color: "#555555", fontSize: "15px", lineHeight: 1.75, margin: "0 0 16px 0" }}>
-                  {sec.text}
-                </p>
-              )}
+                {sec.text && (
+                  <p>{stripHtml(sec.text)}</p>
+                )}
 
-              {sec.bullets && (
-                <ul style={{ margin: "12px 0 20px 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" }}>
-                  {sec.bullets.map((b, j) => (
-                    <li key={j} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#555555", fontSize: "14.5px", lineHeight: 1.6 }}>
-                      <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1.4, flexShrink: 0 }}>✓</span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                {sec.bullets && (
+                  <ul style={{ margin: "12px 0 20px 0", padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "10px" }}>
+                    {sec.bullets.map((b, j) => (
+                      <li key={j} style={{ display: "flex", alignItems: "flex-start", gap: "10px", color: "#555555", fontSize: "14.5px", lineHeight: 1.6 }}>
+                        <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1.4, flexShrink: 0 }}>✓</span>
+                        <span>{stripHtml(b)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-              {sec.quote && (
-                <blockquote
-                  style={{
-                    background: "#0B131E",
-                    borderLeft: "4px solid #E31B23",
-                    margin: "28px 0",
-                    padding: "24px 28px",
-                    fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)",
-                    fontWeight: 900,
-                    fontSize: "clamp(14px, 1.5vw, 17px)",
-                    color: "#FFFFFF",
-                    lineHeight: 1.45,
-                    fontStyle: "italic",
-                    textTransform: "uppercase"
-                  }}
-                >
-                  "{sec.quote}"
-                </blockquote>
-              )}
-            </div>
-          ))}
+                {sec.quote && (
+                  <blockquote>"{sec.quote}"</blockquote>
+                )}
+              </div>
+            ))
+          )}
 
           {/* Tags */}
           {dienst.tags && (
@@ -490,15 +565,15 @@ function DienstBody({ dienst, allDiensten = [] }) {
         </article>
 
         {/* Sidebar */}
-        <Sidebar dienst={dienst} allDiensten={allDiensten} />
+        <Sidebar dienst={dienst} allServices={allServices} />
       </div>
     </section>
   );
 }
 
-function Sidebar({ dienst, allDiensten = [] }) {
+function Sidebar({ dienst, allServices = [] }) {
   const { localizePath } = useLanguage();
-  const others = Object.values(SERVICE_DATA).filter((d) => d.id !== dienst.id);
+  const others = allServices.filter((d) => (d.slug || d.id) !== (dienst.slug || dienst.id));
   const checklist = dienst.checklist || [];
 
   return (
@@ -523,7 +598,7 @@ function Sidebar({ dienst, allDiensten = [] }) {
             {checklist.map((item, i) => (
               <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
                 <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1 }}>✓</span>
-                <span style={{ color: "#DDDDDD", fontSize: "13px", lineHeight: 1.5 }}>{item}</span>
+                <span style={{ color: "#DDDDDD", fontSize: "13px", lineHeight: 1.5 }}>{stripHtml(item)}</span>
               </div>
             ))}
           </div>
@@ -568,7 +643,7 @@ function Sidebar({ dienst, allDiensten = [] }) {
           NEEM CONTACT OP
         </Link>
         <a
-          href="tel:+31165205601"
+          href="tel:+31620875037"
           style={{
             display: "block",
             textAlign: "center",
@@ -579,7 +654,7 @@ function Sidebar({ dienst, allDiensten = [] }) {
             textDecoration: "none"
           }}
         >
-          +31 (0)165 205 601
+          +31 (6) 20 87 50 37
         </a>
       </div>
 
@@ -603,8 +678,8 @@ function Sidebar({ dienst, allDiensten = [] }) {
         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           {others.map((d, i) => (
             <Link
-              key={d.id || i}
-              to={localizePath(`/diensten/${d.id}`)}
+              key={d.slug || d.id || i}
+              to={localizePath(`/diensten/${d.slug || d.id}`)}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -638,9 +713,9 @@ function Sidebar({ dienst, allDiensten = [] }) {
   );
 }
 
-function MeerDiensten({ currentId }) {
+function MeerDiensten({ currentSlug, allServices = [] }) {
   const { localizePath } = useLanguage();
-  const related = Object.values(SERVICE_DATA).filter((d) => d.id !== currentId).slice(0, 3);
+  const related = allServices.filter((d) => (d.slug || d.id) !== currentSlug).slice(0, 3);
 
   return (
     <section style={{ background: "#0B131E", padding: "70px 0", color: "#FFFFFF" }}>
@@ -668,8 +743,8 @@ function MeerDiensten({ currentId }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "24px" }}>
           {related.map((d, idx) => (
             <Link
-              key={d.id || idx}
-              to={localizePath(`/diensten/${d.id}`)}
+              key={d.slug || d.id || idx}
+              to={localizePath(`/diensten/${d.slug || d.id}`)}
               style={{
                 textDecoration: "none",
                 background: "#111C2A",
@@ -679,14 +754,14 @@ function MeerDiensten({ currentId }) {
             >
               <div style={{ overflow: "hidden", height: "170px" }}>
                 <img
-                  src={d.image || FALLBACK_IMAGES[d.id] || imgAbout1}
+                  src={d.image || FALLBACK_IMAGES[d.slug || d.id] || imgAbout1}
                   alt={d.title}
                   style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 />
               </div>
               <div style={{ padding: "20px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span style={{ background: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#0B131E", padding: "3px 8px" }}>
+                  <span style={{ background: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "9px", letterSpacing: "1px", textTransform: "uppercase", color: "#FFFFFF", padding: "3px 8px", borderRadius: "2px" }}>
                     {d.nr || "01"}
                   </span>
                 </div>
@@ -710,15 +785,16 @@ function MeerDiensten({ currentId }) {
 
 export default function DienstDetailPage() {
   const { slug } = useParams();
+  const { cms } = useCms();
   const navigate = useNavigate();
   const { localizePath } = useLanguage();
 
   const normalized = normalizeSlug(slug);
-  const matchedKey = Object.keys(SERVICE_DATA).find(
-    (k) => k === normalized || normalized.includes(k) || k.includes(normalized)
-  );
+  const allServices = getAllServices(cms);
 
-  const dienst = SERVICE_DATA[matchedKey] || SERVICE_DATA.engineering;
+  const dienst = allServices.find(
+    (d) => normalizeSlug(d.slug || d.id) === normalized || normalizeSlug(d.title).includes(normalized) || normalized.includes(normalizeSlug(d.slug || d.id))
+  ) || allServices[0];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -729,8 +805,8 @@ export default function DienstDetailPage() {
   return (
     <>
       <DienstHero dienst={dienst} />
-      <DienstBody dienst={dienst} />
-      <MeerDiensten currentId={dienst.id} />
+      <DienstBody dienst={dienst} allServices={allServices} />
+      <MeerDiensten currentSlug={dienst.slug || dienst.id} allServices={allServices} />
       <CtaSection />
     </>
   );

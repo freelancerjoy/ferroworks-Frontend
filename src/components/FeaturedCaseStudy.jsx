@@ -1,3 +1,4 @@
+import RichTextContent, { stripHtml } from "./RichTextContent";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
@@ -67,7 +68,7 @@ function FeaturedCaseStudy() {
 
   const currentProject = projects[currentIndex] || projects[0];
   const currentImage = currentProject.image || PROJECT_IMAGES[currentIndex % PROJECT_IMAGES.length];
-  const desc = cleanText(currentProject.excerpt || currentProject.body || currentProject.desc);
+  const desc = stripHtml(currentProject.excerpt || currentProject.body || currentProject.desc);
 
   return (
     <section

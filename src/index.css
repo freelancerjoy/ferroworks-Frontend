@@ -600,3 +600,52 @@ li {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* Rich Text Content Formatting */
+.rich-text-content {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.rich-text-content p {
+  margin: 0 0 0.65em 0;
+  line-height: inherit;
+  color: inherit;
+}
+.rich-text-content p:last-child {
+  margin-bottom: 0;
+}
+.rich-text-content div {
+  line-height: inherit;
+  color: inherit;
+}
+.rich-text-content ul {
+  margin: 0.5em 0;
+  padding-left: 1.25em;
+  list-style-type: disc;
+  color: inherit;
+}
+.rich-text-content ol {
+  margin: 0.5em 0;
+  padding-left: 1.25em;
+  list-style-type: decimal;
+  color: inherit;
+}
+.rich-text-content li {
+  margin-bottom: 0.35em;
+  line-height: inherit;
+  color: inherit;
+}
+.rich-text-content strong,
+.rich-text-content b {
+  font-weight: 700;
+  color: inherit;
+}
+.rich-text-content em,
+.rich-text-content i {
+  font-style: italic;
+}
+.rich-text-content a {
+  color: #E31B23;
+  text-decoration: underline;
+}

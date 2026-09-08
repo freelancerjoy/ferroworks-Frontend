@@ -68,8 +68,8 @@ function ContactMain() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
-  const tel = site.tel || c.tel || "+31 (0)165 205 601";
-  const email = site.email || c.email || "info@ferroworks.nl";
+  const tel = site.tel || c.tel || "+31 (6) 20 87 50 37";
+  const email = site.email || c.email || "info@ferro.works";
   const adres = site.adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
   const openingstijden = c.openingstijden
     ? c.openingstijden.split("\n").map(line => { const parts = line.split(":"); const time = parts.slice(1).join(":").trim(); return [parts[0].trim(), time]; }).filter(p => p[0])
@@ -391,8 +391,8 @@ function ContactStrip() {
   const { t } = useLanguage();
   const c = cms.contact || {};
   const site = cms.site || {};
-  const tel = site.tel || c.tel || "+31 (0)165 205 601";
-  const email = site.email || c.email || "info@ferroworks.nl";
+  const tel = site.tel || c.tel || "+31 (6) 20 87 50 37";
+  const email = site.email || c.email || "info@ferro.works";
   const adres = site.adres || c.adres || "Rijneveld 83a\n2771 XW Boskoop, Netherlands";
   const items = [
     {

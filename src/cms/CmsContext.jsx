@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+﻿import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { isLocalizationEnabled, localizeCmsContent } from "../i18n/content-localization.js";
 import { api } from "../api/client";
@@ -7,65 +7,75 @@ import { DEFAULT_CMS } from "./defaultContent";
 import { resolveCmsMedia } from "../utils/media";
 
 export const CmsContext = createContext(null);
+const CMS_CACHE_KEY = "ferroworks_cms_cache_v2";
 
-function deepMerge(defaults, saved) {
-  const result = { ...defaults };
-  for (const key of Object.keys(saved || {})) {
-    if (
-      key in defaults &&
-      typeof defaults[key] === "object" &&
-      defaults[key] !== null &&
-      !Array.isArray(defaults[key]) &&
-      typeof saved[key] === "object" &&
-      saved[key] !== null &&
-      !Array.isArray(saved[key])
-    ) {
-      result[key] = deepMerge(defaults[key], saved[key]);
-    } else {
-      result[key] = saved[key];
-    }
+function getInitialCms(initialCms) {
+  if (initialCms) return resolveCmsMedia(initialCms);
+  if (typeof window !== "undefined") {
+    try {
+      const cached = localStorage.getItem(CMS_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+          return resolveCmsMedia(parsed);
+        }
+      }
+    } catch (_) {}
   }
-  return result;
+  return null;
 }
 
 export function CmsProvider({ children, initialCms = null }) {
   const { language } = useLanguage();
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const [rawCms, setRawCms] = useState(() =>
-    initialCms ? resolveCmsMedia(initialCms) : resolveCmsMedia(DEFAULT_CMS)
-  );
-  const [loading, setLoading] = useState(!initialCms);
+  const [rawCms, setRawCms] = useState(() => getInitialCms(initialCms));
+  const [loading, setLoading] = useState(!initialCms && !getInitialCms(initialCms));
   const [error, setError] = useState("");
 
   const refreshCms = async () => {
-    setLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
     try {
       const data = await api.getCms({ signal: controller.signal });
       clearTimeout(timeoutId);
-      setRawCms(resolveCmsMedia(data || DEFAULT_CMS));
+      if (data && typeof data === "object") {
+        const resolved = resolveCmsMedia(data);
+        setRawCms(resolved);
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(data));
+          } catch (_) {}
+        }
+      } else {
+        setRawCms(resolveCmsMedia(DEFAULT_CMS));
+      }
       setError("");
     } catch (err) {
       clearTimeout(timeoutId);
-      setRawCms(resolveCmsMedia(DEFAULT_CMS));
-      setError(err.name === "AbortError" ? "Server niet bereikbaar — standaardinhoud wordt getoond." : (err.message || "Kon CMS data niet laden."));
+      setRawCms((prev) => prev || resolveCmsMedia(DEFAULT_CMS));
+      setError(err.name === "AbortError" ? "Server niet bereikbaar." : (err.message || "Kon CMS data niet laden."));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (!initialCms) {
-      refreshCms();
-    }
+    refreshCms();
   }, [initialCms]);
 
   const updateCms = async (key, value) => {
     try {
       await api.updateSection(key, value);
-      setRawCms((prev) => resolveCmsMedia({ ...prev, [key]: value }));
+      setRawCms((prev) => {
+        const next = resolveCmsMedia({ ...prev, [key]: value });
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(next));
+          } catch (_) {}
+        }
+        return next;
+      });
       setError("");
       return true;
     } catch (err) {
@@ -75,6 +85,12 @@ export function CmsProvider({ children, initialCms = null }) {
   };
 
   const resetCms = async () => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.removeItem(CMS_CACHE_KEY);
+      } catch (_) {}
+    }
+    setLoading(true);
     await refreshCms();
   };
 

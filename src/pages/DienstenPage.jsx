@@ -1,3 +1,4 @@
+import RichTextContent, { stripHtml } from "../components/RichTextContent";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
@@ -165,7 +166,7 @@ function DienstenPage() {
                     </div>
                   )}
                   <p style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.65, marginBottom: "20px" }}>
-                    {svc.excerpt || svc.body}
+                    {stripHtml(svc.excerpt || svc.body || svc.desc || svc.intro)}
                   </p>
 
                   {bullets.length > 0 && (

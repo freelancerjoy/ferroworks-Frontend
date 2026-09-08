@@ -1,3 +1,4 @@
+﻿import RichTextContent, { stripHtml } from "../components/RichTextContent";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
@@ -155,7 +156,7 @@ function SectorenPage() {
                     SECTOR
                   </div>
                   <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(20px, 2.5vw, 30px)", color: "#111111", textTransform: "uppercase", margin: "0 0 8px 0", lineHeight: 1.2 }}>
-                    {sector.naam || sector.name}
+                    {sector.naam || sector.name || sector.title}
                   </h2>
                   {sector.tagline && (
                     <div style={{ color: "#888888", fontStyle: "italic", fontSize: "14px", marginBottom: "14px" }}>
@@ -163,7 +164,7 @@ function SectorenPage() {
                     </div>
                   )}
                   <p style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.65, marginBottom: "20px" }}>
-                    {sector.intro || sector.description}
+                    {stripHtml(sector.intro || sector.description || sector.desc || sector.excerpt || sector.body)}
                   </p>
 
                   {bullets.length > 0 && (
@@ -171,7 +172,7 @@ function SectorenPage() {
                       {bullets.map((b, i) => (
                         <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
                           <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1.3 }}>✓</span>
-                          <span>{b}</span>
+                          <span>{stripHtml(b)}</span>
                         </li>
                       ))}
                     </ul>
@@ -182,7 +183,7 @@ function SectorenPage() {
                       to={localizePath("/projecten")}
                       style={{ color: "#E31B23", textDecoration: "none", borderBottom: "2px solid #E31B23", paddingBottom: "2px" }}
                     >
-                      Bekijk {sector.naam || sector.name} projecten &rarr;
+                      Bekijk {sector.naam || sector.name || "sector"} projecten &rarr;
                     </Link>
                     <Link
                       to={localizePath("/diensten")}
@@ -215,7 +216,7 @@ function SectorenPage() {
               NEEM CONTACT OP
             </Link>
             <a
-              href="tel:+310165205617"
+              href="tel:+31620875037"
               style={{ padding: "14px 28px", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", letterSpacing: "1px", borderRadius: "40px", background: "transparent", color: "#FFFFFF", border: "1.5px solid rgba(255,255,255,0.4)", textDecoration: "none", display: "inline-block" }}
             >
               BEL ONS DIRECT

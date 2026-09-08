@@ -1,3 +1,4 @@
+import RichTextContent, { stripHtml } from "../components/RichTextContent";
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -232,7 +233,7 @@ function ProjectenPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8" style={{ display: "flex", flexDirection: "column", gap: "48px" }}>
           {filtered.map((proj, idx) => {
             const imgSrc = proj.image || PROJECT_IMAGES[idx % PROJECT_IMAGES.length];
-            const desc = cleanText(proj.excerpt || proj.body);
+            const desc = stripHtml(proj.excerpt || proj.body || proj.desc);
 
             return (
               <div

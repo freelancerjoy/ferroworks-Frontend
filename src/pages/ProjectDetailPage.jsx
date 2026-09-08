@@ -1,3 +1,4 @@
+import RichTextContent from "../components/RichTextContent";
 ﻿import { Link, useParams, Navigate } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -152,7 +153,7 @@ export default function ProjectDetailPage() {
                 fontFamily: "Georgia, serif"
               }}
             >
-              {project.excerpt || bodyText.slice(0, 260) + "..."}
+              <RichTextContent content={project.excerpt || bodyText.slice(0, 260) + "..."} />
             </div>
 
             {/* Section 1: Het Vraagstuk */}
@@ -171,9 +172,7 @@ export default function ProjectDetailPage() {
             <p style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.7, margin: "0 0 20px 0" }}>
               Voor dit project in {project.regio || "de regio Zuid-Holland"} werd FerroWorks ingeschakeld voor het ontwerpen, produceren en monteren van een op maat gemaakte constructie. De opdrachtgever zocht een betrouwbare partner die niet alleen het las- en montagewerk kon verzorgen, maar ook constructief kon meedenken over materiaalkeuzes, haalbaarheid en onderhoud op lange termijn.
             </p>
-            <p style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.7, margin: "0 0 24px 0" }}>
-              {bodyText}
-            </p>
+            <RichTextContent content={project.body || project.excerpt || project.desc} style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.7, margin: "0 0 24px 0" }} as="div" />
 
             {/* Project Specs Box */}
             <div

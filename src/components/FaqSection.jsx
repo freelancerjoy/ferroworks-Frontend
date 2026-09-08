@@ -1,3 +1,5 @@
+import { stripHtml } from "./RichTextContent";
+import RichTextContent from "./RichTextContent";
 import { useState } from "react";
 import { useCms } from "../cms/CmsContext";
 
@@ -127,7 +129,7 @@ function FaqSection() {
                 </div>
 
                 <p style={{ color: "#666666", fontSize: "13.5px", lineHeight: 1.6, margin: "0 0 14px 0", maxWidth: "880px" }}>
-                  {faq.a}
+                  {stripHtml(faq.a)}
                 </p>
 
                 {isOpen && faq.details && faq.details.length > 0 && (
@@ -146,7 +148,7 @@ function FaqSection() {
                     <ul style={{ margin: 0, paddingLeft: "18px", color: "#555555", fontSize: "13px", lineHeight: 1.7 }}>
                       {faq.details.map((item, dIdx) => (
                         <li key={dIdx} style={{ marginBottom: "4px" }}>
-                          {item}
+                          {stripHtml(item)}
                         </li>
                       ))}
                     </ul>

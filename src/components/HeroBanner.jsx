@@ -67,19 +67,43 @@ function HeroBanner() {
             maxWidth: "750px"
           }}
         >
-          {hero.line1 ? (
-            <>
-              {hero.line1}<br />
-              {hero.line2 && <>{hero.line2}</>}
-            </>
-          ) : (
-            <>
-              VORMGEVERS IN<br />
-              METAAL.<br />
-              VAN ONTWERP<br />
-              TOT <span style={{ color: "#E31B23" }}>MONTAGE</span>
-            </>
-          )}
+          {(() => {
+            const highlightMontage = (text) => {
+              if (!text) return null;
+              if (typeof text !== "string") return text;
+              const parts = text.split(/(MONTAGE\.?)/gi);
+              return parts.map((part, i) =>
+                /MONTAGE\.?/i.test(part) ? (
+                  <span key={i} style={{ color: "#E31B23" }}>
+                    {part}
+                  </span>
+                ) : (
+                  part
+                )
+              );
+            };
+
+            if (hero.line1) {
+              return (
+                <>
+                  {highlightMontage(hero.line1)}
+                  {hero.line2 && (
+                    <>
+                      <br />
+                      {highlightMontage(hero.line2)}
+                    </>
+                  )}
+                </>
+              );
+            }
+
+            return (
+              <>
+                VORMGEVERS IN METAAL.<br />
+                VAN ONTWERP TOT <span style={{ color: "#E31B23" }}>MONTAGE.</span>
+              </>
+            );
+          })()}
         </h1>
 
         <p

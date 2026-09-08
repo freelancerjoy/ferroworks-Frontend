@@ -13,6 +13,7 @@ import TestimonialsSection from './components/TestimonialsSection'
 import FeaturedCaseStudy from './components/FeaturedCaseStudy'
 import FaqSection from './components/FaqSection'
 import CtaSection from './components/CtaSection'
+import ClientLogosSection from './components/ClientLogosSection'
 import Footer from './components/Footer'
 import OverOnsPage from './pages/OverOnsPage'
 import ContactPage from './pages/ContactPage'
@@ -50,6 +51,7 @@ function HomePage() {
   return (
     <>
       <HeroBanner />
+      <ClientLogosSection />
       <WatFernaSection />
       <StatsSection />
       <OnzeSectorenSection />
@@ -205,9 +207,11 @@ function PageLoadingSkeleton() {
 }
 
 function AppContent() {
-  const { loading, cms } = useCms()
+  const { loading, rawCms } = useCms()
+  const location = useLocation()
+  const isAdminRoute = location.pathname.startsWith('/admin')
 
-  if (loading && (!cms || Object.keys(cms).length === 0)) {
+  if (loading && !rawCms && !isAdminRoute) {
     return <PageLoadingSkeleton />
   }
 

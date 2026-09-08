@@ -18,7 +18,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t, language, setLanguage, supportedLanguages, localizePath } = useLanguage();
   const { cms } = useCms();
-  const phone = cms.site?.tel || "+31 (0)165 205 617";
+  const phone = cms.site?.tel || "+31 (6) 20 87 50 37";
   const localizationEnabled = isLocalizationEnabled(cms.websiteSettings || {});
   const visibleLanguages = supportedLanguages.filter((item) => getActiveLocales(cms.websiteSettings || {}).includes(item.code));
 

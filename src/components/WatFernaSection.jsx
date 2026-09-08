@@ -1,3 +1,5 @@
+import { stripHtml } from "./RichTextContent";
+import RichTextContent from "./RichTextContent";
 import { useCms } from "../cms/CmsContext";
 
 const defaultItems = [
@@ -46,7 +48,7 @@ function WatFernaSection() {
                 {item.title}
               </h3>
               <p style={{ color: "#666666", fontSize: "13.5px", lineHeight: 1.6, margin: 0 }}>
-                {item.desc || item.text}
+                {stripHtml(item.desc || item.text)}
               </p>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
+import { stripHtml } from "./RichTextContent";
 
 const defaultSectors = [
   {
@@ -30,23 +31,23 @@ function OnzeSectorenSection() {
   const { cms } = useCms();
   const rawSectors = cms.sectoren && cms.sectoren.length > 0 ? cms.sectoren : defaultSectors;
   const sectors = rawSectors.map(s => ({
-    title: s.title || s.name || s.naam,
-    desc: s.desc || s.excerpt || s.description || s.subtitle || s.intro,
+    title: stripHtml(s.title || s.name || s.naam),
+    desc: stripHtml(s.desc || s.excerpt || s.description || s.subtitle || s.intro),
     to: s.to || "/sectoren"
   }));
 
   return (
-    <section style={{ background: "#FFFFFF", padding: "80px 0" }}>
+    <section style={{ background: "#0B131E", padding: "80px 0" }}>
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div style={{ marginBottom: "36px" }}>
-          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
-            {cms.sectorenHighlight?.eyebrow || "Sectoren"}
+          <div style={{ color: "white", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
+            {stripHtml(cms.sectorenHighlight?.eyebrow || "Sectoren")}
           </div>
-          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0 }}>
-            {cms.sectorenHighlight?.title || "ONZE SECTOREN"}
+          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "white", textTransform: "uppercase", margin: 0 }}>
+            {stripHtml(cms.sectorenHighlight?.title || "ONZE SECTOREN")}
           </h2>
           <p style={{ color: "#666666", fontSize: "14.5px", lineHeight: 1.6, margin: "12px 0 0 0", maxWidth: "780px" }}>
-            {cms.sectorenHighlight?.subtitle || "Vier sectoren, één manier van werken: vooraf doordacht, zodat het resultaat overeenkomt met wat is afgesproken."}
+            {stripHtml(cms.sectorenHighlight?.subtitle || "Vier sectoren, één manier van werken: vooraf doordacht, zodat het resultaat overeenkomt met wat is afgesproken.")}
           </p>
         </div>
 
@@ -89,7 +90,7 @@ function OnzeSectorenSection() {
                     gap: "4px"
                   }}
                 >
-                  {cms.sectorenHighlight?.cardCtaLabel || "Lees meer"} &rarr;
+                  {stripHtml(cms.sectorenHighlight?.cardCtaLabel || "Lees meer")} &rarr;
                 </Link>
               </div>
             </div>
