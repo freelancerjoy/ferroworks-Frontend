@@ -212,6 +212,21 @@ export default function RouteSeo() {
     const organizationName = global.organizationName || site.naam || "FerroWorks";
     const structuredData = [];
 
+    const dutchAreas = [
+      "Boskoop",
+      "Alphen aan den Rijn",
+      "Gouda",
+      "Waddinxveen",
+      "Zoetermeer",
+      "Rotterdam",
+      "Den Haag",
+      "Amsterdam",
+      "Zuid-Holland",
+      "Utrecht",
+      "Noord-Holland",
+      "Nederland"
+    ];
+
     if (path === "/") {
       structuredData.push({
         "@context": "https://schema.org",
@@ -222,7 +237,13 @@ export default function RouteSeo() {
         email: site.email || undefined,
         telephone: site.tel || undefined,
         address: buildAddressSchema(site.adres),
-        areaServed: ["Netherlands", "Belgium"],
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 52.0766,
+          longitude: 4.6592,
+        },
+        hasMap: "https://www.google.com/maps?q=Rijneveld+83a,+2771+XW+Boskoop,+Netherlands",
+        areaServed: dutchAreas,
         knowsAbout: [
           "custom metalwork",
           "steel construction",
@@ -257,7 +278,13 @@ export default function RouteSeo() {
         email: site.email || undefined,
         telephone: site.tel || undefined,
         address: buildAddressSchema(site.adres),
-        areaServed: ["Netherlands", "Belgium"],
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 52.0766,
+          longitude: 4.6592,
+        },
+        hasMap: "https://www.google.com/maps?q=Rijneveld+83a,+2771+XW+Boskoop,+Netherlands",
+        areaServed: dutchAreas,
         openingHours: ["Mo-Fr 07:30-17:00"],
         sameAs: [site.linkedin, site.instagram, site.facebook].map(normalizeSameAs).filter(Boolean),
       });
@@ -287,7 +314,7 @@ export default function RouteSeo() {
         url: canonical,
         image: ogImage || undefined,
         serviceType: schemaType === "Service" ? title.replace(/\s\|\s.*$/, "") : undefined,
-        areaServed: schemaType === "Service" ? ["Netherlands", "Belgium"] : undefined,
+        areaServed: schemaType === "Service" ? dutchAreas : undefined,
         provider: schemaType === "Service" ? { "@type": "LocalBusiness", name: organizationName, url: siteUrl } : undefined,
         publisher: schemaType === "Article" ? { "@type": "Organization", name: organizationName } : undefined,
       };
@@ -309,6 +336,10 @@ export default function RouteSeo() {
     upsertMeta("description", description);
     upsertMeta("keywords", override.focusKeyword || "");
     upsertMeta("robots", robots);
+    upsertMeta("geo.region", "NL-ZH");
+    upsertMeta("geo.placename", "Boskoop");
+    upsertMeta("geo.position", "52.0766;4.6592");
+    upsertMeta("ICBM", "52.0766, 4.6592");
     upsertMeta("google-site-verification", global.googleVerification || "");
     upsertMeta("msvalidate.01", global.bingVerification || "");
     upsertMeta("og:title", socialTitle, true);

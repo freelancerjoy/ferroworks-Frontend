@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useCms } from "../cms/CmsContext";
 import { useLanguage } from "../i18n/LanguageContext";
 import { getProjects, PROJECT_IMAGES } from "../pages/ProjectenPage";
+import { resolveMediaUrl } from "../utils/media";
 
 function cleanText(val) {
   return String(val || "")
@@ -12,6 +13,33 @@ function cleanText(val) {
     .trim();
 }
 
+export const fallbackProjects = [
+  {
+    title: "Maatwerk meetbuizen voor een vloeistoftank",
+    category: "INDUSTRIE",
+    slug: "meetbuizen-vloeistoftank",
+    excerpt: "Voor deze klant produceerden we maatwerk meetbuizen op basis van de specifieke eisen van de tankinstallatie — inclusief materiaalkeuze en toleranties."
+  },
+  {
+    title: "Hekwerk Amsterdam De Pijp — RVS balustrade",
+    category: "HEKWERKEN",
+    slug: "hekwerk-amsterdam",
+    excerpt: "Voor dit project in Amsterdam De Pijp realiseerde FerroWorks een RVS hekwerk op maat. Duurzaam, stijlvol en volledig onderhoudsarm."
+  },
+  {
+    title: "Stalen balkonconstructie Zoeterwoude-Dorp",
+    category: "BALKONS",
+    slug: "balkon-zoeterwoude",
+    excerpt: "Prefab stalen balkonconstructie met tab-slot verbindingen, volledig verzorgd van 3D-engineering tot montage op locatie."
+  },
+  {
+    title: "Stalen buitentrap Schiedam met houten treden",
+    category: "TRAPPEN",
+    slug: "trap-schiedam",
+    excerpt: "Robuuste stalen buitentrap uitgevoerd met FSC-gecertificeerde houten treden voor een moderne tuinrenovatie. Voor de klant betekende dit: geen verrassingen tijdens montage, en een trap die precies op tijd klaar was voor de volgende bouwfase."
+  }
+];
+
 function FeaturedCaseStudy() {
   const { cms } = useCms();
   const { localizePath } = useLanguage();
@@ -19,35 +47,10 @@ function FeaturedCaseStudy() {
   const [isPaused, setIsPaused] = useState(false);
 
   const allProjects = getProjects(cms);
-
-  const fallbackProjects = [
-    {
-      title: "Maatwerk meetbuizen voor een vloeistoftank",
-      category: "INDUSTRIE",
-      slug: "meetbuizen-vloeistoftank",
-      excerpt: "Voor deze klant produceerden we maatwerk meetbuizen op basis van de specifieke eisen van de tankinstallatie — inclusief materiaalkeuze en toleranties."
-    },
-    {
-      title: "Hekwerk Amsterdam De Pijp — RVS balustrade",
-      category: "HEKWERKEN",
-      slug: "hekwerk-amsterdam",
-      excerpt: "Voor dit project in Amsterdam De Pijp realiseerde FerroWorks een RVS hekwerk op maat. Duurzaam, stijlvol en volledig onderhoudsarm."
-    },
-    {
-      title: "Stalen balkonconstructie Zoeterwoude-Dorp",
-      category: "BALKONS",
-      slug: "balkon-zoeterwoude",
-      excerpt: "Prefab stalen balkonconstructie met tab-slot verbindingen, volledig verzorgd van 3D-engineering tot montage op locatie."
-    },
-    {
-      title: "Stalen buitentrap Schiedam met houten treden",
-      category: "TRAPPEN",
-      slug: "trap-schiedam",
-      excerpt: "Robuuste stalen buitentrap uitgevoerd met FSC-gecertificeerde houten treden voor een moderne tuinrenovatie. Voor de klant betekende dit: geen verrassingen tijdens montage, en een trap die precies op tijd klaar was voor de volgende bouwfase."
-    }
-  ];
-
-  const projects = allProjects && allProjects.length > 0 ? allProjects : fallbackProjects;
+  const featuredItems = cms.featuredCaseStudy?.items;
+  const projects = (Array.isArray(featuredItems) && featuredItems.length > 0)
+    ? featuredItems
+    : (allProjects && allProjects.length > 0 ? allProjects : fallbackProjects);
   const total = projects.length;
 
   const nextSlide = () => {
@@ -66,8 +69,9 @@ function FeaturedCaseStudy() {
     return () => clearInterval(interval);
   }, [isPaused, total]);
 
-  const currentProject = projects[currentIndex] || projects[0];
-  const currentImage = currentProject.image || PROJECT_IMAGES[currentIndex % PROJECT_IMAGES.length];
+  const currentProject = projects[currentIndex] || projects[0] || {};
+  const rawImage = currentProject.image || PROJECT_IMAGES[currentIndex % PROJECT_IMAGES.length];
+  const currentImage = resolveMediaUrl(rawImage);
   const desc = stripHtml(currentProject.excerpt || currentProject.body || currentProject.desc);
 
   return (
@@ -130,10 +134,10 @@ function FeaturedCaseStudy() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "18px", flexWrap: "wrap", gap: "16px" }}>
           <div>
             <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "6px" }}>
-              Uitgelicht project
+              {stripHtml(cms.featuredCaseStudy?.eyebrow || "Uitgelicht project")}
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(19px, 2.2vw, 28px)", lineHeight: 1.15, color: "#111111", textTransform: "uppercase", margin: 0 }}>
-              {currentProject.title ? currentProject.title.toUpperCase() : "MEETBUIZEN T.B.V. VLOEISTOFTANK"}
+              {cms.featuredCaseStudy?.title ? stripHtml(cms.featuredCaseStudy.title) : (currentProject.title ? currentProject.title.toUpperCase() : "MEETBUIZEN T.B.V. VLOEISTOFTANK")}
             </h2>
           </div>
 
@@ -210,7 +214,7 @@ function FeaturedCaseStudy() {
             <img
               key={currentProject.slug || currentIndex}
               src={currentImage}
-              alt={currentProject.title}
+              alt={currentProject.title || "Project"}
             />
             <div
               style={{
@@ -248,7 +252,7 @@ function FeaturedCaseStudy() {
 
             <div>
               <Link
-                to={localizePath(`/projecten/${currentProject.slug}`)}
+                to={localizePath(currentProject.slug ? (/^\//.test(currentProject.slug) ? currentProject.slug : `/projecten/${currentProject.slug}`) : "/projecten")}
                 style={{
                   color: "#E31B23",
                   fontSize: "11px",

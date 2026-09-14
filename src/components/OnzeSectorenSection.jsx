@@ -3,7 +3,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 import { stripHtml } from "./RichTextContent";
 
-const defaultSectors = [
+export const defaultSectors = [
   {
     title: "BOUW & UTILITEIT",
     desc: "Staalconstructies, hekwerken en prefab balkons voor bouw- en utiliteitsprojecten in de regio Zuid-Holland.",
@@ -29,7 +29,9 @@ const defaultSectors = [
 function OnzeSectorenSection() {
   const { localizePath } = useLanguage();
   const { cms } = useCms();
-  const rawSectors = cms.sectoren && cms.sectoren.length > 0 ? cms.sectoren : defaultSectors;
+  const rawSectors = (Array.isArray(cms.sectorenHighlight?.items) && cms.sectorenHighlight.items.length > 0)
+    ? cms.sectorenHighlight.items
+    : (Array.isArray(cms.sectoren) && cms.sectoren.length > 0 ? cms.sectoren : defaultSectors);
   const sectors = rawSectors.map(s => ({
     title: stripHtml(s.title || s.name || s.naam),
     desc: stripHtml(s.desc || s.excerpt || s.description || s.subtitle || s.intro),

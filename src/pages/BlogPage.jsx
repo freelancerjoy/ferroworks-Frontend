@@ -8,6 +8,7 @@ import imgPost5 from "../assets/over-ons1.png";
 import imgPost6 from "../assets/over-ons2.png";
 import { useCms } from "../cms/CmsContext";
 import { useLanguage } from "../i18n/LanguageContext";
+import { resolveMediaUrl } from "../utils/media";
 import CtaSection from "../components/CtaSection";
 
 const BLOG_FALLBACK_IMAGES = [imgPost1, imgPost2, imgPost3, imgPost4, imgPost5, imgPost6];
@@ -16,10 +17,11 @@ function BlogHero() {
   const { t, localizePath } = useLanguage();
   const { cms } = useCms();
   const page = (cms.pages || []).find((item) => item.key === "blog") || {};
+  const heroImage = resolveMediaUrl(page.heroImage || cms.hero?.image || heroBg);
 
   return (
     <section style={{ position: "relative", minHeight: "340px", display: "flex", alignItems: "center", overflow: "hidden", background: "#0B131E" }}>
-      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${cms.hero?.image || heroBg})`, backgroundSize: "cover", backgroundPosition: "center right" }} />
+      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${heroImage})`, backgroundSize: "cover", backgroundPosition: "center right" }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(20,22,22,0.94), rgba(20,22,22,0.70))" }} />
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-8" style={{ paddingTop: "64px", paddingBottom: "64px" }}>
         <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "22px" }}>

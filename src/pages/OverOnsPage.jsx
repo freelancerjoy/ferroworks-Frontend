@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
+import { resolveMediaUrl } from "../utils/media";
 import heroBg from "../assets/hero-background.jpeg";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import michelPhoto from "../assets/michel.jpg";
@@ -92,12 +93,17 @@ function OverOnsPage() {
   ];
 
   const timeline = overOns.timeline && overOns.timeline.length > 0 ? overOns.timeline : defaultTimeline;
-  const rawTeam = overOns.team && overOns.team.length > 0 ? overOns.team : defaultTeam;
+  const rawTeam = Array.isArray(overOns.people) && overOns.people.length > 0
+    ? overOns.people
+    : Array.isArray(overOns.team) && overOns.team.length > 0
+      ? overOns.team
+      : defaultTeam;
   const team = rawTeam.map(m => ({
     name: m.name,
     role: m.role || m.tag || "TEAM LID",
     bio: m.bio || m.desc || m.description,
-    quote: m.quote
+    quote: m.quote,
+    image: m.image || m.img || ""
   }));
   const rawValues = overOns.waarden && overOns.waarden.length > 0 ? overOns.waarden : defaultValues;
   const values = rawValues.map((v, i) => ({
@@ -106,6 +112,13 @@ function OverOnsPage() {
     text: v.text || v.description
   }));
   const locations = overOns.locations && overOns.locations.length > 0 ? overOns.locations : defaultLocations;
+  const heroImage = resolveMediaUrl(
+    overOns.verhaal?.heroImage ||
+    overOns.verhaal?.image1 ||
+    overOns.image ||
+    imgAbout1 ||
+    heroBg
+  );
 
   return (
     <div style={{ background: "#FFFFFF", color: "#111111", minHeight: "100vh" }}>
@@ -127,7 +140,7 @@ function OverOnsPage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: `url(${overOns.image || imgAbout1 || heroBg})`,
+            backgroundImage: `url(${heroImage})`,
             backgroundSize: "cover",
             backgroundPosition: "center right",
             backgroundRepeat: "no-repeat"
@@ -162,8 +175,8 @@ function OverOnsPage() {
               margin: "0 0 18px 0"
             }}
           >
-            HET VAKMANSCHAP ACHTER<br />
-            FERROWORKS
+            {overOns.verhaal?.title1 || "HET VAKMANSCHAP ACHTER"}<br />
+            {overOns.verhaal?.title2 || "FERROWORKS"}
           </h1>
 
           <p
@@ -175,7 +188,7 @@ function OverOnsPage() {
               margin: 0
             }}
           >
-            Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd.
+            {overOns.verhaal?.tekst1 || "Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor what er bij u wordt opgeleverd."}
           </p>
         </div>
       </section>
@@ -185,10 +198,10 @@ function OverOnsPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div style={{ marginBottom: "40px" }}>
             <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-              Ons verhaal
+              {overOns.timelineEyebrow || "Ons verhaal"}
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0, letterSpacing: "-0.5px" }}>
-              VAKMANSCHAP MET EEN LANGE VOORGESCHIEDENIS
+              {overOns.timelineTitle || "VAKMANSCHAP MET EEN LANGE VOORGESCHIEDENIS"}
             </h2>
           </div>
 
@@ -220,16 +233,17 @@ function OverOnsPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div style={{ marginBottom: "40px" }}>
             <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-              De mensen
+              {overOns.teamEyebrow || "De mensen"}
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0, letterSpacing: "-0.5px" }}>
-              WIE ER AAN UW PROJECT WERKT
+              {overOns.teamTitle || "WIE ER AAN UW PROJECT WERKT"}
             </h2>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "24px" }}>
             {team.map((m, i) => {
-              const photoSrc = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+              const rawPhoto = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+              const photoSrc = rawPhoto ? resolveMediaUrl(rawPhoto) : null;
 
               return (
                 <div
@@ -295,6 +309,7 @@ function OverOnsPage() {
                     "{m.quote}"
                   </div>
                 )}
+
               </div>
             );
           })}
@@ -307,10 +322,10 @@ function OverOnsPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div style={{ marginBottom: "40px" }}>
             <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-              Hoe we werken
+              {overOns.waardenEyebrow || "Hoe we werken"}
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0, letterSpacing: "-0.5px" }}>
-              VIER DINGEN DIE NIET OP DE OFFERTE STAAN
+              {overOns.waardenTitle || "VIER DINGEN DIE NIET OP DE OFFERTE STAAN"}
             </h2>
           </div>
 
@@ -344,13 +359,13 @@ function OverOnsPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div style={{ marginBottom: "36px" }}>
             <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-              Werkgebied
+              {overOns.regioEyebrow || "Werkgebied"}
             </div>
             <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#FFFFFF", textTransform: "uppercase", margin: "0 0 14px 0", letterSpacing: "-0.5px" }}>
-              VANUIT BOSKOOP, ACTIEF IN HEEL ZUID-HOLLAND
+              {overOns.regioTitle || "VANUIT BOSKOOP, ACTIEF IN HEEL ZUID-HOLLAND"}
             </h2>
             <p style={{ color: "#AAAAAA", fontSize: "14px", maxWidth: "600px", lineHeight: 1.6, margin: 0 }}>
-              Onze werkplaats staat aan de Rijneveld 83A in Boskoop. Van daaruit rijden we dagelijks uit naar bouwplaatsen en klanten in de regio.
+              {overOns.regioText || "Onze werkplaats staat aan de Rijneveld 83A in Boskoop. Van daaruit rijden we dagelijks uit naar bouwplaatsen en klanten in de regio."}
             </p>
           </div>
 
@@ -401,13 +416,13 @@ function OverOnsPage() {
       <section style={{ padding: "80px 0 90px 0", background: "#FBFBFA", textAlign: "left" }}>
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-            Kennismaken?
+            {overOns.ctaEyebrow || "Kennismaken?"}
           </div>
           <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(22px, 3vw, 32px)", color: "#111111", textTransform: "uppercase", margin: "0 0 24px 0", letterSpacing: "-0.5px" }}>
-            LOOP EEN KEER BINNEN, OF BEL GEWOON
+            {overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"}
           </h2>
           <Link
-            to={localizePath("/contact")}
+            to={localizePath(overOns.ctaLink || "/contact")}
             className="fw-btn fw-btn-primary"
             style={{
               padding: "15px 32px",
@@ -421,7 +436,7 @@ function OverOnsPage() {
               display: "inline-block"
             }}
           >
-            NEEM CONTACT OP
+            {overOns.ctaButton || "NEEM CONTACT OP"}
           </Link>
         </div>
       </section>

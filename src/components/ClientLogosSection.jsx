@@ -5,8 +5,9 @@ import dekok from "../assets/cleint logo/logo-de-kok-staalbouw.svg";
 import ivens from "../assets/cleint logo/ivens-logo.png";
 import actemium from "../assets/cleint logo/actemium-vector-logo.svg";
 import { useCms } from "../cms/CmsContext";
+import { resolveMediaUrl } from "../utils/media";
 
-const fallbackLogos = [
+export const fallbackLogos = [
   { image: volkerwessels, alt: "VolkerWessels" },
   { image: polytec, alt: "Polytec" },
   { image: verwater, alt: "Verwater" },
@@ -21,7 +22,7 @@ function ClientLogosSection() {
     ? cms.clientLogos.items
     : fallbackLogos;
   const logos = cmsLogos.map((item, index) => ({
-    image: item.image || fallbackLogos[index]?.image,
+    image: resolveMediaUrl(item.image) || fallbackLogos[index]?.image,
     alt: item.alt || fallbackLogos[index]?.alt || `Logo ${index + 1}`,
   })).filter((item) => item.image);
 

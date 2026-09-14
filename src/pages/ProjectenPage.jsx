@@ -3,6 +3,8 @@ import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
+import { resolveMediaUrl } from "../utils/media";
+import CtaSection from "../components/CtaSection";
 import heroBg from "../assets/hero-background.jpeg";
 import imgWork1 from "../assets/past work/kwaliteitscontrole-lassen-featured-300x225.webp";
 import imgWork2 from "../assets/past work/Offshore-constructie-300x190.webp";
@@ -46,6 +48,16 @@ function ProjectenPage() {
   const { cms } = useCms();
   const [activeType, setActiveType] = useState("Alle");
   const [activeRegio, setActiveRegio] = useState("Alle plaatsen");
+
+  const projectsPage = (cms.pages || []).find((p) => p.key === "projects") || {};
+  const heroImage = resolveMediaUrl(
+    projectsPage.heroImage ||
+    cms.projectenHeroImage ||
+    imgWork3 ||
+    heroBg
+  );
+  const heroTitle = projectsPage.heroTitle || "PROJECTEN";
+  const heroSubtitle = projectsPage.heroSubtitle || "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.";
 
   const allProjects = useMemo(() => getProjects(cms), [cms]);
 
@@ -138,7 +150,7 @@ function ProjectenPage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: `url(${imgWork2 || heroBg})`,
+            backgroundImage: `url(${heroImage})`,
             backgroundSize: "cover",
             backgroundPosition: "center right",
             backgroundRepeat: "no-repeat"
@@ -159,10 +171,10 @@ function ProjectenPage() {
             <span style={{ color: "#CCC" }}>Projecten</span>
           </div>
           <h1 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(30px, 4.5vw, 54px)", lineHeight: 1.05, color: "#fff", textTransform: "uppercase", margin: "0 0 16px 0", letterSpacing: "-0.5px" }}>
-            PROJECTEN
+            {heroTitle}
           </h1>
           <p style={{ color: "#ddd", fontSize: "15px", maxWidth: "620px", lineHeight: 1.6, margin: 0 }}>
-            Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.
+            {heroSubtitle}
           </p>
         </div>
       </section>
@@ -303,6 +315,9 @@ function ProjectenPage() {
           )}
         </div>
       </section>
+
+      {/* Footer CTA - same as homepage */}
+      <CtaSection />
     </div>
   );
 }

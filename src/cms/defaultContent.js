@@ -97,6 +97,20 @@ export const DEFAULT_CMS = {
   teamSection: {
     eyebrow: 'Wie zijn wij',
     title: 'PERSOONLIJK CONTACT, GEEN CALL CENTER',
+    items: [
+      {
+        name: "Michel",
+        role: "TEKENAAR — ONTWERP & CALCULATIE",
+        bio: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
+        image: ""
+      },
+      {
+        name: "Richard",
+        role: "VOORMAN — PRODUCTIE & MONTAGE",
+        bio: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
+        image: ""
+      }
+    ]
   },
 
   /* ── HOMEPAGE: CTA SECTION ──────────────────────────────────────────── */
@@ -108,8 +122,9 @@ export const DEFAULT_CMS = {
     tagline: 'Metaalbewerking & Staalconstructies in Zuid-Holland',
   },
   watFerna: {
-    title1: "WAT FERROWORKS",
-    title2: "VOOR JE DOET",
+    eyebrow: "Werkwijze",
+    title: "WAT FERROWORKS VOOR JE DOET",
+    subtitle: "Geen losse deelopdrachten, maar één partij die het hele traject overziet — van eerste schets tot montage op locatie.",
     items: [
       {
         title: "Heldere afspraken, geen gesprek dat u niet wilde voeren",
@@ -122,20 +137,8 @@ export const DEFAULT_CMS = {
       {
         title: "Vooraf doordacht, niet halverwege ontdekt",
         desc: "Wij denken mee over materiaalkeuze en verbindingstechniek vóórdat er geproduceerd wordt. Dat bespaart tijd en geld — en voorkomt dat een keuze pas tijdens productie aan het licht komt."
-      },
-      {
-        title: "Ook na oplevering bereikbaar",
-        desc: "Voor onderhoud en herstel aan bestaande staalconstructies blijven wij aanspreekpunt. Geen project dat na de laatste factuur ophoudt te bestaan voor ons."
       }
-    ],
-    bulletItems: [
-      "Heldere afspraken, geen gesprek dat u niet wilde voeren",
-      "Eén aanspreekpunt van ontwerp tot montage",
-      "Vooraf doordacht, niet halverwege ontdekt",
-      "Ook na oplevering bereikbaar",
-    ],
-    image1: null,
-    image2: null,
+    ]
   },
 
   /* â”€â”€ HOMEPAGE: WAT ONS ANDERS MAAKT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -197,6 +200,11 @@ export const DEFAULT_CMS = {
   ],
 
   /* ── HOMEPAGE: FAQ ─────────────────────────────────────────────────── */
+  faqSection: {
+    eyebrow: "Veelgestelde vragen",
+    title: "WAT KLANTEN ONS VAAK VRAGEN",
+    subtitle: "Directe, volledige antwoorden — zichtbaar voor bezoekers én leesbaar voor zoekmachines en AI-assistenten.",
+  },
   faq: [
     {
       q: "Wat kost een staalconstructie op maat?",
@@ -272,6 +280,7 @@ export const DEFAULT_CMS = {
       tekst1: "Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd.",
       tekst2: "Specialist in maatwerk staal, RVS en aluminium voor industrie, bouw & utiliteit, architectuur & design en maritieme toepassingen.",
       tekst3: "Heldere afspraken, transparante kosten en één aanspreekpunt van begin tot eind. Dat is hoe wij werken.",
+      heroImage: null,
       image1: null,
       image2: null,
     },
@@ -309,6 +318,22 @@ export const DEFAULT_CMS = {
         }
       ],
       locations: ['Boskoop', 'Gouda', 'Alphen aan den Rijn', 'Waddinxveen', 'Zoetermeer', 'Regio Randstad'],
+      people: [
+        {
+          name: "Michel",
+          role: "Tekenaar — Ontwerp & Calculatie",
+          description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
+          quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.",
+          image: null
+        },
+        {
+          name: "Richard",
+          role: "Voorman — Productie & Montage",
+          description: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
+          quote: null,
+          image: null
+        }
+      ],
       team: [
         {
           name: "Michel",
@@ -560,15 +585,15 @@ export const DEFAULT_CMS = {
     mapEmbed:       "",
   },
   pages: [
-    { key: "home", name: "Homepage", path: "/", metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies", metaDescription: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "about", name: "Over Ons", path: "/over-ons", metaTitle: "Over FerroWorks | Metaalbedrijf in Boskoop", metaDescription: "Leer FerroWorks kennen: een praktisch metaalbedrijf in Boskoop voor engineering, productie, coating en montage van staal, RVS en aluminium.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "services", name: "Diensten", path: "/diensten", metaTitle: "Metaalbewerking Diensten | Engineering, Lassen, Coating & Montage", metaDescription: "Bekijk FerroWorks diensten: engineering, productie, gecertificeerd lassen, coating, montage op locatie, reparatie en onderhoud.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem", metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "projects", name: "Projecten", path: "/projecten", metaTitle: "Projecten | FerroWorks Metaalbewerking", metaDescription: "Bekijk FerroWorks projecten in staal, RVS en aluminium: industriële constructies, tankbouw, piping, coating en montage.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "blog", name: "Blog", path: "/blog", metaTitle: "Kennis over Staalconstructies, Lassen & Coating | FerroWorks", metaDescription: "Lees technische artikelen over lassen, EN-1090, offshore staalconstructies, coating, productieprocessen en industrieel maatwerk.", heroTitle: "", heroSubtitle: "", body: "", isIndexed: true },
-    { key: "contactPage", name: "Contact", path: "/contact", metaTitle: "Contact FerroWorks | Offerte voor Metaalmaatwerk", metaDescription: "Neem contact op met FerroWorks in Boskoop voor advies, offerte of technische afstemming over staal, RVS en aluminium maatwerk.", heroTitle: "NEEM CONTACT OP", heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.", body: "", isIndexed: true },
-    { key: "privacy", name: "Privacy Policy", path: "/privacy-policy", metaTitle: "Privacy Policy | FerroWorks", metaDescription: "Lees hoe FerroWorks persoonsgegevens verwerkt en beschermt.", heroTitle: "PRIVACY POLICY", heroSubtitle: "Heldere informatie over welke gegevens wij verwerken en waarom.", body: "<h2>1. Wie wij zijn</h2><p>FerroWorks verwerkt persoonsgegevens in het kader van offerteaanvragen, klantcommunicatie en dienstverlening.</p><h2>2. Welke gegevens wij verzamelen</h2><p>Wij verwerken contactgegevens, bedrijfsgegevens en informatie die u actief met ons deelt via formulieren, e-mail of telefonisch contact.</p><h2>3. Waarom wij deze gegevens gebruiken</h2><p>Wij gebruiken deze gegevens om aanvragen te beantwoorden, offertes op te stellen, opdrachten uit te voeren en onze dienstverlening te verbeteren.</p><h2>4. Bewaartermijnen</h2><p>Wij bewaren persoonsgegevens niet langer dan nodig is voor het doel waarvoor ze zijn verzameld, tenzij een wettelijke bewaartermijn geldt.</p><h2>5. Uw rechten</h2><p>U kunt verzoeken om inzage, correctie of verwijdering van uw persoonsgegevens door contact op te nemen via onze contactgegevens op deze website.</p>", isIndexed: true },
-    { key: "terms", name: "Algemene Voorwaarden", path: "/algemene-voorwaarden", metaTitle: "Algemene Voorwaarden | FerroWorks", metaDescription: "De algemene voorwaarden van FerroWorks.", heroTitle: "ALGEMENE VOORWAARDEN", heroSubtitle: "De voorwaarden die van toepassing zijn op offertes, leveringen en opdrachten.", body: "<h2>1. Toepasselijkheid</h2><p>Deze voorwaarden zijn van toepassing op alle offertes, overeenkomsten en leveringen van FerroWorks.</p><h2>2. Offertes en opdrachten</h2><p>Offertes zijn vrijblijvend tenzij uitdrukkelijk anders vermeld. Een opdracht komt tot stand na schriftelijke bevestiging.</p><h2>3. Levering en uitvoering</h2><p>Opgegeven levertijden zijn indicatief. FerroWorks spant zich in om afspraken zorgvuldig na te komen.</p><h2>4. Betaling</h2><p>Facturen dienen te worden voldaan binnen de overeengekomen betaaltermijn. Bij overschrijding kunnen aanvullende kosten in rekening worden gebracht.</p><h2>5. Aansprakelijkheid</h2><p>Onze aansprakelijkheid is beperkt tot directe schade en tot het bedrag dat in het betreffende geval door onze verzekering wordt gedekt of anderszins contractueel is overeengekomen.</p>", isIndexed: true },
+    { key: "home", name: "Homepage", path: "/", metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies", metaDescription: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
+    { key: "about", name: "Over Ons", path: "/over-ons", metaTitle: "Over FerroWorks | Metaalbedrijf in Boskoop", metaDescription: "Leer FerroWorks kennen: een praktisch metaalbedrijf in Boskoop voor engineering, productie, coating en montage van staal, RVS en aluminium.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
+    { key: "services", name: "Diensten", path: "/diensten", metaTitle: "Metaalbewerking Diensten | Engineering, Lassen, Coating & Montage", metaDescription: "Bekijk FerroWorks diensten: engineering, productie, gecertificeerd lassen, coating, montage op locatie, reparatie en onderhoud.", heroTitle: "ONZE DIENSTEN", heroSubtitle: "Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.", heroImage: "", body: "", isIndexed: true },
+    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem", metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.", heroTitle: "SECTOREN", heroSubtitle: "FerroWorks levert metaalconstructies en maatwerk voor diverse sectoren.", heroImage: "", body: "", isIndexed: true },
+    { key: "projects", name: "Projecten", path: "/projecten", metaTitle: "Projecten | FerroWorks Metaalbewerking", metaDescription: "Bekijk FerroWorks projecten in staal, RVS en aluminium: industriële constructies, tankbouw, piping, coating en montage.", heroTitle: "PROJECTEN", heroSubtitle: "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.", heroImage: "", body: "", isIndexed: true },
+    { key: "blog", name: "Blog", path: "/blog", metaTitle: "Kennis over Staalconstructies, Lassen & Coating | FerroWorks", metaDescription: "Lees technische artikelen over lassen, EN-1090, offshore staalconstructies, coating, productieprocessen en industrieel maatwerk.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
+    { key: "contactPage", name: "Contact", path: "/contact", metaTitle: "Contact FerroWorks | Offerte voor Metaalmaatwerk", metaDescription: "Neem contact op met FerroWorks in Boskoop voor advies, offerte of technische afstemming over staal, RVS en aluminium maatwerk.", heroTitle: "NEEM CONTACT OP", heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.", heroImage: "", body: "", isIndexed: true },
+    { key: "privacy", name: "Privacy Policy", path: "/privacy-policy", metaTitle: "Privacy Policy | FerroWorks", metaDescription: "Lees hoe FerroWorks persoonsgegevens verwerkt en beschermt.", heroTitle: "PRIVACY POLICY", heroSubtitle: "Heldere informatie over welke gegevens wij verwerken en waarom.", heroImage: "", body: "<h2>1. Wie wij zijn</h2><p>FerroWorks verwerkt persoonsgegevens in het kader van offerteaanvragen, klantcommunicatie en dienstverlening.</p><h2>2. Welke gegevens wij verzamelen</h2><p>Wij verwerken contactgegevens, bedrijfsgegevens en informatie die u actief met ons deelt via formulieren, e-mail of telefonisch contact.</p><h2>3. Waarom wij deze gegevens gebruiken</h2><p>Wij gebruiken deze gegevens om aanvragen te beantwoorden, offertes op te stellen, opdrachten uit te voeren en onze dienstverlening te verbeteren.</p><h2>4. Bewaartermijnen</h2><p>Wij bewaren persoonsgegevens niet langer dan nodig is voor het doel waarvoor ze zijn verzameld, tenzij een wettelijke bewaartermijn geldt.</p><h2>5. Uw rechten</h2><p>U kunt verzoeken om inzage, correctie of verwijdering van uw persoonsgegevens door contact op te nemen via onze contactgegevens op deze website.</p>", isIndexed: true },
+    { key: "terms", name: "Algemene Voorwaarden", path: "/algemene-voorwaarden", metaTitle: "Algemene Voorwaarden | FerroWorks", metaDescription: "De algemene voorwaarden van FerroWorks.", heroTitle: "ALGEMENE VOORWAARDEN", heroSubtitle: "De voorwaarden die van toepassing zijn op offertes, leveringen en opdrachten.", heroImage: "", body: "<h2>1. Toepasselijkheid</h2><p>Deze voorwaarden zijn van toepassing op alle offertes, overeenkomsten en leveringen van FerroWorks.</p><h2>2. Offertes en opdrachten</h2><p>Offertes zijn vrijblijvend tenzij uitdrukkelijk anders vermeld. Een opdracht komt tot stand na schriftelijke bevestiging.</p><h2>3. Levering en uitvoering</h2><p>Opgegeven levertijden zijn indicatief. FerroWorks spant zich in om afspraken zorgvuldig na te komen.</p><h2>4. Betaling</h2><p>Facturen dienen te worden voldaan binnen de overeengekomen betaaltermijn. Bij overschrijding kunnen aanvullende kosten in rekening worden gebracht.</p><h2>5. Aansprakelijkheid</h2><p>Onze aansprakelijkheid is beperkt tot directe schade en tot het bedrag dat in het betreffende geval door onze verzekering wordt gedekt of anderszins contractueel is overeengekomen.</p>", isIndexed: true },
   ],
 
   seoSettings: {

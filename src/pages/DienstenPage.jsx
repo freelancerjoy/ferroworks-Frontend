@@ -2,6 +2,8 @@ import RichTextContent, { stripHtml } from "../components/RichTextContent";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
+import { resolveMediaUrl } from "../utils/media";
+import CtaSection from "../components/CtaSection";
 import heroBg from "../assets/hero-background.jpeg";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import imgAbout2 from "../assets/about/about-us2.jpeg";
@@ -31,7 +33,15 @@ function DienstenPage() {
   const { localizePath } = useLanguage();
   const { cms } = useCms();
   const rawDiensten = cms.diensten && cms.diensten.length > 0 ? cms.diensten : [];
-  const rawSectors = cms.sectoren && cms.sectoren.length > 0 ? cms.sectoren : [];
+
+  const servicesPage = (cms.pages || []).find((p) => p.key === "services") || {};
+  const heroImage = resolveMediaUrl(
+    servicesPage.heroImage ||
+    cms.dienstenHeroImage ||
+    heroBg
+  );
+  const heroTitle = servicesPage.heroTitle || "ONZE DIENSTEN";
+  const heroSubtitle = servicesPage.heroSubtitle || "Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.";
 
   return (
     <div style={{ background: "#FFFFFF", minHeight: "100vh" }}>
@@ -104,7 +114,7 @@ function DienstenPage() {
           style={{
             position: "absolute",
             inset: 0,
-            backgroundImage: `url(${heroBg})`,
+            backgroundImage: `url(${heroImage})`,
             backgroundSize: "cover",
             backgroundPosition: "center right",
             backgroundRepeat: "no-repeat",
@@ -125,10 +135,10 @@ function DienstenPage() {
             <span style={{ color: "#CCC" }}>Diensten</span>
           </div>
           <h1 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(30px, 4.5vw, 54px)", lineHeight: 1.05, color: "#fff", textTransform: "uppercase", margin: "0 0 16px 0", letterSpacing: "-0.5px" }}>
-            ONZE <span style={{ color: "#E31B23" }}>DIENSTEN</span>
+            {servicesPage.heroTitle ? heroTitle : <>ONZE <span style={{ color: "#E31B23" }}>DIENSTEN</span></>}
           </h1>
           <p style={{ color: "#ddd", fontSize: "15px", maxWidth: "620px", lineHeight: 1.6, margin: 0 }}>
-            Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.
+            {heroSubtitle}
           </p>
         </div>
       </section>
@@ -138,42 +148,53 @@ function DienstenPage() {
         <div className="max-w-7xl mx-auto px-6 md:px-8" style={{ display: "flex", flexDirection: "column", gap: "56px" }}>
           {rawDiensten.map((svc, idx) => {
             const slug = serviceSlug(svc, idx);
-            const bullets = splitBullets(svc.checklist);
-            const imageSrc = svc.image || FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
-            const nrStr = svc.nr || `0${idx + 1}`;
+            const fallbackImg = FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
+            const imgSrc = svc.image || fallbackImg;
+            const bullets = splitBullets(svc.bullets || svc.features);
 
             return (
-              <div key={idx} id={`service-${slug}`} className="diensten-item-grid">
-                {/* Visual */}
+              <div key={slug} className="diensten-item-grid">
+                {/* Image Visual */}
                 <div className="diensten-img-box">
-                  <img src={imageSrc} alt={svc.title} />
-                  <div style={{ position: "absolute", top: "14px", left: "14px", background: "#E31B23", color: "#FFFFFF", fontFamily: "Arial Black, Arial, sans-serif", padding: "6px 12px", fontSize: "12px", fontWeight: 900, borderRadius: "2px" }}>
-                    {nrStr}
+                  <img
+                    src={imgSrc}
+                    alt={svc.title}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "14px",
+                      left: "14px",
+                      background: "#E31B23",
+                      color: "#FFFFFF",
+                      fontFamily: "Arial Black, Arial, sans-serif",
+                      padding: "4px 8px",
+                      fontSize: "11px",
+                      borderRadius: "2px",
+                      fontWeight: 900,
+                    }}
+                  >
+                    {svc.nr || `0${idx + 1}`}
                   </div>
                 </div>
 
                 {/* Content */}
                 <div>
                   <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "8px" }}>
-                    DIENSTEN
+                    {svc.category || "Diensten"}
                   </div>
-                  <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(20px, 2.5vw, 30px)", color: "#111111", textTransform: "uppercase", margin: "0 0 8px 0", lineHeight: 1.2 }}>
+                  <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(20px, 2.5vw, 28px)", color: "#111111", textTransform: "uppercase", margin: "0 0 10px 0", letterSpacing: "-0.5px" }}>
                     {svc.title}
                   </h2>
-                  {svc.subtitle && (
-                    <div style={{ color: "#888888", fontStyle: "italic", fontSize: "14px", marginBottom: "14px" }}>
-                      {svc.subtitle}
-                    </div>
-                  )}
-                  <p style={{ color: "#555555", fontSize: "14.5px", lineHeight: 1.65, marginBottom: "20px" }}>
-                    {stripHtml(svc.excerpt || svc.body || svc.desc || svc.intro)}
+                  <p style={{ color: "#555555", fontSize: "14px", lineHeight: 1.6, marginBottom: "20px" }}>
+                    {svc.subtitle || stripHtml(svc.excerpt)}
                   </p>
 
                   {bullets.length > 0 && (
-                    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 24px 0", color: "#555555", fontSize: "14px", display: "flex", flexDirection: "column", gap: "8px" }}>
-                      {bullets.map((b, i) => (
-                        <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
-                          <span style={{ color: "#E31B23", fontWeight: 900, fontSize: "14px", lineHeight: 1.3 }}>✓</span>
+                    <ul style={{ listStyle: "none", padding: 0, margin: "0 0 28px 0", display: "flex", flexDirection: "column", gap: "8px" }}>
+                      {bullets.map((b, bIdx) => (
+                        <li key={bIdx} style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "#444444" }}>
+                          <span style={{ color: "#E31B23", fontWeight: "bold" }}>✓</span>
                           <span>{b}</span>
                         </li>
                       ))}
@@ -201,28 +222,8 @@ function DienstenPage() {
         </div>
       </section>
 
-      {/* Cross-link Sectors */}
-      <section style={{ background: "#0B131E", padding: "70px 0", color: "#FFFFFF" }}>
-        <div className="max-w-7xl mx-auto px-6 md:px-8 text-center">
-          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1px", textTransform: "uppercase", marginBottom: "12px" }}>
-            Toegepast per sector
-          </div>
-          <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(22px, 3vw, 34px)", textTransform: "uppercase", margin: "0 0 28px 0" }}>
-            ZIE DEZE DIENSTEN IN DE PRAKTIJK
-          </h2>
-          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center", fontSize: "12.5px" }}>
-            {rawSectors.map((s, i) => (
-              <Link
-                key={i}
-                to={localizePath("/sectoren")}
-                style={{ border: "1px solid rgba(255,255,255,0.2)", color: "#EEEEEE", padding: "10px 20px", borderRadius: "30px", textDecoration: "none" }}
-              >
-                {s.naam || s.name || s.title} &rarr;
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Footer CTA - same as homepage */}
+      <CtaSection secondaryLabel="BEKIJK PROJECTEN" secondaryLink="/projecten" />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-﻿import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 import { stripHtml } from "./RichTextContent";
@@ -58,21 +58,30 @@ function formatCtaTitle(title) {
   return clean;
 }
 
-function CtaSection() {
+function CtaSection({
+  eyebrow: propEyebrow,
+  title: propTitle,
+  subtitle: propSubtitle,
+  ctaLabel: propCtaLabel,
+  ctaLink: propCtaLink,
+  secondaryLabel: propSecondaryLabel,
+  secondaryLink: propSecondaryLink,
+} = {}) {
   const { localizePath } = useLanguage();
   const { cms } = useCms();
   const cta = cms.ctaSection || {};
 
-  const eyebrow = cta.eyebrow || "KLAAR OM TE STARTEN?";
-  const title = cta.title || "KLAAR VOOR EEN PROJECT DAT LOOPT ZOALS AFGESPROKEN?";
+  const eyebrow = propEyebrow || cta.eyebrow || "KLAAR OM TE STARTEN?";
+  const title = propTitle || cta.title || "KLAAR VOOR EEN PROJECT DAT LOOPT ZOALS AFGESPROKEN?";
   const subtitle =
+    propSubtitle ||
     cta.subtitle ||
     cta.text ||
     "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan.";
-  const ctaLabel = cta.ctaLabel || "NEEM CONTACT OP";
-  const ctaLink = cta.ctaLink || "/contact";
-  const secondaryLabel = cta.secondaryLabel || "ONZE DIENSTEN";
-  const secondaryLink = cta.secondaryLink || "/diensten";
+  const ctaLabel = propCtaLabel || cta.ctaLabel || "NEEM CONTACT OP";
+  const ctaLink = propCtaLink || cta.ctaLink || "/contact";
+  const secondaryLabel = propSecondaryLabel || cta.secondaryLabel || "ONZE DIENSTEN";
+  const secondaryLink = propSecondaryLink || cta.secondaryLink || "/diensten";
 
   return (
     <section

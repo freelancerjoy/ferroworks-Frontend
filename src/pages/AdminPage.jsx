@@ -14,21 +14,26 @@ import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { CmsContext, useCms } from "../cms/CmsContext";
 import HeroBanner from "../components/HeroBanner";
-import ClientLogosSection from "../components/ClientLogosSection";
-import WatFernaSection from "../components/WatFernaSection";
-import WatOnsAndersMaakt from "../components/WatOnsAndersMaakt";
-import StatsSection from "../components/StatsSection";
-import OnzeSectorenSection from "../components/OnzeSectorenSection";
-import ProjectenSlider from "../components/ProjectenSlider";
-import UwProjectSection from "../components/UwProjectSection";
-import FaqSection from "../components/FaqSection";
+import ClientLogosSection, { fallbackLogos } from "../components/ClientLogosSection";
+import WatFernaSection, { defaultWatFernaItems } from "../components/WatFernaSection";
+import StatsSection, { defaultStats } from "../components/StatsSection";
+import OnzeSectorenSection, { defaultSectors } from "../components/OnzeSectorenSection";
+import FaqSection, { defaultFaqs } from "../components/FaqSection";
 import RichTextEditor from "../components/RichTextEditor";
 import { stripHtml } from "../components/RichTextContent";
 import { localizeCmsContent } from "../i18n/content-localization.js";
 import { DEFAULT_THEME_SETTINGS, FONT_OPTIONS } from "../theme/themeConfig";
 import { resolveMediaUrl } from "../utils/media";
 import BrandLogo from "../components/BrandLogo.jsx";
+import TeamPreviewSection, { defaultTeam } from "../components/TeamPreviewSection.jsx";
+import TestimonialsSection, { defaultTestimonials } from "../components/TestimonialsSection.jsx";
+import FeaturedCaseStudy, { fallbackProjects } from "../components/FeaturedCaseStudy.jsx";
+import { PROJECT_IMAGES } from "./ProjectenPage.jsx";
+import CtaSection from "../components/CtaSection.jsx";
 import SeoToolsPage from "./SeoToolsPage.jsx";
+import heroBg from "../assets/hero-background.jpeg";
+import imgAbout1 from "../assets/about/about-us1.jpeg";
+import michelPhoto from "../assets/michel.jpg";
 
 const DEFAULT_LOCALIZATION_SETTINGS = {
   enabled: false,
@@ -1064,6 +1069,35 @@ function BlogListPage({ type = "blog" }) {
     }
   }, [enabledLocales, locale]);
 
+  const isProjects = type === "projects";
+  const [headerOpen, setHeaderOpen] = useState(false);
+  const projectsPage = (cms.pages || []).find((p) => p.key === "projects") || {};
+  const [heroTitle, setHeroTitle] = useState(projectsPage.heroTitle || "PROJECTEN");
+  const [heroSubtitle, setHeroSubtitle] = useState(projectsPage.heroSubtitle || "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.");
+  const [heroImage, setHeroImage] = useState(projectsPage.heroImage || "");
+  const [headerSaved, setHeaderSaved] = useState("");
+
+  useEffect(() => {
+    if (isProjects) {
+      const pp = (cms.pages || []).find((p) => p.key === "projects") || {};
+      setHeroTitle(pp.heroTitle || "PROJECTEN");
+      setHeroSubtitle(pp.heroSubtitle || "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.");
+      setHeroImage(pp.heroImage || "");
+    }
+  }, [cms, isProjects]);
+
+  const saveHeader = async () => {
+    const currentPages = cms.pages || [];
+    const updatedPages = currentPages.map((p) =>
+      p.key === "projects" ? { ...p, heroTitle, heroSubtitle, heroImage } : p
+    );
+    const ok = await updateCms("pages", updatedPages);
+    if (ok) {
+      setHeaderSaved("Pagina header opgeslagen.");
+      window.setTimeout(() => setHeaderSaved(""), 1600);
+    }
+  };
+
   const handleDelete = async (slug) => {
     if (locale !== "nl") {
       window.alert("Items aanmaken of verwijderen doe je in de Nederlandse basiscontent. Gebruik EN alleen voor vertalingen.");
@@ -1092,6 +1126,33 @@ function BlogListPage({ type = "blog" }) {
           </div>
         }
       />
+      {isProjects && (
+        <Card style={{ padding: "18px 22px", marginBottom: "20px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setHeaderOpen(!headerOpen)}>
+            <div>
+              <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", textTransform: "uppercase", color: "#1c1c1c" }}>
+                Pagina Banner &amp; Hero Afbeelding
+              </div>
+              <div style={{ color: "#888", fontSize: "12px", marginTop: "2px" }}>
+                Beheer de hoofdtitel, subtitel en achtergrondafbeelding van de /projecten overzichtspagina.
+              </div>
+            </div>
+            <button type="button" style={{ background: "#f0f0f0", border: "none", borderRadius: "4px", padding: "6px 12px", cursor: "pointer", color: "#1c1c1c", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase" }}>
+              {headerOpen ? "Inklappen ▲" : "Bewerken ▼"}
+            </button>
+          </div>
+          {headerOpen && (
+            <div style={{ display: "grid", gap: "16px", marginTop: "18px", paddingTop: "18px", borderTop: "1px solid #f0f0f0" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+                <FormField label="Hero titel" value={heroTitle} onChange={setHeroTitle} />
+                <FormField label="Hero subtitel" value={heroSubtitle} onChange={setHeroSubtitle} />
+              </div>
+              <ImageUpload label="Hero achtergrond afbeelding (bovenaan)" value={heroImage} onChange={setHeroImage} />
+              <SaveBar saving={false} message={headerSaved} onSave={saveHeader} />
+            </div>
+          )}
+        </Card>
+      )}
       <Card>
         <div className="admin-table-row admin-hide-on-mobile" style={{ padding: "20px 22px", borderBottom: "1px solid #f2f2f2", fontSize: "11px", color: "#bbb", fontFamily: "Arial Black, Arial, sans-serif", textTransform: "uppercase" }}>
           <div>Titel</div>
@@ -1133,6 +1194,32 @@ function ServiceListPage() {
     }
   }, [enabledLocales, locale]);
 
+  const [headerOpen, setHeaderOpen] = useState(false);
+  const servicesPage = (cms.pages || []).find((p) => p.key === "services") || {};
+  const [heroTitle, setHeroTitle] = useState(servicesPage.heroTitle || "ONZE DIENSTEN");
+  const [heroSubtitle, setHeroSubtitle] = useState(servicesPage.heroSubtitle || "Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.");
+  const [heroImage, setHeroImage] = useState(servicesPage.heroImage || "");
+  const [headerSaved, setHeaderSaved] = useState("");
+
+  useEffect(() => {
+    const sp = (cms.pages || []).find((p) => p.key === "services") || {};
+    setHeroTitle(sp.heroTitle || "ONZE DIENSTEN");
+    setHeroSubtitle(sp.heroSubtitle || "Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.");
+    setHeroImage(sp.heroImage || "");
+  }, [cms]);
+
+  const saveHeader = async () => {
+    const currentPages = cms.pages || [];
+    const updatedPages = currentPages.map((p) =>
+      p.key === "services" ? { ...p, heroTitle, heroSubtitle, heroImage } : p
+    );
+    const ok = await updateCms("pages", updatedPages);
+    if (ok) {
+      setHeaderSaved("Pagina header opgeslagen.");
+      window.setTimeout(() => setHeaderSaved(""), 1600);
+    }
+  };
+
   const handleDelete = async (slug) => {
     if (locale !== "nl") {
       window.alert("Items aanmaken of verwijderen doe je in de Nederlandse basiscontent. Gebruik EN alleen voor vertalingen.");
@@ -1156,6 +1243,31 @@ function ServiceListPage() {
           </div>
         }
       />
+      <Card style={{ padding: "18px 22px", marginBottom: "20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setHeaderOpen(!headerOpen)}>
+          <div>
+            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", textTransform: "uppercase", color: "#1c1c1c" }}>
+              Pagina Banner &amp; Hero Afbeelding
+            </div>
+            <div style={{ color: "#888", fontSize: "12px", marginTop: "2px" }}>
+              Beheer de hoofdtitel, subtitel en achtergrondafbeelding van de /diensten overzichtspagina.
+            </div>
+          </div>
+          <button type="button" style={{ background: "#f0f0f0", border: "none", borderRadius: "4px", padding: "6px 12px", cursor: "pointer", color: "#1c1c1c", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase" }}>
+            {headerOpen ? "Inklappen ▲" : "Bewerken ▼"}
+          </button>
+        </div>
+        {headerOpen && (
+          <div style={{ display: "grid", gap: "16px", marginTop: "18px", paddingTop: "18px", borderTop: "1px solid #f0f0f0" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <FormField label="Hero titel" value={heroTitle} onChange={setHeroTitle} />
+              <FormField label="Hero subtitel" value={heroSubtitle} onChange={setHeroSubtitle} />
+            </div>
+            <ImageUpload label="Hero achtergrond afbeelding (bovenaan)" value={heroImage} onChange={setHeroImage} />
+            <SaveBar saving={false} message={headerSaved} onSave={saveHeader} />
+          </div>
+        )}
+      </Card>
       <Card>
         {serviceItems.map((item) => (
           <div key={item.id} style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", display: "grid", gridTemplateColumns: "90px 1.5fr 1fr 1fr", gap: "16px", alignItems: "center" }}>
@@ -1187,6 +1299,32 @@ function SectorListPage() {
     }
   }, [enabledLocales, locale]);
 
+  const [headerOpen, setHeaderOpen] = useState(false);
+  const sectorsPage = (cms.pages || []).find((p) => p.key === "sectors" || p.path === "/sectoren") || {};
+  const [heroTitle, setHeroTitle] = useState(sectorsPage.heroTitle || "STAAL, RVS & ALU IN ELKE SECTOR");
+  const [heroSubtitle, setHeroSubtitle] = useState(sectorsPage.heroSubtitle || "FerroWorks levert maatwerk metaaloplossingen voor bouw, industrie, architectuur en maritieme toepassingen. Altijd vakkundig, altijd op maat.");
+  const [heroImage, setHeroImage] = useState(sectorsPage.heroImage || "");
+  const [headerSaved, setHeaderSaved] = useState("");
+
+  useEffect(() => {
+    const sp = (cms.pages || []).find((p) => p.key === "sectors" || p.path === "/sectoren") || {};
+    setHeroTitle(sp.heroTitle || "STAAL, RVS & ALU IN ELKE SECTOR");
+    setHeroSubtitle(sp.heroSubtitle || "FerroWorks levert maatwerk metaaloplossingen voor bouw, industrie, architectuur en maritieme toepassingen. Altijd vakkundig, altijd op maat.");
+    setHeroImage(sp.heroImage || "");
+  }, [cms]);
+
+  const saveHeader = async () => {
+    const currentPages = cms.pages || [];
+    const updatedPages = currentPages.map((p) =>
+      p.key === "sectors" || p.path === "/sectoren" ? { ...p, heroTitle, heroSubtitle, heroImage } : p
+    );
+    const ok = await updateCms("pages", updatedPages);
+    if (ok) {
+      setHeaderSaved("Pagina header opgeslagen.");
+      window.setTimeout(() => setHeaderSaved(""), 1600);
+    }
+  };
+
   const handleDelete = async (slug) => {
     if (locale !== "nl") {
       window.alert("Items aanmaken of verwijderen doe je in de Nederlandse basiscontent. Gebruik EN alleen voor vertalingen.");
@@ -1210,6 +1348,31 @@ function SectorListPage() {
           </div>
         }
       />
+      <Card style={{ padding: "18px 22px", marginBottom: "20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => setHeaderOpen(!headerOpen)}>
+          <div>
+            <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", textTransform: "uppercase", color: "#1c1c1c" }}>
+              Pagina Banner &amp; Hero Afbeelding
+            </div>
+            <div style={{ color: "#888", fontSize: "12px", marginTop: "2px" }}>
+              Beheer de hoofdtitel, subtitel en achtergrondafbeelding van de /sectoren overzichtspagina.
+            </div>
+          </div>
+          <button type="button" style={{ background: "#f0f0f0", border: "none", borderRadius: "4px", padding: "6px 12px", cursor: "pointer", color: "#1c1c1c", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase" }}>
+            {headerOpen ? "Inklappen ▲" : "Bewerken ▼"}
+          </button>
+        </div>
+        {headerOpen && (
+          <div style={{ display: "grid", gap: "16px", marginTop: "18px", paddingTop: "18px", borderTop: "1px solid #f0f0f0" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <FormField label="Hero titel" value={heroTitle} onChange={setHeroTitle} />
+              <FormField label="Hero subtitel" value={heroSubtitle} onChange={setHeroSubtitle} />
+            </div>
+            <ImageUpload label="Hero achtergrond afbeelding (bovenaan)" value={heroImage} onChange={setHeroImage} />
+            <SaveBar saving={false} message={headerSaved} onSave={saveHeader} />
+          </div>
+        )}
+      </Card>
       <Card>
         {sectorItems.map((item) => (
           <div key={item.id} className="admin-table-row-4" style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", alignItems: "center" }}>
@@ -1606,6 +1769,7 @@ function HomepageEditorPage() {
   const [anders, setAnders] = useState(cms.anders || { items: [] });
   const [projecten, setProjecten] = useState(cms.projecten || []);
   const [faq, setFaq] = useState(cms.faq || []);
+  const [faqSection, setFaqSection] = useState(cms.faqSection || {});
   const [clientLogos, setClientLogos] = useState(cms.clientLogos || { items: [] });
   const [sectorenHighlight, setSectorenHighlight] = useState(cms.sectorenHighlight || {});
   const [uwProject, setUwProject] = useState(cms.uwProject || {});
@@ -1626,19 +1790,93 @@ function HomepageEditorPage() {
 
   useEffect(() => {
     setHero(getLocalizedSectionValue(cms, locale, "hero") || {});
-    setWatFerna(getLocalizedSectionValue(cms, locale, "watFerna") || {});
+
+    const currentLogos = getLocalizedSectionValue(cms, locale, "clientLogos");
+    setClientLogos({
+      items: Array.isArray(currentLogos?.items) && currentLogos.items.length > 0
+        ? currentLogos.items
+        : fallbackLogos.map((l, i) => ({ alt: l.alt || `Logo ${i + 1}`, image: l.image || "" })),
+    });
+
+    const currentWf = getLocalizedSectionValue(cms, locale, "watFerna") || {};
+    setWatFerna({
+      eyebrow: currentWf.eyebrow || "Werkwijze",
+      title: currentWf.title || "WAT FERROWORKS VOOR JE DOET",
+      subtitle: currentWf.subtitle || "Geen losse deelopdrachten, maar één partij die het hele traject overziet — van eerste schets tot montage op locatie.",
+      items: Array.isArray(currentWf.items) && currentWf.items.length > 0
+        ? currentWf.items
+        : defaultWatFernaItems,
+    });
+
+    const currentPs = getLocalizedSectionValue(cms, locale, "proofStats") || {};
+    setProofStats({
+      eyebrow: currentPs.eyebrow || "Bewezen resultaat",
+      title: currentPs.title || "VOORUITDENKEN SCHEELT GELD ÉN TIJD",
+      subtitle: currentPs.subtitle || "Bij een recent project herzagen we de materiaalkeuze en verbindingstechniek al in de ontwerpfase. Het resultaat:",
+      note: currentPs.note || "Voorbeeldproject voor metaalbouw — schriftelijke case study met tekeningen en toelichting.",
+      caseStudyLabel: currentPs.caseStudyLabel || "Lees de volledige case study",
+      caseStudyLink: currentPs.caseStudyLink || "/projecten",
+      items: Array.isArray(currentPs.items) && currentPs.items.length > 0
+        ? currentPs.items
+        : defaultStats,
+    });
+
+    const currentSec = getLocalizedSectionValue(cms, locale, "sectorenHighlight") || {};
+    setSectorenHighlight({
+      eyebrow: currentSec.eyebrow || "Sectoren",
+      title: currentSec.title || "ONZE SECTOREN",
+      subtitle: currentSec.subtitle || "Vier sectoren, één manier van werken: vooraf doordacht, zodat het resultaat overeenkomt met wat is afgesproken.",
+      cardCtaLabel: currentSec.cardCtaLabel || "Lees meer",
+      items: Array.isArray(currentSec.items) && currentSec.items.length > 0
+        ? currentSec.items
+        : defaultSectors,
+    });
+
+    const currentTs = getLocalizedSectionValue(cms, locale, "teamSection") || {};
+    setTeamSection({
+      eyebrow: currentTs.eyebrow || "Wie zijn wij",
+      title: currentTs.title || "PERSOONLIJK CONTACT, GEEN CALL CENTER",
+      items: Array.isArray(currentTs.items) && currentTs.items.length > 0
+        ? currentTs.items
+        : defaultTeam,
+    });
+
+    const currentTestimonials = getLocalizedSectionValue(cms, locale, "testimonials") || {};
+    setTestimonials({
+      eyebrow: currentTestimonials.eyebrow || "Klanten aan het woord",
+      title: currentTestimonials.title || "WAT OPDRACHTGEVERS ZEGGEN",
+      items: Array.isArray(currentTestimonials.items) && currentTestimonials.items.length > 0
+        ? currentTestimonials.items
+        : (Array.isArray(currentTestimonials) && currentTestimonials.length > 0 ? currentTestimonials : defaultTestimonials),
+    });
+
+    const currentFcs = getLocalizedSectionValue(cms, locale, "featuredCaseStudy") || {};
+    setFeaturedCaseStudy({
+      eyebrow: currentFcs.eyebrow || "Uitgelicht project",
+      title: currentFcs.title || "",
+      items: Array.isArray(currentFcs.items) && currentFcs.items.length > 0
+        ? currentFcs.items
+        : fallbackProjects.map((p, idx) => ({
+            ...p,
+            image: p.image || PROJECT_IMAGES[idx % PROJECT_IMAGES.length] || "",
+          })),
+    });
+
+    const currentFaqSection = getLocalizedSectionValue(cms, locale, "faqSection") || {};
+    setFaqSection({
+      eyebrow: currentFaqSection.eyebrow || "Veelgestelde vragen",
+      title: currentFaqSection.title || "WAT KLANTEN ONS VAAK VRAGEN",
+      subtitle: currentFaqSection.subtitle || "Directe, volledige antwoorden — zichtbaar voor bezoekers én leesbaar voor zoekmachines en AI-assistenten.",
+    });
+
+    const currentFaqs = getLocalizedSectionValue(cms, locale, "faq");
+    setFaq(Array.isArray(currentFaqs) && currentFaqs.length > 0 ? currentFaqs : defaultFaqs);
+
     setAnders(getLocalizedSectionValue(cms, locale, "anders") || { items: [] });
     setProjecten(getLocalizedSectionValue(cms, locale, "projecten") || []);
-    setFaq(getLocalizedSectionValue(cms, locale, "faq") || []);
-    setClientLogos(getLocalizedSectionValue(cms, locale, "clientLogos") || { items: [] });
-    setSectorenHighlight(getLocalizedSectionValue(cms, locale, "sectorenHighlight") || {});
     setUwProject(getLocalizedSectionValue(cms, locale, "uwProject") || {});
     const localizedStats = getLocalizedSectionValue(cms, locale, "stats") || [];
     setStatsText(localizedStats.map((item) => `${item.number} | ${item.desc}`).join("\n"));
-    setProofStats(getLocalizedSectionValue(cms, locale, "proofStats") || {});
-    setTestimonials(getLocalizedSectionValue(cms, locale, "testimonials") || { eyebrow: "", title: "", items: [] });
-    setFeaturedCaseStudy(getLocalizedSectionValue(cms, locale, "featuredCaseStudy") || {});
-    setTeamSection(getLocalizedSectionValue(cms, locale, "teamSection") || {});
     setCtaSection(getLocalizedSectionValue(cms, locale, "ctaSection") || {});
   }, [cms, locale]);
 
@@ -1657,6 +1895,7 @@ function HomepageEditorPage() {
     anders,
     projecten,
     faq,
+    faqSection,
     clientLogos,
     sectorenHighlight,
     uwProject,
@@ -1666,7 +1905,7 @@ function HomepageEditorPage() {
     featuredCaseStudy,
     teamSection,
     ctaSection,
-  }), [anders, clientLogos, cms, faq, hero, parsedStats, projecten, sectorenHighlight, uwProject, watFerna, proofStats, testimonials, featuredCaseStudy, teamSection, ctaSection]);
+  }), [anders, clientLogos, cms, faq, faqSection, hero, parsedStats, projecten, sectorenHighlight, uwProject, watFerna, proofStats, testimonials, featuredCaseStudy, teamSection, ctaSection]);
 
   const saveSection = async (key, value) => {
     let ok = false;
@@ -1714,18 +1953,59 @@ function HomepageEditorPage() {
       key: "logos",
       title: "Client Logos",
       preview: <ClientLogosSection />,
-      note: "Beheer hier de logo's in de homepage-strip. Laat een afbeelding leeg om het standaardlogo uit het ontwerp te blijven gebruiken.",
+      note: "Beheer hier alle logo's in de homepage-strip. Voeg nieuwe logo's toe, vervang afbeeldingen of verwijder logo's.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
+          <FieldLabel>Logo's in strip ({(clientLogos.items || []).length})</FieldLabel>
           {(clientLogos.items || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label={`Logo alt tekst ${index + 1}`} value={item.alt} onChange={(value) => setClientLogos((prev) => ({ ...prev, items: prev.items.map((row, rowIndex) => rowIndex === index ? { ...row, alt: value } : row) }))} />
-                <ImageUpload label={`Logo afbeelding ${index + 1}`} value={item.image || ""} onChange={(value) => setClientLogos((prev) => ({ ...prev, items: prev.items.map((row, rowIndex) => rowIndex === index ? { ...row, image: value } : row) }))} />
+            <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                  Logo #{index + 1} {item.alt ? `— ${item.alt}` : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setClientLogos((prev) => ({
+                    ...prev,
+                    items: (prev.items || []).filter((_, i) => i !== index),
+                  }))}
+                  style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                >
+                  ✕ Verwijderen
+                </button>
+              </div>
+              <div style={{ display: "grid", gap: "12px" }}>
+                <FormField
+                  label="Bedrijfsnaam / Alt tekst"
+                  value={item.alt}
+                  placeholder="Bijv. VolkerWessels"
+                  onChange={(value) => setClientLogos((prev) => ({
+                    ...prev,
+                    items: (prev.items || []).map((row, rowIndex) => rowIndex === index ? { ...row, alt: value } : row),
+                  }))}
+                />
+                <ImageUpload
+                  label="Logo afbeelding (upload of vervang)"
+                  value={item.image || ""}
+                  onChange={(value) => setClientLogos((prev) => ({
+                    ...prev,
+                    items: (prev.items || []).map((row, rowIndex) => rowIndex === index ? { ...row, image: value } : row),
+                  }))}
+                />
               </div>
             </Card>
           ))}
-          <SaveBar saving={false} message={saved === "clientLogos" ? "Logo-sectie opgeslagen." : ""} onSave={() => saveSection("clientLogos", clientLogos)} />
+          <SecondaryButton
+            type="button"
+            onClick={() => setClientLogos((prev) => ({
+              ...prev,
+              items: [...(prev.items || []), { alt: "", image: "" }],
+            }))}
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+          >
+            + Logo toevoegen
+          </SecondaryButton>
+          <SaveBar saving={false} message={saved === "clientLogos" ? "Client Logos opgeslagen." : ""} onSave={() => saveSection("clientLogos", clientLogos)} />
         </div>
       ),
     },
@@ -1733,37 +2013,69 @@ function HomepageEditorPage() {
       key: "watFerna",
       title: "Wat FerroWorks Voor Je Doet",
       preview: <WatFernaSection />,
+      note: "Bewerk de werkwijze-sectie. Pas de titels aan en voeg kaarten toe of bewerk bestaande kaarten.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Titel regel 1" value={watFerna.title1} onChange={(value) => setWatFerna((prev) => ({ ...prev, title1: value }))} />
-            <FormField label="Titel regel 2" value={watFerna.title2} onChange={(value) => setWatFerna((prev) => ({ ...prev, title2: value }))} />
+          <FormField label="Eyebrow" value={watFerna.eyebrow} onChange={(val) => setWatFerna((prev) => ({ ...prev, eyebrow: val }))} />
+          <FormField label="Titel" value={watFerna.title} onChange={(val) => setWatFerna((prev) => ({ ...prev, title: val }))} />
+          <FormField label="Subtitel" value={watFerna.subtitle} onChange={(val) => setWatFerna((prev) => ({ ...prev, subtitle: val }))} multiline rows={3} />
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Werkwijze Punten ({(watFerna.items || []).length})</FieldLabel>
+            {(watFerna.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Punt #{index + 1} {item.title ? `— ${item.title.substring(0, 30)}...` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setWatFerna((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <FormField
+                    label="Titel"
+                    value={item.title}
+                    placeholder="Heldere afspraken..."
+                    onChange={(val) => setWatFerna((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, title: val } : row),
+                    }))}
+                  />
+                  <FormField
+                    label="Omschrijving"
+                    value={item.desc}
+                    placeholder="Vooraf een vaste prijsafspraak..."
+                    onChange={(val) => setWatFerna((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, desc: val } : row),
+                    }))}
+                    multiline
+                    rows={3}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setWatFerna((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { title: "", desc: "" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Item toevoegen
+            </SecondaryButton>
           </div>
-          <FormField label="Bullet items (één per regel)" value={toMultiline(watFerna.bulletItems)} onChange={(value) => setWatFerna((prev) => ({ ...prev, bulletItems: parseLines(value) }))} multiline rows={8} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <ImageUpload label="Afbeelding 1" value={watFerna.image1 || ""} onChange={(value) => setWatFerna((prev) => ({ ...prev, image1: value }))} />
-            <ImageUpload label="Afbeelding 2" value={watFerna.image2 || ""} onChange={(value) => setWatFerna((prev) => ({ ...prev, image2: value }))} />
-          </div>
-          <SaveBar saving={false} message={saved === "watFerna" ? "Sectie opgeslagen." : ""} onSave={() => saveSection("watFerna", watFerna)} />
-        </div>
-      ),
-    },
-    {
-      key: "anders",
-      title: "Wat Ons Anders Maakt",
-      preview: <WatOnsAndersMaakt />,
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          {(anders.items || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label={`Titel ${index + 1}`} value={item.title} onChange={(value) => setAnders((prev) => ({ ...prev, items: prev.items.map((row, rowIndex) => rowIndex === index ? { ...row, title: value } : row) }))} />
-                <FormField label="Omschrijving" value={item.desc} onChange={(value) => setAnders((prev) => ({ ...prev, items: prev.items.map((row, rowIndex) => rowIndex === index ? { ...row, desc: value } : row) }))} multiline rows={3} />
-              </div>
-            </Card>
-          ))}
-          <ImageUpload label="Sectie afbeelding" value={anders.image || ""} onChange={(value) => setAnders((prev) => ({ ...prev, image: value }))} />
-          <SaveBar saving={false} message={saved === "anders" ? "Sectie opgeslagen." : ""} onSave={() => saveSection("anders", anders)} />
+
+          <SaveBar saving={false} message={saved === "watFerna" ? "Wat FerroWorks Voor Je Doet opgeslagen." : ""} onSave={() => saveSection("watFerna", watFerna)} />
         </div>
       ),
     },
@@ -1771,10 +2083,75 @@ function HomepageEditorPage() {
       key: "stats",
       title: "Stats",
       preview: <StatsSection />,
+      note: "Bewerk de getallen, labels en link van de statistiekenbalk op de homepage.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
-          <FormField label="Één item per regel in formaat: getal | omschrijving" value={statsText} onChange={setStatsText} multiline rows={6} />
-          <SaveBar saving={false} message={saved === "stats" ? "Stats opgeslagen." : ""} onSave={() => saveSection("stats", parsedStats)} />
+          <FormField label="Eyebrow" value={proofStats.eyebrow} onChange={(val) => setProofStats((prev) => ({ ...prev, eyebrow: val }))} />
+          <FormField label="Titel" value={proofStats.title} onChange={(val) => setProofStats((prev) => ({ ...prev, title: val }))} />
+          <FormField label="Subtitel" value={proofStats.subtitle} onChange={(val) => setProofStats((prev) => ({ ...prev, subtitle: val }))} multiline rows={3} />
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Statistieken Kaarten ({(proofStats.items || []).length})</FieldLabel>
+            {(proofStats.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Stat #{index + 1} {item.val ? `(${item.val})` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setProofStats((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <FormField
+                    label="Getal / Waarde (bijv. 15%, 33%, 6x, 100+)"
+                    value={item.val || item.number}
+                    placeholder="15%"
+                    onChange={(val) => setProofStats((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, val } : row),
+                    }))}
+                  />
+                  <FormField
+                    label="Label / Beschrijving"
+                    value={item.label || item.desc}
+                    placeholder="lagere offerteprijs door slimme materiaalkeuze"
+                    onChange={(val) => setProofStats((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, label: val } : row),
+                    }))}
+                    multiline
+                    rows={2}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setProofStats((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { val: "", label: "" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Statistiek toevoegen
+            </SecondaryButton>
+          </div>
+
+          <FormField label="Notitie onder statistieken" value={proofStats.note} onChange={(val) => setProofStats((prev) => ({ ...prev, note: val }))} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Knoptekst" value={proofStats.caseStudyLabel} onChange={(val) => setProofStats((prev) => ({ ...prev, caseStudyLabel: val }))} />
+            <FormField label="Knoplink" value={proofStats.caseStudyLink} onChange={(val) => setProofStats((prev) => ({ ...prev, caseStudyLink: val }))} />
+          </div>
+
+          <SaveBar saving={false} message={saved === "proofStats" ? "Statistieken opgeslagen." : ""} onSave={() => saveSection("proofStats", proofStats)} />
         </div>
       ),
     },
@@ -1782,172 +2159,431 @@ function HomepageEditorPage() {
       key: "sectoren",
       title: "Sectoren Highlight",
       preview: <OnzeSectorenSection />,
+      note: "Bewerk de 4 sectoren die op de homepage worden getoond, inclusief titels, beschrijvingen en links.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Sectie titel" value={sectorenHighlight.title} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, title: value }))} />
-            <FormField label="Sectie subtitel" value={sectorenHighlight.subtitle} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, subtitle: value }))} />
+          <FormField label="Eyebrow" value={sectorenHighlight.eyebrow} onChange={(val) => setSectorenHighlight((prev) => ({ ...prev, eyebrow: val }))} />
+          <FormField label="Titel" value={sectorenHighlight.title} onChange={(val) => setSectorenHighlight((prev) => ({ ...prev, title: val }))} />
+          <FormField label="Subtitel" value={sectorenHighlight.subtitle} onChange={(val) => setSectorenHighlight((prev) => ({ ...prev, subtitle: val }))} multiline rows={3} />
+          <FormField label="Kaartknop tekst" value={sectorenHighlight.cardCtaLabel} onChange={(val) => setSectorenHighlight((prev) => ({ ...prev, cardCtaLabel: val }))} />
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Sectoren Kaarten ({(sectorenHighlight.items || []).length})</FieldLabel>
+            {(sectorenHighlight.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Sector #{index + 1} {item.title ? `— ${item.title}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSectorenHighlight((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <FormField
+                    label="Sector titel / naam"
+                    value={item.title}
+                    placeholder="BOUW & UTILITEIT"
+                    onChange={(val) => setSectorenHighlight((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, title: val } : row),
+                    }))}
+                  />
+                  <FormField
+                    label="Omschrijving"
+                    value={item.desc}
+                    placeholder="Staalconstructies, hekwerken..."
+                    onChange={(val) => setSectorenHighlight((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, desc: val } : row),
+                    }))}
+                    multiline
+                    rows={3}
+                  />
+                  <FormField
+                    label="Link"
+                    value={item.to}
+                    placeholder="/sectoren"
+                    onChange={(val) => setSectorenHighlight((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, to: val } : row),
+                    }))}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setSectorenHighlight((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { title: "", desc: "", to: "/sectoren" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Sector toevoegen
+            </SecondaryButton>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Card CTA label" value={sectorenHighlight.cardCtaLabel} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, cardCtaLabel: value }))} />
-            <FormField label="Card CTA link" value={sectorenHighlight.cardCtaLink} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, cardCtaLink: value }))} />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Onderste CTA label" value={sectorenHighlight.bottomCtaLabel} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, bottomCtaLabel: value }))} />
-            <FormField label="Onderste CTA link" value={sectorenHighlight.bottomCtaLink} onChange={(value) => setSectorenHighlight((prev) => ({ ...prev, bottomCtaLink: value }))} />
-          </div>
-          <SaveBar saving={false} message={saved === "sectorenHighlight" ? "Sectoren-highlight opgeslagen." : ""} onSave={() => saveSection("sectorenHighlight", sectorenHighlight)} />
-        </div>
-      ),
-      note: "De inhoud van deze cards komt uit de sectorencollectie. Pas de teksten aan via Collections → Sectoren.",
-    },
-    {
-      key: "projecten",
-      title: "Projecten Slider",
-      preview: <ProjectenSlider />,
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          {projecten.map((project, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label="Titel" value={project.title} onChange={(value) => setProjecten((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, title: value } : row))} />
-                <FormField label="Beschrijving" value={project.desc} onChange={(value) => setProjecten((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, desc: value } : row))} multiline rows={3} />
-                <ImageUpload label="Afbeelding" value={project.image || ""} onChange={(value) => setProjecten((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, image: value } : row))} />
-              </div>
-            </Card>
-          ))}
-          <SaveBar saving={false} message={saved === "projecten" ? "Projecten opgeslagen." : ""} onSave={() => saveSection("projecten", projecten)} />
-        </div>
-      ),
-    },
-    {
-      key: "cta",
-      title: "Uw Project In Goede Handen",
-      preview: <UwProjectSection />,
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Titel accent" value={uwProject.titleAccent} onChange={(value) => setUwProject((prev) => ({ ...prev, titleAccent: value }))} />
-            <FormField label="Titel hoofd" value={uwProject.titleMain} onChange={(value) => setUwProject((prev) => ({ ...prev, titleMain: value }))} />
-          </div>
-          <FormField label="Tekst 1" value={uwProject.text1} onChange={(value) => setUwProject((prev) => ({ ...prev, text1: value }))} multiline rows={4} />
-          <FormField label="Tekst 2" value={uwProject.text2} onChange={(value) => setUwProject((prev) => ({ ...prev, text2: value }))} multiline rows={4} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="CTA label" value={uwProject.ctaLabel} onChange={(value) => setUwProject((prev) => ({ ...prev, ctaLabel: value }))} />
-            <FormField label="CTA link" value={uwProject.ctaLink} onChange={(value) => setUwProject((prev) => ({ ...prev, ctaLink: value }))} />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <ImageUpload label="Afbeelding links" value={uwProject.image1 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, image1: value }))} />
-            <ImageUpload label="Afbeelding boven" value={uwProject.image2 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, image2: value }))} />
-            {/* <ImageUpload label="Afbeelding rechts" value={uwProject.image3 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, image3: value }))} /> */}
-          </div>
-          <SaveBar saving={false} message={saved === "uwProject" ? "CTA-sectie opgeslagen." : ""} onSave={() => saveSection("uwProject", uwProject)} />
-        </div>
-      ),
-      note: "Deze CTA-sectie is nu volledig beheerbaar, inclusief headline, teksten, knop en alle drie de afbeeldingen.",
-    },
-    {
-      key: "faq",
-      title: "FAQ",
-      preview: <FaqSection />,
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          {faq.map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label="Vraag" value={item.q} onChange={(value) => setFaq((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, q: value } : row))} />
-                <FormField label="Antwoord" value={item.a} onChange={(value) => setFaq((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, a: value } : row))} multiline rows={4} />
-              </div>
-            </Card>
-          ))}
-          <SaveBar saving={false} message={saved === "faq" ? "FAQ opgeslagen." : ""} onSave={() => saveSection("faq", faq)} />
-        </div>
-      ),
-    },
-    {
-      key: "proofStats",
-      title: "Bewezen Resultaat (Stats)",
-      preview: <StatsSection />,
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Eyebrow" value={proofStats.eyebrow} onChange={(value) => setProofStats((prev) => ({ ...prev, eyebrow: value }))} />
-            <FormField label="Titel" value={proofStats.title} onChange={(value) => setProofStats((prev) => ({ ...prev, title: value }))} />
-          </div>
-          <FormField label="Subtitel" value={proofStats.subtitle} onChange={(value) => setProofStats((prev) => ({ ...prev, subtitle: value }))} multiline rows={3} />
-          <FormField label="Voetnoot" value={proofStats.note} onChange={(value) => setProofStats((prev) => ({ ...prev, note: value }))} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Case study link-tekst" value={proofStats.caseStudyLabel} onChange={(value) => setProofStats((prev) => ({ ...prev, caseStudyLabel: value }))} />
-            <FormField label="Case study URL" value={proofStats.caseStudyLink} onChange={(value) => setProofStats((prev) => ({ ...prev, caseStudyLink: value }))} />
-          </div>
-          {(proofStats.items || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 3fr", gap: "14px" }}>
-                <FormField label="Waarde" value={item.val} onChange={(value) => setProofStats((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, val: value } : row) }))} />
-                <FormField label="Label" value={item.label} onChange={(value) => setProofStats((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, label: value } : row) }))} />
-              </div>
-            </Card>
-          ))}
-          <SaveBar saving={false} message={saved === "proofStats" ? "Stats opgeslagen." : ""} onSave={() => saveSection("proofStats", proofStats)} />
-        </div>
-      ),
-    },
-    {
-      key: "testimonials",
-      title: "Testimonials",
-      fields: (
-        <div style={{ display: "grid", gap: "16px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Eyebrow" value={testimonials.eyebrow} onChange={(value) => setTestimonials((prev) => ({ ...prev, eyebrow: value }))} />
-            <FormField label="Titel" value={testimonials.title} onChange={(value) => setTestimonials((prev) => ({ ...prev, title: value }))} />
-          </div>
-          {(testimonials.items || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label="Quote" value={item.quote} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, quote: value } : row) }))} multiline rows={3} />
-                <FormField label="Auteur" value={item.author} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, author: value } : row) }))} />
-                <ImageUpload label="Foto auteur (optioneel)" value={item.image || ""} onChange={(value) => setTestimonials((prev) => ({ ...prev, items: prev.items.map((row, i) => i === index ? { ...row, image: value } : row) }))} />
-              </div>
-            </Card>
-          ))}
-          <SaveBar saving={false} message={saved === "testimonials" ? "Testimonials opgeslagen." : ""} onSave={() => saveSection("testimonials", testimonials)} />
+
+          <SaveBar saving={false} message={saved === "sectorenHighlight" ? "Sectoren highlight opgeslagen." : ""} onSave={() => saveSection("sectorenHighlight", sectorenHighlight)} />
         </div>
       ),
     },
     {
       key: "teamSection",
       title: "Team Sectie",
+      preview: <TeamPreviewSection />,
+      note: "Bewerk de teamleden die op de homepage getoond worden. Upload of vervang foto's, pas namen en functies aan.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Eyebrow" value={teamSection.eyebrow} onChange={(value) => setTeamSection((prev) => ({ ...prev, eyebrow: value }))} />
-            <FormField label="Titel" value={teamSection.title} onChange={(value) => setTeamSection((prev) => ({ ...prev, title: value }))} />
+            <FormField label="Eyebrow" value={teamSection.eyebrow} onChange={(val) => setTeamSection((prev) => ({ ...prev, eyebrow: val }))} />
+            <FormField label="Koptekst" value={teamSection.title} onChange={(val) => setTeamSection((prev) => ({ ...prev, title: val }))} />
           </div>
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Teamleden ({(teamSection.items || []).length})</FieldLabel>
+            {(teamSection.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Teamlid #{index + 1} {item.name ? `— ${item.name}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTeamSection((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                    <FormField
+                      label="Naam"
+                      value={item.name}
+                      placeholder="Michel"
+                      onChange={(val) => setTeamSection((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, name: val } : row),
+                      }))}
+                    />
+                    <FormField
+                      label="Functie / Rol"
+                      value={item.role}
+                      placeholder="Tekenaar — Ontwerp & Calculatie"
+                      onChange={(val) => setTeamSection((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, role: val } : row),
+                      }))}
+                    />
+                  </div>
+                  <FormField
+                    label="Bio / Beschrijving"
+                    value={item.bio}
+                    placeholder="Verantwoordelijk voor ontwerp..."
+                    onChange={(val) => setTeamSection((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, bio: val } : row),
+                    }))}
+                    multiline
+                    rows={3}
+                  />
+                  <ImageUpload
+                    label="Foto teamlid (upload of vervang)"
+                    value={item.image || ""}
+                    onChange={(val) => setTeamSection((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, image: val } : row),
+                    }))}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setTeamSection((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { name: "", role: "", bio: "", image: "" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Teamlid toevoegen
+            </SecondaryButton>
+          </div>
+
           <SaveBar saving={false} message={saved === "teamSection" ? "Team sectie opgeslagen." : ""} onSave={() => saveSection("teamSection", teamSection)} />
         </div>
       ),
-      note: "Teamleden en hun foto's beheer je via Over Ons → Team.",
+    },
+    {
+      key: "testimonials",
+      title: "Testimonials",
+      preview: <TestimonialsSection />,
+      note: "Bewerk klantbeoordelingen, voeg recensies toe, upload klantfoto's of logo's.",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={testimonials.eyebrow} onChange={(val) => setTestimonials((prev) => ({ ...prev, eyebrow: val }))} />
+            <FormField label="Titel" value={testimonials.title} onChange={(val) => setTestimonials((prev) => ({ ...prev, title: val }))} />
+          </div>
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Testimonials ({(testimonials.items || []).length})</FieldLabel>
+            {(testimonials.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Review #{index + 1} {item.author ? `— ${item.author}` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTestimonials((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "100px 1fr", gap: "12px" }}>
+                    <FormField
+                      label="Sterren (1-5)"
+                      type="number"
+                      value={item.stars || 5}
+                      placeholder="5"
+                      onChange={(val) => setTestimonials((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, stars: Number(val) || 5 } : row),
+                      }))}
+                    />
+                    <FormField
+                      label="Auteur / Klant"
+                      value={item.author}
+                      placeholder="Aannemer, projectleider bij BAM"
+                      onChange={(val) => setTestimonials((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, author: val } : row),
+                      }))}
+                    />
+                  </div>
+                  <FormField
+                    label="Quote / Recensie tekst"
+                    value={item.quote}
+                    placeholder="FerroWorks denkt actief mee..."
+                    onChange={(val) => setTestimonials((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, quote: val } : row),
+                    }))}
+                    multiline
+                    rows={3}
+                  />
+                  <ImageUpload
+                    label="Klantfoto / Logo (optioneel)"
+                    value={item.image || ""}
+                    onChange={(val) => setTestimonials((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, image: val } : row),
+                    }))}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setTestimonials((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { stars: 5, quote: "", author: "", image: "" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Testimonial toevoegen
+            </SecondaryButton>
+          </div>
+
+          <SaveBar saving={false} message={saved === "testimonials" ? "Testimonials opgeslagen." : ""} onSave={() => saveSection("testimonials", testimonials)} />
+        </div>
+      ),
     },
     {
       key: "featuredCaseStudy",
       title: "Uitgelicht Project (Featured Case Study)",
+      preview: <FeaturedCaseStudy />,
+      note: "Beheer de uitgelichte projecten in de homepage slider. Voeg nieuwe slides toe, bewerk teksten en vervang projectfoto's.",
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Eyebrow" value={featuredCaseStudy.eyebrow} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, eyebrow: value }))} />
-            <FormField label="Sectortag" value={featuredCaseStudy.sectorTag} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, sectorTag: value }))} />
+            <FormField label="Eyebrow" value={featuredCaseStudy.eyebrow} onChange={(val) => setFeaturedCaseStudy((prev) => ({ ...prev, eyebrow: val }))} />
+            <FormField label="Aangepaste titel (optioneel)" value={featuredCaseStudy.title} placeholder="Standaard toont projecttitel" onChange={(val) => setFeaturedCaseStudy((prev) => ({ ...prev, title: val }))} />
           </div>
-          <FormField label="Hoofdtitel" value={featuredCaseStudy.title} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, title: value }))} />
-          <FormField label="Projecttitel" value={featuredCaseStudy.itemTitle} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, itemTitle: value }))} />
-          <FormField label="Omschrijving" value={featuredCaseStudy.description} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, description: value }))} multiline rows={3} />
-          <ImageUpload label="Project afbeelding" value={featuredCaseStudy.image || ""} onChange={(value) => setFeaturedCaseStudy((prev) => ({ ...prev, image: value }))} />
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Uitgelichte Projecten in Slider ({(featuredCaseStudy.items || []).length})</FieldLabel>
+            {(featuredCaseStudy.items || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Project #{index + 1} {item.title ? `— ${item.title.substring(0, 30)}...` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFeaturedCaseStudy((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).filter((_, i) => i !== index),
+                    }))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "12px" }}>
+                    <FormField
+                      label="Projecttitel"
+                      value={item.title}
+                      placeholder="Maatwerk meetbuizen..."
+                      onChange={(val) => setFeaturedCaseStudy((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, title: val } : row),
+                      }))}
+                    />
+                    <FormField
+                      label="Categorie / Tag"
+                      value={item.category}
+                      placeholder="INDUSTRIE"
+                      onChange={(val) => setFeaturedCaseStudy((prev) => ({
+                        ...prev,
+                        items: (prev.items || []).map((row, i) => i === index ? { ...row, category: val } : row),
+                      }))}
+                    />
+                  </div>
+                  <FormField
+                    label="Slug / Link (bijv. meetbuizen-vloeistoftank)"
+                    value={item.slug}
+                    placeholder="meetbuizen-vloeistoftank"
+                    onChange={(val) => setFeaturedCaseStudy((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, slug: val } : row),
+                    }))}
+                  />
+                  <FormField
+                    label="Korte beschrijving / Excerpt"
+                    value={item.excerpt || item.desc}
+                    placeholder="Voor deze klant produceerden we..."
+                    onChange={(val) => setFeaturedCaseStudy((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, excerpt: val } : row),
+                    }))}
+                    multiline
+                    rows={3}
+                  />
+                  <ImageUpload
+                    label="Project afbeelding (upload of vervang)"
+                    value={item.image || ""}
+                    onChange={(val) => setFeaturedCaseStudy((prev) => ({
+                      ...prev,
+                      items: (prev.items || []).map((row, i) => i === index ? { ...row, image: val } : row),
+                    }))}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setFeaturedCaseStudy((prev) => ({
+                ...prev,
+                items: [...(prev.items || []), { title: "", category: "INDUSTRIE", slug: "", excerpt: "", image: "" }],
+              }))}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Project toevoegen
+            </SecondaryButton>
+          </div>
+
           <SaveBar saving={false} message={saved === "featuredCaseStudy" ? "Uitgelicht project opgeslagen." : ""} onSave={() => saveSection("featuredCaseStudy", featuredCaseStudy)} />
+        </div>
+      ),
+    },
+    {
+      key: "faq",
+      title: "FAQ",
+      preview: <FaqSection />,
+      note: "Bewerk de sectietitel, subtitel en alle veelgestelde vragen. Voeg nieuwe vragen toe of verwijder bestaande vragen.",
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <FormField label="Eyebrow" value={faqSection.eyebrow} onChange={(val) => setFaqSection((prev) => ({ ...prev, eyebrow: val }))} />
+          <FormField label="Titel" value={faqSection.title} onChange={(val) => setFaqSection((prev) => ({ ...prev, title: val }))} />
+          <FormField label="Subtitel" value={faqSection.subtitle} onChange={(val) => setFaqSection((prev) => ({ ...prev, subtitle: val }))} multiline rows={3} />
+
+          <div style={{ borderTop: "2px solid #e5e7eb", paddingTop: "12px", display: "grid", gap: "12px" }}>
+            <FieldLabel>Vragen en antwoorden ({faq.length})</FieldLabel>
+            {(faq || []).map((item, index) => (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", borderBottom: "1px solid #f0f0f0", paddingBottom: "8px" }}>
+                  <span style={{ fontSize: "12px", fontWeight: 900, fontFamily: "Arial Black, sans-serif", color: "#111", textTransform: "uppercase" }}>
+                    Vraag #{index + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFaq((prev) => prev.filter((_, i) => i !== index))}
+                    style={{ background: "transparent", border: "1px solid #ffccd0", color: "#e31b23", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                  >
+                    ✕ Verwijderen
+                  </button>
+                </div>
+                <div style={{ display: "grid", gap: "12px" }}>
+                  <FormField
+                    label={`Vraag ${index + 1}`}
+                    value={item.q}
+                    placeholder="Wat kost een staalconstructie op maat?"
+                    onChange={(value) => setFaq((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, q: value } : row))}
+                  />
+                  <FormField
+                    label={`Antwoord ${index + 1}`}
+                    value={item.a}
+                    placeholder="De kosten hangen af van..."
+                    onChange={(value) => setFaq((prev) => prev.map((row, rowIndex) => rowIndex === index ? { ...row, a: value } : row))}
+                    multiline
+                    rows={4}
+                  />
+                </div>
+              </Card>
+            ))}
+            <SecondaryButton
+              type="button"
+              onClick={() => setFaq((prev) => [...prev, { q: "", a: "" }])}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", width: "100%", padding: "10px", border: "2px dashed #ccc", background: "#fff", color: "#333", fontWeight: 700, borderRadius: "6px", cursor: "pointer" }}
+            >
+              + Vraag toevoegen
+            </SecondaryButton>
+          </div>
+
+          <SaveBar
+            saving={false}
+            message={saved === "faq" ? "FAQ opgeslagen." : ""}
+            onSave={async () => {
+              await saveSection("faqSection", faqSection);
+              await saveSection("faq", faq);
+            }}
+          />
         </div>
       ),
     },
     {
       key: "ctaSection",
       title: "Footer CTA",
+      preview: <CtaSection />,
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
           <FormField label="Titel" value={ctaSection.title} onChange={(value) => setCtaSection((prev) => ({ ...prev, title: value }))} />
@@ -1963,47 +2599,377 @@ function HomepageEditorPage() {
     },
   ];
 
+  const activeSection = sections.find((s) => s.key === openSection) || sections[0];
+
   return (
-    <div style={{ display: "grid", gap: "24px" }}>
+    <div style={{ display: "grid", gap: "16px" }}>
+      {/* Header */}
       <SectionHeader
-        title="Homepage"
-        sub="Bekijk eerst de echte sectie-preview. Klik daarna op edit om alleen dat blok te wijzigen."
+        title="Homepage Editor"
+        sub="Selecteer een sectie links → preview in het midden → bewerk rechts — net als Elementor."
         action={<LocaleToggle enabled={localizationSettings.enabled} locale={locale} onChange={setLocale} />}
       />
       {!localizationSettings.enabled ? (
-        <Card style={{ padding: "18px", background: "#fffbe6", boxShadow: "none", border: "1px solid #f4e5a7" }}>
-          <div style={{ color: "#7c6200", fontSize: "13px", lineHeight: 1.6 }}>
-            Meertaligheid staat uit. Je bewerkt nu alleen de Nederlandse basiscontent. Zet dit aan in Settings om ook aparte EN-content te beheren.
+        <Card style={{ padding: "12px 18px", background: "#fffbe6", boxShadow: "none", border: "1px solid #f4e5a7" }}>
+          <div style={{ color: "#7c6200", fontSize: "13px" }}>
+            Meertaligheid staat uit. Je bewerkt nu alleen de Nederlandse basiscontent.
           </div>
         </Card>
       ) : null}
-      {sections.map((section) => (
-        <Card key={section.key} style={{ overflow: "hidden" }}>
-          <div style={{ padding: "18px 22px", borderBottom: "1px solid #f0f0f0", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
-            <div>
-              <div style={{ fontFamily: "var(--fw-dashboard-heading-font)", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c" }}>{section.title}</div>
-              {section.note ? <div style={{ color: "#888", fontSize: "12px", marginTop: "4px" }}>{section.note}</div> : null}
+
+      {/* ═══ 3-COLUMN ELEMENTOR LAYOUT ═══ */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "220px 1fr 400px",
+        border: "1px solid #ddd",
+        borderRadius: "12px",
+        overflow: "hidden",
+        minHeight: "82vh",
+        boxShadow: "0 2px 16px rgba(0,0,0,0.07)",
+      }}>
+
+        {/* ━━━ COLUMN 1: Section List Sidebar ━━━ */}
+        <div style={{ background: "#1a1c20", display: "flex", flexDirection: "column", overflowY: "auto", maxHeight: "82vh" }}>
+          <div style={{ padding: "14px 16px", borderBottom: "1px solid #2a2d35", flexShrink: 0 }}>
+            <div style={{ color: "#E31B23", fontSize: "9px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "Arial Black, sans-serif", marginBottom: "4px" }}>
+              ferro.works
             </div>
-            {section.fields ? (
-              <SecondaryButton type="button" onClick={() => setOpenSection((prev) => prev === section.key ? "" : section.key)}>
-                {openSection === section.key ? "Sluit editor" : "Edit section"}
-              </SecondaryButton>
-            ) : null}
+            <div style={{ color: "#fff", fontSize: "12px", fontWeight: 700, fontFamily: "Arial Black, sans-serif" }}>
+              Homepage Secties
+            </div>
           </div>
-          <div style={{ background: "#f5f6f7", padding: "18px" }}>
-            <div style={{ background: "#fff", borderRadius: "10px", overflow: "hidden", border: "1px solid #ececec" }}>
+
+          <div style={{ padding: "8px 0", flex: 1 }}>
+            {sections.map((section, idx) => {
+              const isActive = openSection === section.key;
+              return (
+                <div
+                  key={section.key}
+                  onClick={() => setOpenSection(section.key)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "10px 16px",
+                    cursor: "pointer",
+                    background: isActive ? "#E31B23" : "transparent",
+                    borderLeft: isActive ? "3px solid #ff6b6e" : "3px solid transparent",
+                    transition: "background 0.15s",
+                  }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "rgba(255,255,255,0.05)"; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
+                >
+                  <div style={{
+                    width: "20px", height: "20px",
+                    borderRadius: "50%",
+                    background: isActive ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.08)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: "9px", fontWeight: 700, color: isActive ? "#fff" : "#666",
+                    flexShrink: 0,
+                    fontFamily: "Arial Black, sans-serif",
+                  }}>
+                    {idx + 1}
+                  </div>
+                  <div style={{
+                    fontSize: "12px",
+                    fontWeight: isActive ? 700 : 500,
+                    color: isActive ? "#fff" : "#aaa",
+                    fontFamily: "system-ui, sans-serif",
+                    lineHeight: 1.3,
+                    flex: 1,
+                  }}>
+                    {section.title}
+                  </div>
+                  <div style={{ color: isActive ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.2)", fontSize: "11px", flexShrink: 0 }}>
+                    ✎
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ━━━ COLUMN 2: Live Preview of Active Section ━━━ */}
+        <div style={{ background: "#111", overflowY: "auto", maxHeight: "82vh", display: "flex", flexDirection: "column" }}>
+          <div style={{
+            background: "#0d0d0d", padding: "9px 16px",
+            display: "flex", alignItems: "center", gap: "8px",
+            borderBottom: "1px solid #222",
+            position: "sticky", top: 0, zIndex: 10, flexShrink: 0,
+          }}>
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f57", display: "inline-block" }} />
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#febc2e", display: "inline-block" }} />
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#28c840", display: "inline-block" }} />
+            <span style={{ color: "#444", fontSize: "11px", marginLeft: "8px", fontFamily: "monospace", flex: 1 }}>
+              ferro.works/{activeSection?.key || ""}
+            </span>
+            <span style={{ color: "#E31B23", fontSize: "10px", fontWeight: 700, fontFamily: "Arial Black, sans-serif", textTransform: "uppercase" }}>
+              Live Preview
+            </span>
+          </div>
+
+          <div style={{ flex: 1 }}>
+            {activeSection?.preview ? (
               <PreviewCmsProvider cms={previewCms}>
-                {section.preview}
+                {activeSection.preview}
               </PreviewCmsProvider>
-            </div>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "300px", color: "#444", fontSize: "14px" }}>
+                Geen preview beschikbaar
+              </div>
+            )}
           </div>
-          {section.fields && openSection === section.key ? (
-            <div style={{ padding: "0 22px 22px" }}>
-              {section.fields}
+
+          {activeSection?.note ? (
+            <div style={{
+              padding: "10px 16px",
+              background: "rgba(227,27,35,0.08)",
+              borderTop: "1px solid rgba(227,27,35,0.15)",
+              color: "#ccc", fontSize: "11px", lineHeight: 1.6,
+              flexShrink: 0,
+            }}>
+              ℹ {activeSection.note}
             </div>
           ) : null}
-        </Card>
-      ))}
+        </div>
+
+        {/* ━━━ COLUMN 3: Edit Fields ━━━ */}
+        <div style={{ background: "#f7f8fa", borderLeft: "2px solid #E31B23", display: "flex", flexDirection: "column", overflowY: "auto", maxHeight: "82vh" }}>
+          <div style={{
+            padding: "14px 18px",
+            background: "#fff",
+            borderBottom: "1px solid #eee",
+            position: "sticky", top: 0, zIndex: 10, flexShrink: 0,
+          }}>
+            <div style={{ fontSize: "9px", color: "#E31B23", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "Arial Black, sans-serif" }}>
+              ✎ Bewerken
+            </div>
+            <div style={{ fontSize: "16px", fontWeight: 900, color: "#111", fontFamily: "var(--fw-dashboard-heading-font, Arial Black, sans-serif)", marginTop: "3px" }}>
+              {activeSection?.title || "—"}
+            </div>
+          </div>
+
+          <div style={{ padding: "20px", flex: 1 }}>
+            {activeSection?.fields || null}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+function AboutHeroPreview({ overOns }) {
+  const heroImage = resolveMediaUrl(
+    overOns.verhaal?.heroImage ||
+    overOns.verhaal?.image1 ||
+    overOns.image ||
+    heroBg
+  );
+  return (
+    <section style={{ position: "relative", width: "100%", minHeight: "300px", display: "flex", alignItems: "center", overflow: "hidden", backgroundColor: "#0B131E", padding: "60px 24px" }}>
+      <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${heroImage})`, backgroundSize: "cover", backgroundPosition: "center right", backgroundRepeat: "no-repeat" }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(20,22,22,0.96) 0%, rgba(20,22,22,0.88) 45%, rgba(20,22,22,0.6) 80%, rgba(20,22,22,0.3) 100%)" }} />
+      <div style={{ position: "relative", zIndex: 2, maxWidth: "600px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px", fontSize: "11px", fontFamily: "Arial, sans-serif" }}>
+          <span style={{ color: "#E31B23", fontWeight: 700, textTransform: "uppercase" }}>Home</span>
+          <span style={{ color: "#777" }}>&gt;</span>
+          <span style={{ color: "#CCC", textTransform: "uppercase" }}>Over ons</span>
+        </div>
+        <h1 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(22px, 3.5vw, 36px)", lineHeight: 1.1, color: "#FFFFFF", textTransform: "uppercase", margin: "0 0 14px 0" }}>
+          {overOns.verhaal?.title1 || "HET VAKMANSCHAP ACHTER"}<br />
+          {overOns.verhaal?.title2 || "FERROWORKS"}
+        </h1>
+        <p style={{ color: "#DDDDDD", fontSize: "13px", lineHeight: 1.6, margin: 0 }}>
+          {overOns.verhaal?.tekst1 || "Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd."}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function AboutTimelinePreview({ overOns }) {
+  const defaultTimeline = [
+    { badge: "2008", title: "Start in het vak", text: "Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak." },
+    { badge: "2010", title: "Start in de luxe superjachtbouw", text: "De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten." },
+    { badge: "2016", title: "Doorgroei naar techniek & werkvoorbereiding", text: "Van productie naar technisch tekenwerk en werkvoorbereiding." },
+    { badge: "2020", title: "Verbreding naar de staalbouw", text: "Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing." },
+    { badge: "2025", title: "Oprichting FerroWorks", text: "Vakmanschap en ervaring gebundeld in een eigen bedrijf met vast team in Boskoop." },
+    { badge: "Vandaag (2026)", title: "Vast team van 4", text: "Van voortraject tot montage — eigen werkplaats met een vast team." },
+  ];
+  const timeline = overOns.timeline && overOns.timeline.length > 0 ? overOns.timeline : defaultTimeline;
+
+  return (
+    <div style={{ padding: "40px 24px", background: "#FFFFFF", color: "#111" }}>
+      <div style={{ marginBottom: "28px" }}>
+        <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+          {overOns.timelineEyebrow || "Ons verhaal"}
+        </div>
+        <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 26px)", lineHeight: 1.15, textTransform: "uppercase", margin: 0 }}>
+          {overOns.timelineTitle || "VAKMANSCHAP MET EEN LANGE VOORGESCHIEDENIS"}
+        </h2>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "18px", maxWidth: "680px" }}>
+        {timeline.map((item, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
+            <div style={{ marginTop: "4px", width: "12px", height: "12px", borderRadius: "50%", border: "2px solid #E31B23", background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <div style={{ width: "4px", height: "4px", borderRadius: "50%", background: "#E31B23" }} />
+            </div>
+            <div>
+              <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "2px" }}>
+                {item.badge || item.year}
+              </div>
+              <div style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "13.5px", color: "#111", margin: "0 0 2px 0" }}>
+                {item.title}
+              </div>
+              <div style={{ color: "#666", fontSize: "12px", lineHeight: 1.5 }}>
+                {item.text}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AboutTeamPreview({ overOns, people }) {
+  const members = Array.isArray(people) && people.length > 0
+    ? people
+    : [
+        { name: "Michel", role: "Tekenaar — Ontwerp & Calculatie", description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.", quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.", image: michelPhoto },
+        { name: "Richard", role: "Voorman — Productie & Montage", description: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering." },
+      ];
+
+  return (
+    <div style={{ padding: "40px 24px", background: "#FBFBFA", color: "#111" }}>
+      <div style={{ marginBottom: "28px" }}>
+        <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+          {overOns.teamEyebrow || "De mensen"}
+        </div>
+        <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 26px)", lineHeight: 1.15, textTransform: "uppercase", margin: 0 }}>
+          {overOns.teamTitle || "WIE ER AAN UW PROJECT WERKT"}
+        </h2>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px" }}>
+        {members.map((m, i) => {
+          const photo = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+          const photoSrc = photo ? resolveMediaUrl(photo) : null;
+          return (
+            <div key={i} style={{ background: "#FFF", border: "1px solid #EAEAEA", borderTop: "3px solid #E31B23", padding: "22px 18px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div>
+                {photoSrc ? (
+                  <img src={photoSrc} alt={m.name} style={{ width: "42px", height: "42px", borderRadius: "50%", objectFit: "cover", marginBottom: "12px" }} />
+                ) : (
+                  <div style={{ width: "42px", height: "42px", borderRadius: "50%", background: "#F0F0F0", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: "12px", color: "#666", marginBottom: "12px" }}>
+                    FW
+                  </div>
+                )}
+                <div style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "13px", textTransform: "uppercase", color: "#111", marginBottom: "2px" }}>
+                  {m.name}
+                </div>
+                <div style={{ color: "#E31B23", fontSize: "10px", fontWeight: 700, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "10px" }}>
+                  {m.role}
+                </div>
+                <div style={{ color: "#666", fontSize: "12px", lineHeight: 1.55, marginBottom: "14px" }}>
+                  {m.description || m.bio}
+                </div>
+              </div>
+              {m.quote && (
+                <div style={{ borderLeft: "2.5px solid #E31B23", paddingLeft: "10px", color: "#555", fontStyle: "italic", fontSize: "11.5px", lineHeight: 1.45 }}>
+                  "{m.quote}"
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AboutValuesPreview({ overOns }) {
+  const defaultValues = [
+    { num: "01", title: "We bellen liever dan mailen", text: "Bij twijfel over een detail pakken we de telefoon — dat scheelt dagen wachten op een reactie." },
+    { num: "02", title: "Dezelfde persoon van schets tot montage", text: "Geen wisselende contactpersonen per fase van het project." },
+    { num: "03", title: "We zeggen ook wel eens nee", text: "Past een idee niet binnen budget of planning, dan zeggen we dat vooraf — niet achteraf." },
+    { num: "04", title: "Vast bezoek aan de werkplaats", text: "Grotere projecten kunnen op afspraak de werkplaats in Boskoop bezoeken." }
+  ];
+  const values = overOns.waarden && overOns.waarden.length > 0 ? overOns.waarden : defaultValues;
+
+  return (
+    <div style={{ padding: "40px 24px", background: "#FFFFFF", color: "#111" }}>
+      <div style={{ marginBottom: "28px" }}>
+        <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+          {overOns.waardenEyebrow || "Hoe we werken"}
+        </div>
+        <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 26px)", lineHeight: 1.15, textTransform: "uppercase", margin: 0 }}>
+          {overOns.waardenTitle || "VIER DINGEN DIE NIET OP DE OFFERTE STAAN"}
+        </h2>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "14px" }}>
+        {values.map((v, i) => (
+          <div key={i} style={{ background: "#FBFBFA", border: "1px solid #EAEAEA", padding: "20px 16px" }}>
+            <div style={{ color: "#E31B23", fontSize: "16px", fontFamily: "Arial Black, sans-serif", fontWeight: 900, marginBottom: "8px" }}>
+              {v.num || v.number || `0${i + 1}`}
+            </div>
+            <div style={{ fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "13px", color: "#111", margin: "0 0 6px 0", lineHeight: 1.3 }}>
+              {v.title}
+            </div>
+            <div style={{ color: "#666", fontSize: "11.5px", lineHeight: 1.5 }}>
+              {v.text}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AboutRegioPreview({ overOns }) {
+  const defaultLocations = ["Boskoop", "Gouda", "Alphen aan den Rijn", "Waddinxveen", "Zoetermeer", "Regio Randstad"];
+  const locations = overOns.locations && overOns.locations.length > 0 ? overOns.locations : defaultLocations;
+  const mapSrc = overOns.mapEmbed || "https://www.google.com/maps?q=Rijneveld+83a,+2771+XW+Boskoop,+Netherlands&z=17&output=embed";
+
+  return (
+    <div style={{ padding: "40px 24px", background: "#0B131E", color: "#FFF" }}>
+      <div style={{ marginBottom: "24px" }}>
+        <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+          {overOns.regioEyebrow || "Werkgebied"}
+        </div>
+        <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 26px)", lineHeight: 1.15, textTransform: "uppercase", margin: 0 }}>
+          {overOns.regioTitle || "VANUIT BOSKOOP, ACTIEF IN HEEL ZUID-HOLLAND"}
+        </h2>
+        <p style={{ color: "#AAA", fontSize: "12px", lineHeight: 1.6, margin: 0, maxWidth: "560px" }}>
+          {overOns.regioText || "Onze werkplaats staat aan de Rijneveld 83A in Boskoop. Van daaruit rijden we dagelijks uit naar bouwplaatsen en klanten in de regio."}
+        </p>
+      </div>
+      <div style={{ borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.15)", height: "180px", width: "100%", marginBottom: "20px" }}>
+        <iframe title="Map preview" src={mapSrc} width="100%" height="180" style={{ border: 0, display: "block" }} loading="lazy" />
+      </div>
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        {locations.map((loc, i) => (
+          <span key={i} style={{ background: "#1C1E1E", border: "1px solid rgba(255,255,255,0.12)", color: "#999", padding: "4px 12px", borderRadius: "16px", fontSize: "11px" }}>
+            {loc}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AboutCtaPreview({ overOns }) {
+  return (
+    <div style={{ padding: "40px 24px", background: "#FBFBFA", color: "#111" }}>
+      <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+        {overOns.ctaEyebrow || "Kennismaken?"}
+      </div>
+      <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 24px)", textTransform: "uppercase", margin: "0 0 18px 0" }}>
+        {overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"}
+      </h2>
+      <button type="button" style={{ padding: "12px 28px", background: "#E31B23", color: "#FFF", fontWeight: 700, fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", borderRadius: "30px", border: "none", cursor: "default" }}>
+        {overOns.ctaButton || "NEEM CONTACT OP"}
+      </button>
     </div>
   );
 }
@@ -2015,6 +2981,7 @@ function AboutPage() {
   const [locale, setLocale] = useState("nl");
   const [overOns, setOverOns] = useState(cms.overOns || {});
   const [saved, setSaved] = useState("");
+  const [openSection, setOpenSection] = useState("hero");
 
   useEffect(() => {
     if (!enabledLocales.includes(locale)) {
@@ -2030,120 +2997,424 @@ function AboutPage() {
     setOverOns((prev) => ({ ...prev, [section]: { ...(prev[section] || {}), [field]: value } }));
   };
 
+  const people = Array.isArray(overOns.people)
+    ? overOns.people
+    : Array.isArray(overOns.team)
+      ? overOns.team
+      : [
+          {
+            name: "Michel",
+            role: "Tekenaar — Ontwerp & Calculatie",
+            description: "Verantwoordelijk voor ontwerp, calculatie en het eerste contact met opdrachtgevers.",
+            quote: "Een goed ontwerp voorkomt negen van de tien verrassingen op de bouwplaats.",
+            image: "",
+          },
+          {
+            name: "Richard",
+            role: "Voorman — Productie & Montage",
+            description: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
+            quote: "",
+            image: "",
+          },
+        ];
+
+  const setPeople = (nextPeople) => setOverOns((prev) => ({ ...prev, people: nextPeople, team: nextPeople }));
+  const updatePerson = (index, field, value) => {
+    setPeople(people.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+  };
+
   const save = async () => {
+    const payload = { ...overOns, people, team: people };
     const ok = locale === "nl"
-      ? await updateCms("overOns", overOns)
-      : await updateCms("websiteSettings", buildLocalizedWebsiteSettings(cms.websiteSettings, locale, "overOns", overOns));
+      ? await updateCms("overOns", payload)
+      : await updateCms("websiteSettings", buildLocalizedWebsiteSettings(cms.websiteSettings, locale, "overOns", payload));
     if (ok) {
       setSaved("Over Ons opgeslagen.");
       window.setTimeout(() => setSaved(""), 1600);
     }
   };
 
-  return (
-    <div style={{ display: "grid", gap: "24px", maxWidth: "1040px" }}>
-      <SectionHeader title="Over Ons" sub="Alle content van de Over Ons-pagina op één dedicated beheerpagina" />
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Ons Verhaal</div>
+  const sections = [
+    {
+      key: "hero",
+      title: "Hero",
+      note: "Bewerk de hoofdtitel, introductietekst en achtergrondafbeelding van de Over Ons pagina.",
+      preview: <AboutHeroPreview overOns={overOns} />,
+      fields: (
         <div style={{ display: "grid", gap: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Titel regel 1" value={overOns.verhaal?.title1} onChange={(value) => updateNested("verhaal", "title1", value)} />
-            <FormField label="Titel regel 2" value={overOns.verhaal?.title2} onChange={(value) => updateNested("verhaal", "title2", value)} />
+            <FormField label="Titel regel 1" value={overOns.verhaal?.title1 ?? "HET VAKMANSCHAP ACHTER"} onChange={(value) => updateNested("verhaal", "title1", value)} />
+            <FormField label="Titel regel 2" value={overOns.verhaal?.title2 ?? "FERROWORKS"} onChange={(value) => updateNested("verhaal", "title2", value)} />
           </div>
-          <FormField label="Tekst 1" value={overOns.verhaal?.tekst1} onChange={(value) => updateNested("verhaal", "tekst1", value)} multiline rows={4} />
-          <FormField label="Tekst 2" value={overOns.verhaal?.tekst2} onChange={(value) => updateNested("verhaal", "tekst2", value)} multiline rows={4} />
-          <FormField label="Tekst 3" value={overOns.verhaal?.tekst3} onChange={(value) => updateNested("verhaal", "tekst3", value)} multiline rows={4} />
+          <FormField label="Introductietekst" value={overOns.verhaal?.tekst1 ?? "Vast team in Boskoop, met brede ervaring in staal, RVS en aluminium — de mensen die dagelijks in de werkplaats en achter de tekentafel staan, en die verantwoordelijk zijn voor wat er bij u wordt opgeleverd."} onChange={(value) => updateNested("verhaal", "tekst1", value)} multiline rows={4} />
+          <ImageUpload label="Hero achtergrond afbeelding" value={overOns.verhaal?.heroImage || overOns.verhaal?.image1 || ""} onChange={(value) => updateNested("verhaal", "heroImage", value)} />
+          <SaveBar saving={false} message={saved} onSave={save} />
+        </div>
+      ),
+    },
+    {
+      key: "tijdlijn",
+      title: "Tijdlijn (Ons Verhaal)",
+      note: "Beheer de geschiedenis en de stappen in het vakmanschap van FerroWorks.",
+      preview: <AboutTimelinePreview overOns={overOns} />,
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <ImageUpload label="Afbeelding 1" value={overOns.verhaal?.image1 || ""} onChange={(value) => updateNested("verhaal", "image1", value)} />
-            <ImageUpload label="Afbeelding 2" value={overOns.verhaal?.image2 || ""} onChange={(value) => updateNested("verhaal", "image2", value)} />
+            <FormField label="Eyebrow" value={overOns.timelineEyebrow || "Ons verhaal"} onChange={(value) => setOverOns((prev) => ({ ...prev, timelineEyebrow: value }))} />
+            <FormField label="Sectie titel" value={overOns.timelineTitle || "VAKMANSCHAP MET EEN LANGE VOORGESCHIEDENIS"} onChange={(value) => setOverOns((prev) => ({ ...prev, timelineTitle: value }))} />
           </div>
-        </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Wat We Doen</div>
-        <div style={{ display: "grid", gap: "16px" }}>
-          <FormField label="Items (één per regel)" value={toMultiline(overOns.watWeDoen?.items)} onChange={(value) => updateNested("watWeDoen", "items", parseLines(value))} multiline rows={8} />
-          <ImageUpload label="Afbeelding" value={overOns.watWeDoen?.image || ""} onChange={(value) => updateNested("watWeDoen", "image", value)} />
-        </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Anders Maakt</div>
-        <div style={{ display: "grid", gap: "16px" }}>
-          {(overOns.andersItems || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, andersItems: prev.andersItems.map((row, rowIndex) => rowIndex === index ? { ...row, title: value } : row) }))} />
-                <FormField label="Omschrijving" value={item.desc} onChange={(value) => setOverOns((prev) => ({ ...prev, andersItems: prev.andersItems.map((row, rowIndex) => rowIndex === index ? { ...row, desc: value } : row) }))} multiline rows={3} />
-              </div>
-            </Card>
-          ))}
-        </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Tijdlijn (Geschiedenis)</div>
-        <div style={{ display: "grid", gap: "16px" }}>
-          {(overOns.timeline || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "14px" }}>
-                  <FormField label="Jaartal / Badge" value={item.badge} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, badge: value } : row) }))} />
-                  <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase", color: "#888", marginTop: "8px" }}>
+            Tijdlijn Stappen
+          </div>
+          {(overOns.timeline || [
+            { badge: "2008", title: "Start in het vak", text: "Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak." },
+            { badge: "2010", title: "Start in de luxe superjachtbouw", text: "De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten." },
+            { badge: "2016", title: "Doorgroei naar techniek & werkvoorbereiding", text: "Van productie naar technisch tekenwerk en werkvoorbereiding." },
+            { badge: "2020", title: "Verbreding naar de staalbouw", text: "Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing." },
+            { badge: "2025", title: "Oprichting FerroWorks", text: "Vakmanschap en ervaring gebundeld in een eigen bedrijf, met vast team en eigen werkplaats in Boskoop." },
+            { badge: "Vandaag (2026)", title: "Vast team van 4", text: "Van voortraject tot montage — eigen werkplaats met een vast team." }
+          ]).map((item, index) => {
+            const currentTimeline = overOns.timeline || [
+              { badge: "2008", title: "Start in het vak", text: "Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak." },
+              { badge: "2010", title: "Start in de luxe superjachtbouw", text: "De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten." },
+              { badge: "2016", title: "Doorgroei naar techniek & werkvoorbereiding", text: "Van productie naar technisch tekenwerk en werkvoorbereiding." },
+              { badge: "2020", title: "Verbreding naar de staalbouw", text: "Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing." },
+              { badge: "2025", title: "Oprichting FerroWorks", text: "Vakmanschap en ervaring gebundeld in een eigen bedrijf, met vast team en eigen werkplaats in Boskoop." },
+              { badge: "Vandaag (2026)", title: "Vast team van 4", text: "Van voortraject tot montage — eigen werkplaats met een vast team." }
+            ];
+            return (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", boxShadow: "none", border: "1px solid #eaeaea" }}>
+                <div style={{ display: "grid", gap: "10px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "bold", color: "#E31B23" }}>Stap {index + 1}</span>
+                    <button type="button" onClick={() => setOverOns((prev) => ({ ...prev, timeline: currentTimeline.filter((_, i) => i !== index) }))} style={{ background: "none", border: "none", color: "#dc2626", cursor: "pointer", fontSize: "12px", fontWeight: "bold" }}>Verwijderen</button>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "12px" }}>
+                    <FormField label="Jaartal / Badge" value={item.badge} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: currentTimeline.map((row, i) => i === index ? { ...row, badge: value } : row) }))} />
+                    <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: currentTimeline.map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+                  </div>
+                  <FormField label="Beschrijving" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: currentTimeline.map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
                 </div>
-                <FormField label="Beschrijving" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, timeline: (prev.timeline || []).map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
+          <SecondaryButton
+            type="button"
+            onClick={() => {
+              const currentTimeline = overOns.timeline || [
+                { badge: "2008", title: "Start in het vak", text: "Begonnen in loondienst bij een staalproductiebedrijf — de eerste stappen in het vak." },
+                { badge: "2010", title: "Start in de luxe superjachtbouw", text: "De basis: precisiewerk en hoge kwaliteitseisen in de bouw van luxe jachten." },
+                { badge: "2016", title: "Doorgroei naar techniek & werkvoorbereiding", text: "Van productie naar technisch tekenwerk en werkvoorbereiding." },
+                { badge: "2020", title: "Verbreding naar de staalbouw", text: "Jarenlange ervaring opgebouwd in calculatie, projectbeheer en aansturing." },
+                { badge: "2025", title: "Oprichting FerroWorks", text: "Vakmanschap en ervaring gebundeld in een eigen bedrijf, met vast team en eigen werkplaats in Boskoop." },
+                { badge: "Vandaag (2026)", title: "Vast team van 4", text: "Van voortraject tot montage — eigen werkplaats met een vast team." }
+              ];
+              setOverOns((prev) => ({ ...prev, timeline: [...currentTimeline, { badge: "Jaar", title: "Nieuwe mijlpaal", text: "Omschrijving..." }] }));
+            }}
+            style={{ width: "fit-content" }}
+          >
+            + Tijdlijn stap toevoegen
+          </SecondaryButton>
+          <SaveBar saving={false} message={saved} onSave={save} />
         </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Teamleden (Wie er aan uw project werkt)</div>
+      ),
+    },
+    {
+      key: "team",
+      title: "Teamleden (Wie er aan uw project werkt)",
+      note: "Bewerk de teamleden die getoond worden op de Over Ons pagina.",
+      preview: <AboutTeamPreview overOns={overOns} people={people} />,
+      fields: (
         <div style={{ display: "grid", gap: "16px" }}>
-          {(Array.isArray(overOns.team) ? overOns.team : []).map((member, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={overOns.teamEyebrow || "De mensen"} onChange={(value) => setOverOns((prev) => ({ ...prev, teamEyebrow: value }))} />
+            <FormField label="Sectie titel" value={overOns.teamTitle || "WIE ER AAN UW PROJECT WERKT"} onChange={(value) => setOverOns((prev) => ({ ...prev, teamTitle: value }))} />
+          </div>
+          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase", color: "#888", marginTop: "8px" }}>
+            Teamleden (Direct bewerkbaar)
+          </div>
+          {people.map((member, index) => (
+            <Card key={index} style={{ padding: "16px", background: "#fafafa", boxShadow: "none", border: "1px solid #eaeaea" }}>
+              <div style={{ display: "grid", gap: "12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "12px", fontWeight: "bold", color: "#E31B23" }}>Teamlid {index + 1}</span>
+                  <button type="button" onClick={() => setPeople(people.filter((_, i) => i !== index))} style={{ background: "none", border: "none", color: "#dc2626", cursor: "pointer", fontSize: "12px", fontWeight: "bold" }}>Verwijderen</button>
+                </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                  <FormField label="Naam" value={member.name} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, name: value } : row) }))} />
-                  <FormField label="Functie / Rol" value={member.role} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, role: value } : row) }))} />
+                  <FormField label="Naam" value={member.name} onChange={(value) => updatePerson(index, "name", value)} />
+                  <FormField label="Functie / Rol" value={member.role} onChange={(value) => updatePerson(index, "role", value)} />
                 </div>
-                <FormField label="Bio / Beschrijving" value={member.description || member.bio} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, description: value, bio: value } : row) }))} multiline rows={3} />
-                <FormField label="Quote (optioneel)" value={member.quote} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, quote: value } : row) }))} />
-                <ImageUpload label="Profielfoto" value={member.image || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, team: (prev.team || []).map((row, i) => i === index ? { ...row, image: value } : row) }))} />
+                <FormField
+                  label="Bio / Beschrijving"
+                  value={member.description || member.bio}
+                  onChange={(value) => updatePerson(index, "description", value)}
+                  multiline
+                  rows={3}
+                />
+                <FormField label="Quote (optioneel)" value={member.quote} onChange={(value) => updatePerson(index, "quote", value)} />
+                <ImageUpload label="Profielfoto" value={member.image || ""} onChange={(value) => updatePerson(index, "image", value)} />
               </div>
             </Card>
           ))}
+          <SecondaryButton
+            type="button"
+            onClick={() => setPeople([...people, { name: "Nieuw teamlid", role: "Functie", description: "", bio: "", quote: "", image: "" }])}
+            style={{ width: "fit-content" }}
+          >
+            + Teamlid toevoegen
+          </SecondaryButton>
+          <SaveBar saving={false} message={saved} onSave={save} />
         </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Kernwaarden (Vier dingen die niet op de offerte staan)</div>
+      ),
+    },
+    {
+      key: "waarden",
+      title: "Kernwaarden (Hoe We Werken)",
+      note: "De vier kernprincipes van FerroWorks die niet op de offerte staan.",
+      preview: <AboutValuesPreview overOns={overOns} />,
+      fields: (
         <div style={{ display: "grid", gap: "16px" }}>
-          {(overOns.waarden || []).map((item, index) => (
-            <Card key={index} style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
-              <div style={{ display: "grid", gap: "14px" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "80px 1fr", gap: "14px" }}>
-                  <FormField label="Nr" value={item.number} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, number: value } : row) }))} />
-                  <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={overOns.waardenEyebrow || "Hoe we werken"} onChange={(value) => setOverOns((prev) => ({ ...prev, waardenEyebrow: value }))} />
+            <FormField label="Sectie titel" value={overOns.waardenTitle || "VIER DINGEN DIE NIET OP DE OFFERTE STAAN"} onChange={(value) => setOverOns((prev) => ({ ...prev, waardenTitle: value }))} />
+          </div>
+          <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "11px", textTransform: "uppercase", color: "#888", marginTop: "8px" }}>
+            Waarden Kaarten
+          </div>
+          {(overOns.waarden || [
+            { num: "01", number: "01", title: "We bellen liever dan mailen", text: "Bij twijfel over een detail pakken we de telefoon — dat scheelt dagen wachten op een reactie." },
+            { num: "02", number: "02", title: "Dezelfde persoon van schets tot montage", text: "Geen wisselende contactpersonen per fase van het project." },
+            { num: "03", number: "03", title: "We zeggen ook wel eens nee", text: "Past een idee niet binnen budget of planning, dan zeggen we dat vooraf — niet achteraf." },
+            { num: "04", number: "04", title: "Vast bezoek aan de werkplaats", text: "Grotere projecten kunnen op afspraak de werkplaats in Boskoop bezoeken." }
+          ]).map((item, index) => {
+            const currentWaarden = overOns.waarden || [
+              { num: "01", number: "01", title: "We bellen liever dan mailen", text: "Bij twijfel over een detail pakken we de telefoon — dat scheelt dagen wachten op een reactie." },
+              { num: "02", number: "02", title: "Dezelfde persoon van schets tot montage", text: "Geen wisselende contactpersonen per fase van het project." },
+              { num: "03", number: "03", title: "We zeggen ook wel eens nee", text: "Past een idee niet binnen budget of planning, dan zeggen we dat vooraf — niet achteraf." },
+              { num: "04", number: "04", title: "Vast bezoek aan de werkplaats", text: "Grotere projecten kunnen op afspraak de werkplaats in Boskoop bezoeken." }
+            ];
+            return (
+              <Card key={index} style={{ padding: "16px", background: "#fafafa", boxShadow: "none", border: "1px solid #eaeaea" }}>
+                <div style={{ display: "grid", gap: "10px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: "12px", fontWeight: "bold", color: "#E31B23" }}>Waarde {index + 1}</span>
+                    <button type="button" onClick={() => setOverOns((prev) => ({ ...prev, waarden: currentWaarden.filter((_, i) => i !== index) }))} style={{ background: "none", border: "none", color: "#dc2626", cursor: "pointer", fontSize: "12px", fontWeight: "bold" }}>Verwijderen</button>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "80px 1fr", gap: "14px" }}>
+                    <FormField label="Nr" value={item.num || item.number} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: currentWaarden.map((row, i) => i === index ? { ...row, num: value, number: value } : row) }))} />
+                    <FormField label="Titel" value={item.title} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: currentWaarden.map((row, i) => i === index ? { ...row, title: value } : row) }))} />
+                  </div>
+                  <FormField label="Tekst" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: currentWaarden.map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
                 </div>
-                <FormField label="Tekst" value={item.text} onChange={(value) => setOverOns((prev) => ({ ...prev, waarden: (prev.waarden || []).map((row, i) => i === index ? { ...row, text: value } : row) }))} multiline rows={2} />
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
+          <SecondaryButton
+            type="button"
+            onClick={() => {
+              const currentWaarden = overOns.waarden || [
+                { num: "01", number: "01", title: "We bellen liever dan mailen", text: "Bij twijfel over een detail pakken we de telefoon — dat scheelt dagen wachten op een reactie." },
+                { num: "02", number: "02", title: "Dezelfde persoon van schets tot montage", text: "Geen wisselende contactpersonen per fase van het project." },
+                { num: "03", number: "03", title: "We zeggen ook wel eens nee", text: "Past een idee niet binnen budget of planning, dan zeggen we dat vooraf — niet achteraf." },
+                { num: "04", number: "04", title: "Vast bezoek aan de werkplaats", text: "Grotere projecten kunnen op afspraak de werkplaats in Boskoop bezoeken." }
+              ];
+              setOverOns((prev) => ({ ...prev, waarden: [...currentWaarden, { num: `0${currentWaarden.length + 1}`, number: `0${currentWaarden.length + 1}`, title: "Nieuwe kernwaarde", text: "Omschrijving..." }] }));
+            }}
+            style={{ width: "fit-content" }}
+          >
+            + Waarde toevoegen
+          </SecondaryButton>
+          <SaveBar saving={false} message={saved} onSave={save} />
         </div>
-      </Card>
-
-      <Card style={{ padding: "24px" }}>
-        <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "12px", textTransform: "uppercase", marginBottom: "16px" }}>Regio / Locaties</div>
+      ),
+    },
+    {
+      key: "regio",
+      title: "Werkgebied & Kaart",
+      note: "Locatiegegevens en werkregio rondom Boskoop en Zuid-Holland.",
+      preview: <AboutRegioPreview overOns={overOns} />,
+      fields: (
         <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={overOns.regioEyebrow || "Werkgebied"} onChange={(value) => setOverOns((prev) => ({ ...prev, regioEyebrow: value }))} />
+            <FormField label="Sectie titel" value={overOns.regioTitle || "VANUIT BOSKOOP, ACTIEF IN HEEL ZUID-HOLLAND"} onChange={(value) => setOverOns((prev) => ({ ...prev, regioTitle: value }))} />
+          </div>
+          <FormField label="Omschrijving" value={overOns.regioText || "Onze werkplaats staat aan de Rijneveld 83A in Boskoop. Van daaruit rijden we dagelijks uit naar bouwplaatsen en klanten in de regio."} onChange={(value) => setOverOns((prev) => ({ ...prev, regioText: value }))} multiline rows={3} />
+          <FormField label="Google Maps embed URL" value={overOns.mapEmbed || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, mapEmbed: value }))} placeholder="https://www.google.com/maps?q=..." />
           <FormField label="Locaties (één per regel of komma-gescheiden)" value={Array.isArray(overOns.locations) ? overOns.locations.join(", ") : overOns.locations || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, locations: value.split(",").map((s) => s.trim()).filter(Boolean) }))} />
+          <SaveBar saving={false} message={saved} onSave={save} />
         </div>
-      </Card>
+      ),
+    },
+    {
+      key: "cta",
+      title: "Kennismaken (CTA)",
+      note: "De afsluitende contactoproep onderaan de Over Ons pagina.",
+      preview: <AboutCtaPreview overOns={overOns} />,
+      fields: (
+        <div style={{ display: "grid", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Eyebrow" value={overOns.ctaEyebrow || "Kennismaken?"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaEyebrow: value }))} />
+            <FormField label="Sectie titel" value={overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaTitle: value }))} />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField label="Knop tekst" value={overOns.ctaButton || "NEEM CONTACT OP"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaButton: value }))} />
+            <FormField label="Knop link" value={overOns.ctaLink || "/contact"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaLink: value }))} />
+          </div>
+          <SaveBar saving={false} message={saved} onSave={save} />
+        </div>
+      ),
+    },
+  ];
 
-      <SaveBar saving={false} message={saved} onSave={save} />
+  const activeSection = sections.find((s) => s.key === openSection) || sections[0];
+
+  return (
+    <div style={{ display: "grid", gap: "16px" }}>
+      {/* Header */}
+      <SectionHeader
+        title="Over Ons Editor"
+        sub="Selecteer een sectie links → preview in het midden → bewerk rechts — net als Elementor."
+        action={<LocaleToggle enabled={localizationSettings.enabled} locale={locale} onChange={setLocale} />}
+      />
+      {!localizationSettings.enabled ? (
+        <Card style={{ padding: "12px 18px", background: "#fffbe6", boxShadow: "none", border: "1px solid #f4e5a7" }}>
+          <div style={{ color: "#7c6200", fontSize: "13px" }}>
+            Meertaligheid staat uit. Je bewerkt nu alleen de Nederlandse basiscontent.
+          </div>
+        </Card>
+      ) : null}
+
+      {/* ═══ 3-COLUMN ELEMENTOR LAYOUT ═══ */}
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "220px 1fr 400px",
+        border: "1px solid #ddd",
+        borderRadius: "12px",
+        overflow: "hidden",
+        minHeight: "82vh",
+        boxShadow: "0 2px 16px rgba(0,0,0,0.07)",
+      }}>
+
+        {/* ━━━ COLUMN 1: Section List Sidebar ━━━ */}
+        <div style={{ background: "#1a1c20", display: "flex", flexDirection: "column", overflowY: "auto", maxHeight: "82vh" }}>
+          <div style={{ padding: "14px 16px", borderBottom: "1px solid #2a2d35", flexShrink: 0 }}>
+            <div style={{ color: "#E31B23", fontSize: "9px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", fontFamily: "Arial Black, sans-serif", marginBottom: "4px" }}>
+              ferro.works
+            </div>
+            <div style={{ color: "#fff", fontSize: "12px", fontWeight: 700, fontFamily: "Arial Black, sans-serif" }}>
+              Over Ons Secties
+            </div>
+          </div>
+
+          <div style={{ padding: "8px 0", flex: 1 }}>
+            {sections.map((section, idx) => {
+              const isActive = openSection === section.key;
+              return (
+                <div
+                  key={section.key}
+                  onClick={() => setOpenSection(section.key)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "10px 16px",
+                    cursor: "pointer",
+                    background: isActive ? "#E31B23" : "transparent",
+                    borderLeft: isActive ? "3px solid #ff6b6e" : "3px solid transparent",
+                    transition: "background 0.15s",
+                  }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "rgba(255,255,255,0.05)"; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
+                >
+                  <div style={{
+                    width: "20px", height: "20px",
+                    borderRadius: "50%",
+                    background: isActive ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.08)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: "9px", fontWeight: 700, color: isActive ? "#fff" : "#666",
+                    flexShrink: 0,
+                    fontFamily: "Arial Black, sans-serif",
+                  }}>
+                    {idx + 1}
+                  </div>
+                  <div style={{
+                    fontSize: "12px",
+                    fontWeight: isActive ? 700 : 500,
+                    color: isActive ? "#fff" : "#aaa",
+                    fontFamily: "system-ui, sans-serif",
+                    lineHeight: 1.3,
+                    flex: 1,
+                  }}>
+                    {section.title}
+                  </div>
+                  <div style={{ color: isActive ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.2)", fontSize: "11px", flexShrink: 0 }}>
+                    ✎
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ━━━ COLUMN 2: Live Preview of Active Section ━━━ */}
+        <div style={{ background: "#111", overflowY: "auto", maxHeight: "82vh", display: "flex", flexDirection: "column" }}>
+          <div style={{
+            background: "#0d0d0d", padding: "9px 16px",
+            display: "flex", alignItems: "center", gap: "8px",
+            borderBottom: "1px solid #222",
+            position: "sticky", top: 0, zIndex: 10, flexShrink: 0,
+          }}>
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f57", display: "inline-block" }} />
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#febc2e", display: "inline-block" }} />
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#28c840", display: "inline-block" }} />
+            <span style={{ color: "#444", fontSize: "11px", marginLeft: "8px", fontFamily: "monospace", flex: 1 }}>
+              ferro.works/over-ons#{activeSection?.key || ""}
+            </span>
+            <span style={{ color: "#E31B23", fontSize: "10px", fontWeight: 700, fontFamily: "Arial Black, sans-serif", textTransform: "uppercase" }}>
+              Live Preview
+            </span>
+          </div>
+
+          <div style={{ flex: 1 }}>
+            {activeSection?.preview || null}
+          </div>
+
+          {activeSection?.note ? (
+            <div style={{
+              padding: "10px 16px",
+              background: "rgba(227,27,35,0.08)",
+              borderTop: "1px solid rgba(227,27,35,0.15)",
+              color: "#ccc", fontSize: "11px", lineHeight: 1.6,
+              flexShrink: 0,
+            }}>
+              ℹ {activeSection.note}
+            </div>
+          ) : null}
+        </div>
+
+        {/* ━━━ COLUMN 3: Edit Fields ━━━ */}
+        <div style={{ background: "#f7f8fa", borderLeft: "2px solid #E31B23", display: "flex", flexDirection: "column", overflowY: "auto", maxHeight: "82vh" }}>
+          <div style={{
+            padding: "14px 18px",
+            background: "#fff",
+            borderBottom: "1px solid #eee",
+            position: "sticky", top: 0, zIndex: 10, flexShrink: 0,
+          }}>
+            <div style={{ fontSize: "9px", color: "#E31B23", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "Arial Black, sans-serif" }}>
+              ✎ Bewerken
+            </div>
+            <div style={{ fontSize: "16px", fontWeight: 900, color: "#111", fontFamily: "var(--fw-dashboard-heading-font, Arial Black, sans-serif)", marginTop: "3px" }}>
+              {activeSection?.title || "—"}
+            </div>
+          </div>
+
+          <div style={{ padding: "20px", flex: 1 }}>
+            {activeSection?.fields || null}
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }
@@ -2235,6 +3506,7 @@ function PagesPage() {
               <FormField label="Hero title" value={activePage.heroTitle} onChange={(value) => updatePage("heroTitle", value)} />
               <FormField label="Hero subtitle" value={activePage.heroSubtitle} onChange={(value) => updatePage("heroSubtitle", value)} />
             </div>
+            <ImageUpload label="Hero achtergrond afbeelding" value={activePage.heroImage || ""} onChange={(value) => updatePage("heroImage", value)} />
             {isLegalPage ? (
               <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
                 <div style={{ display: "grid", gap: "16px" }}>

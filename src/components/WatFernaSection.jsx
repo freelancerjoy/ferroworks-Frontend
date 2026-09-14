@@ -1,8 +1,7 @@
 import { stripHtml } from "./RichTextContent";
-import RichTextContent from "./RichTextContent";
 import { useCms } from "../cms/CmsContext";
 
-const defaultItems = [
+export const defaultWatFernaItems = [
   {
     title: "Heldere afspraken, geen gesprek dat u niet wilde voeren",
     desc: "Vooraf een vaste prijsafspraak en planning. Zo hoeft u zelf nooit aan uw opdrachtgever te hoeven uitleggen waarom het meerwerk werd of uitliep."
@@ -14,17 +13,13 @@ const defaultItems = [
   {
     title: "Vooraf doordacht, niet halverwege ontdekt",
     desc: "Wij denken mee over materiaalkeuze en verbindingstechniek vóórdat er geproduceerd wordt. Dat bespaart tijd en geld — en voorkomt dat een keuze pas tijdens productie aan het licht komt."
-  },
-  {
-    title: "Ook na oplevering bereikbaar",
-    desc: "Voor onderhoud en herstel aan bestaande staalconstructies blijven wij aanspreekpunt. Geen project dat na de laatste factuur ophoudt te bestaan voor ons."
   }
 ];
 
 function WatFernaSection() {
   const { cms } = useCms();
   const wf = cms.watFerna || {};
-  const items = wf.items && wf.items.length > 0 ? wf.items : defaultItems;
+  const items = Array.isArray(wf.items) && wf.items.length > 0 ? wf.items : defaultWatFernaItems;
 
   return (
     <section style={{ background: "#FFFFFF", padding: "90px 0" }}>

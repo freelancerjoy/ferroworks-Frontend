@@ -1,81 +1,39 @@
-# ====================================================================
-# Feroworks Frontend - cPanel .htaccess
-# Vite + React SPA (React Router)
-# ====================================================================
+﻿# FerroWorks SEO & Security Configuration (.htaccess)
 
-RewriteEngine On
-RewriteBase /
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
 
-# Real files and folders pass through.
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
+  # 1. Force HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Known app routes.
-RewriteRule ^$ index.html [L]
-RewriteRule ^(en|over-ons|diensten|sectoren|blog|contact|privacy-policy|algemene-voorwaarden)/?$ index.html [L]
-RewriteRule ^diensten/[^/]+/?$ index.html [L]
-RewriteRule ^blog/[^/]+/?$ index.html [L]
-RewriteRule ^en/(about|services|sectors|blog|contact|privacy-policy|terms-and-conditions)/?$ index.html [L]
-RewriteRule ^en/(services|blog)/[^/]+/?$ index.html [L]
-RewriteRule ^admin(/.*)?$ index.html [L]
+  # 2. Force non-www (https://ferro.works)
+  RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
-# Unknown legacy/spam URLs should leave the index.
-ErrorDocument 404 /404.html
-RewriteRule ^ - [R=404,L]
+  # 3. Serve Pre-rendered HTML if directory/index.html exists
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.*)/?$ $1/index.html [L]
 
-<IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript
-    AddOutputFilterByType DEFLATE application/javascript application/x-javascript
-    AddOutputFilterByType DEFLATE application/json application/xml
-    AddOutputFilterByType DEFLATE image/svg+xml
-    AddOutputFilterByType DEFLATE font/woff font/woff2 application/font-woff application/font-woff2
+  # 4. Serve existing static files directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 5. SPA Fallback to /index.html
+  RewriteRule ^ index.html [L]
 </IfModule>
 
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType image/jpg "access plus 1 year"
-    ExpiresByType image/jpeg "access plus 1 year"
-    ExpiresByType image/gif "access plus 1 year"
-    ExpiresByType image/png "access plus 1 year"
-    ExpiresByType image/webp "access plus 1 year"
-    ExpiresByType image/svg+xml "access plus 1 year"
-    ExpiresByType image/x-icon "access plus 1 year"
-    ExpiresByType font/woff "access plus 1 year"
-    ExpiresByType font/woff2 "access plus 1 year"
-    ExpiresByType application/font-woff "access plus 1 year"
-    ExpiresByType application/font-woff2 "access plus 1 year"
-    ExpiresByType text/css "access plus 1 year"
-    ExpiresByType application/javascript "access plus 1 year"
-    ExpiresByType text/javascript "access plus 1 year"
-    ExpiresByType text/html "access plus 0 seconds"
-</IfModule>
-
+# Security & MIME Types
 <IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set X-XSS-Protection "1; mode=block"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
-    <FilesMatch "index\.html$">
-        Header set Cache-Control "no-cache, no-store, must-revalidate"
-        Header set Pragma "no-cache"
-        Header set Expires "0"
-    </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-<IfModule mod_mime.c>
-    AddType application/javascript .js .mjs
-    AddType text/css .css
-    AddType image/svg+xml .svg
-    AddType font/woff .woff
-    AddType font/woff2 .woff2
-    AddType application/json .json
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
 </IfModule>
-
-<FilesMatch "(\.env|\.git|\.htaccess|\.htpasswd|composer\.json|package\.json|package-lock\.json)$">
-    Order Allow,Deny
-    Deny from all
-</FilesMatch>
-
-Options -Indexes
-DirectoryIndex index.html

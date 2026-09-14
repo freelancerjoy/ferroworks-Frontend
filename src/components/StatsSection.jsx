@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 
-const defaultStats = [
+export const defaultStats = [
   { val: "15%", label: "lagere offerteprijs door slimme materiaalkeuze" },
   { val: "33%", label: "kortere doorlooptijd, geen thermisch verzinken nodig" },
   { val: "6x", label: "snellere productie door herontwerp van de verbindingen" },
@@ -13,7 +13,7 @@ function StatsSection() {
   const { localizePath } = useLanguage();
   const { cms } = useCms();
   const ps = cms.proofStats || {};
-  const statsList = ps.items && ps.items.length > 0 ? ps.items : defaultStats;
+  const statsList = Array.isArray(ps.items) && ps.items.length > 0 ? ps.items : defaultStats;
 
   return (
     <section style={{ background: "#0B131E", padding: "80px 0", color: "#FFFFFF" }}>
@@ -30,9 +30,20 @@ function StatsSection() {
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "24px 32px", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: "36px", marginBottom: "28px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px", marginBottom: "28px" }}>
           {statsList.map((st, i) => (
-            <div key={i}>
+            <div
+              key={i}
+              style={{
+                border: "1px solid rgba(255, 255, 255, 0.22)",
+                background: "rgba(255, 255, 255, 0.03)",
+                padding: "24px 20px",
+                borderRadius: "4px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between"
+              }}
+            >
               <div style={{ color: "#E31B23", fontFamily: "Arial Black, Arial, sans-serif", fontSize: "38px", fontWeight: 900, marginBottom: "8px", lineHeight: 1 }}>
                 {st.val || st.number}
               </div>

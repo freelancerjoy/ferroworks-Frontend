@@ -1,7 +1,8 @@
 import { useCms } from "../cms/CmsContext";
+import { resolveMediaUrl } from "../utils/media";
 import michelPhoto from "../assets/michel.jpg";
 
-const defaultTeam = [
+export const defaultTeam = [
   {
     name: "Michel",
     role: "Tekenaar — Ontwerp & Calculatie",
@@ -11,14 +12,21 @@ const defaultTeam = [
   {
     name: "Richard",
     role: "Voorman — Productie & Montage",
-    bio: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering."
+    bio: "Bewaakt kwaliteit en planning van werkplaats tot montage op locatie, dagelijks aanspreekpunt tijdens de uitvoering.",
+    image: ""
   }
 ];
 
 function TeamPreviewSection() {
   const { cms } = useCms();
   const ts = cms.teamSection || {};
-  const teamList = cms.overOns?.team && cms.overOns.team.length > 0 ? cms.overOns.team : defaultTeam;
+  const teamList = (Array.isArray(ts.items) && ts.items.length > 0)
+    ? ts.items
+    : (Array.isArray(cms.overOns?.people) && cms.overOns.people.length > 0
+      ? cms.overOns.people
+      : Array.isArray(cms.overOns?.team) && cms.overOns.team.length > 0
+        ? cms.overOns.team
+        : defaultTeam);
 
   return (
     <section style={{ background: "#FBFBFA", padding: "80px 0", borderTop: "1px solid #F0F0F0" }}>
@@ -34,7 +42,8 @@ function TeamPreviewSection() {
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px" }}>
           {teamList.map((m, i) => {
-            const photoSrc = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+            const rawPhoto = m.image || (m.name && m.name.toLowerCase().includes("michel") ? michelPhoto : null);
+            const photoSrc = rawPhoto ? resolveMediaUrl(rawPhoto) : null;
 
             return (
               <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "16px", background: "#FFFFFF", border: "1px solid #EAEAEA", borderTop: "2.5px solid #E31B23", padding: "28px 24px" }}>
@@ -71,20 +80,20 @@ function TeamPreviewSection() {
                   </div>
                 )}
                 <div>
-                <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", color: "#111111", margin: "0 0 4px 0" }}>
-                  {m.name}
-                </h3>
-                <div style={{ color: "#E31B23", fontSize: "10.5px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "8px" }}>
-                  {m.role || m.tag || "VAKMAN"}
+                  <h3 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "14px", color: "#111111", margin: "0 0 4px 0" }}>
+                    {m.name}
+                  </h3>
+                  <div style={{ color: "#E31B23", fontSize: "10.5px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "8px" }}>
+                    {m.role || m.tag || "VAKMAN"}
+                  </div>
+                  <p style={{ color: "#666666", fontSize: "13px", lineHeight: 1.55, margin: 0 }}>
+                    {m.bio || m.desc || m.description}
+                  </p>
                 </div>
-                <p style={{ color: "#666666", fontSize: "13px", lineHeight: 1.55, margin: 0 }}>
-                  {m.bio || m.desc || m.description}
-                </p>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

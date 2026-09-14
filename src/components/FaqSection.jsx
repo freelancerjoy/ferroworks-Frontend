@@ -3,7 +3,7 @@ import RichTextContent from "./RichTextContent";
 import { useState } from "react";
 import { useCms } from "../cms/CmsContext";
 
-const defaultFaqs = [
+export const defaultFaqs = [
   {
     q: "Wat kost een staalconstructie op maat?",
     a: "De kosten hangen af van materiaal (staal, RVS of aluminium), afmetingen, complexiteit van de verbindingen en of montage op locatie nodig is. Een indicatieve richtprijs geven we na een korte intake; bij FerroWorks krijg je vooraf een vaste prijsafspraak, geen verrassingen achteraf.",
