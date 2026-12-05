@@ -2675,6 +2675,21 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		put(tag(sections[0], "p")[0], config?.heroSubtitle || contact.hero?.subtitle);
 		const openLink = tag(sections[1], "a").find((n) => txt(n).trim().startsWith("Open"));
 		if (openLink) put(nodes(openLink).at(-1), contact.openingstijden);
+		const map = sections.flatMap((section) => cls(section, "ph")).find((n) => txt(n).includes("KAART"));
+		if (map) {
+			map.children = [{
+				tag: "iframe",
+				attrs: {
+					title: "FerroWorks locatie op Google Maps",
+					src: contact.mapEmbed || "https://maps.google.com/maps?cid=14868719407007312591&output=embed",
+					loading: "lazy",
+					referrerpolicy: "no-referrer-when-downgrade",
+					style: "width:100%;height:100%;border:0"
+				},
+				children: []
+			}];
+			map.attrs.style = "height:380px;padding:0;overflow:hidden";
+		}
 	}
 	bindCta(source, cms, page);
 	if (page === "home") photo(cls(sections.find((n) => n.section === "CONTACT"), "ph")[0], cms.ctaSection?.image || "/assets/michel-C0ABfsRJ.jpg", "Michel");
