@@ -74,6 +74,8 @@ export function ReferenceNode({node,form,footer=false,onAction}) {
  if(footer && tag==='div' && elements(node).some(n=>n.tag==='span'&&nodeText(n)==='FW'))return <Logo footer/>
  const props={}
  for(const [key,value] of Object.entries(attrs))props[names[key]||key]=key==='style'?toStyle(value):value===null?true:value
+ if(tag==='circle')props.style={...props.style,cx:Number(attrs.cx || 0),cy:Number(attrs.cy || 0),r:Number(attrs.r || 0),...(attrs.stroke?{stroke:attrs.stroke,strokeWidth:Number(attrs['stroke-width'] || 2.5),fill:'none'}:{}),...(attrs.fill?{fill:attrs.fill}:{})}
+ if(tag==='svg' && attrs.width==='22' && attrs.height==='22')props.style={...props.style,width:22,height:22,minHeight:22,flex:'0 0 22px'}
  if(node.action)props.onClick=()=>onAction?.(node.action)
  if(node.mediaURL)props.style={...props.style,backgroundImage:`${tag==='section'?'linear-gradient(90deg,rgba(36,37,39,.78),rgba(36,37,39,.35)),':''}url(${JSON.stringify(node.mediaURL)})`,backgroundSize:'cover',backgroundPosition:'center'}
  if(form && tag==='input') {
