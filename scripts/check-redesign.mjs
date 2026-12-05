@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer';
+import fs from 'node:fs/promises';
+import {DEFAULT_CMS} from '../src/cms/defaultContent.js';
+const cms=structuredClone(DEFAULT_CMS);
+cms.hero={...cms.hero,line1:'EIGEN HERO TITEL',line2:'EIGEN ACCENT',subtitle:'Eigen CMS introductie',cta:'Eigen offerte',image:'/src/assets/hero-background.jpeg'};
+cms.site={...cms.site,tel:'+31 612345678',email:'eigen@example.com',adres:'Eigen straat 12, Boskoop'};
+cms.projecten=[{slug:'eigen-project-een',title:'Eigen project een',category:'Categorie A',regio:'Eigen plaats',desc:'Eigen projectomschrijving',body:'Volledige eigen projectinhoud',image:'/src/assets/hero-background.jpeg',material:'Eigen materiaal',scope:'Eigen scope'},{slug:'eigen-project-twee',title:'Eigen project twee',category:'Categorie B',desc:'Tweede project inhoud'}];
+cms.diensten=[{id:'eigen-dienst',title:'Eigen CMS dienst',subtitle:'Eigen dienst subtitel',excerpt:'Eigen diensttekst',checklist:'Eigen punt 1\nEigen punt 2',body:'Eigen dienst detail'}];
+cms.blogPosts=[{slug:'eigen-artikel',title:'Eigen CMS artikel',category:'Nieuws',excerpt:'Eigen samenvatting',body:'Eigen artikel detail',status:'Gepubliceerd'},{slug:'concept',title:'Verborgen concept',status:'Concept'}];
+cms.faq=[{q:'Eigen CMS vraag?',a:'Eigen CMS antwoord'}];
+cms.ctaSection={title:'Eigen CTA titel',subtitle:'Eigen CTA tekst',ctaLabel:'Eigen CTA actie',ctaLink:'/contact'};
+cms.overOns.verhaal={...cms.overOns.verhaal,title1:'Eigen verhaal',title2:'Eigen bedrijf',tekst1:'Eigen verhaal tekst',tekst2:'Eigen verhaal vervolg'};
+cms.overOns.people=[{name:'Eigen teamlid',role:'Eigen functie',description:'Eigen biografie'}];
+const browser=await puppeteer.launch({headless:true});
+try {
+ const page=await browser.newPage();const errors=[];let submissions=0;
+ page.on('pageerror',e=>errors.push(e.message));await page.setRequestInterception(true);
+ page.on('request',r=>{if(r.url().includes('/api/public/cms'))return r.respond({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:cms})});if(r.url().includes('/api/contact-submissions')){submissions++;assert.ok(r.postData().includes('Eigen formulier'));return r.respond({status:200,contentType:'application/json',body:JSON.stringify({ok:true,data:{id:'test'}})})}return r.continue()});
+ await page.setViewport({width:1440,height:1000});
+ const check=async(route,expected)=>{await page.goto(`http://127.0.0.1:5173${route}`,{waitUntil:'networkidle0'});const body=await page.$eval('main',e=>e.textContent);for(const value of expected)assert.ok(body.includes(value),`${route}: ${value}`);console.log('PASS content',route)};
+ await check('/',['EIGEN HERO TITEL','EIGEN ACCENT','Eigen CMS introductie','Eigen CMS dienst','Eigen CMS vraag?','Eigen CTA titel']);
+ assert.equal(await page.$eval('main h1',e=>getComputedStyle(e).fontSize),'104px');assert.equal(await page.$eval('main>section',e=>getComputedStyle(e).minHeight),'720px');
+ const before=await page.$eval('main',e=>e.textContent);await page.click('[aria-label="Volgend project"]');assert.notEqual(await page.$eval('main',e=>e.textContent),before);
+ await check('/projecten',['Eigen project een','Eigen project twee']);await page.click('button[aria-pressed]:last-child');await page.waitForFunction(()=>document.querySelectorAll('article').length===1);assert.equal(await page.$$eval('article',n=>n.length),1);
+ await check('/projecten/eigen-project-een',['Eigen project een','Volledige eigen projectinhoud','Eigen materiaal','Eigen scope']);
+ await check('/projecten/eigen-project-twee',['Eigen project twee','Tweede project inhoud']);
+ await check('/diensten',['Eigen CMS dienst','Eigen diensttekst','Eigen punt 1']);
+ await check('/over-ons',['Eigen verhaal','Eigen verhaal tekst','Eigen teamlid','Eigen functie']);
+ await check('/blog',['Eigen CMS artikel','Eigen samenvatting']);assert.equal(await page.$eval('main',e=>e.textContent.includes('Verborgen concept')),false);
+ await check('/contact',['eigen@example.com','Eigen straat 12']);await page.type('[name="naam"]','Eigen naam');await page.type('[name="email"]','test@example.com');await page.type('[name="bericht"]','Eigen formulier');await page.click('button[type="submit"]');await page.waitForSelector('[role="status"]');assert.equal(submissions,1);
+ await fs.mkdir('redesign-preview',{recursive:true});await page.screenshot({path:'redesign-preview/cms-contact.png',fullPage:true});
+ assert.deepEqual(errors,[]);console.log('PASS: CMS content restored in reference design; source styles, correct project records, filters, slider and contact API verified.');
+}finally{await browser.close();}

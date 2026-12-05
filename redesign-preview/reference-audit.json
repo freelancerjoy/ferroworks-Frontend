@@ -1,0 +1,71 @@
+{
+  "references": [
+    {
+      "source": "html\\ferroworks-blog.html",
+      "sha256": "3718ed7571046921c628b9f35adc75c1b9216d8fef2c3062fdf60ce656ee07f3",
+      "importMatchesSource": true,
+      "page": "blog"
+    },
+    {
+      "source": "html\\ferroworks-contact (1).html",
+      "sha256": "2fdc7decf05087fb3e17f5cc0998099a4b1ea58e59d340cfeb75088679f55dcc",
+      "importMatchesSource": true,
+      "page": "contact"
+    },
+    {
+      "source": "html\\ferroworks-diensten.html",
+      "sha256": "6149c6543224ed4b08b98987b68ac99d9efadfdf0b31f6ad1de7902c9205d787",
+      "importMatchesSource": true,
+      "page": "diensten"
+    },
+    {
+      "source": "html\\ferroworks-home.html",
+      "sha256": "840214a8462f43c95e071711b255033c71d0a3fadbd4bc841b11c60ad792bceb",
+      "importMatchesSource": true,
+      "page": "home"
+    },
+    {
+      "source": "html\\ferroworks-kwaliteit (1).html",
+      "sha256": "1dcc5013fba146822d1ca1eee5cad42fd812521145994878d7ec4dcd4e69af9b",
+      "importMatchesSource": true,
+      "page": "kwaliteit"
+    },
+    {
+      "source": "html\\ferroworks-over-ons.html",
+      "sha256": "e666ff372bb916323a3ee66d949ddca6d1cb529b8ed3fe57b4569d6591bc0c7c",
+      "importMatchesSource": true,
+      "page": "over-ons"
+    },
+    {
+      "source": "html\\ferroworks-project-voorbeeld.html",
+      "sha256": "1781f6b658e1022b6f3f088305053fba3111aa3632bf3e0f49bb6b1021bbe7be",
+      "importMatchesSource": true,
+      "page": "project-voorbeeld"
+    },
+    {
+      "source": "html\\ferroworks-projecten (1).html",
+      "sha256": "a34335d766908b9000710cdcf820cadc6e16b4a69a2ca72194a60b2b49749603",
+      "importMatchesSource": true,
+      "page": "projecten"
+    }
+  ],
+  "logo": {
+    "source": "C:/Users/USER/Downloads/ferroworks-logo-DKXSLdmR.png",
+    "asset": "frontend/src/assets/ferroworks-logo.png",
+    "identical": true,
+    "placements": [
+      "header",
+      "footer"
+    ]
+  },
+  "intentionalDifferences": [
+    "Actual user logo and CMS content replace template placeholders",
+    "Responsive adaptations for mobile"
+  ],
+  "mode": "Original eight home sections with related CMS content only",
+  "checks": [
+    "Exactly 8 homepage sections in original HTML order",
+    "Extra stats, proof metrics, testimonials, team, sectors and duplicate featured case sections removed from homepage",
+    "CMS data remains in storage; no database writes"
+  ]
+}

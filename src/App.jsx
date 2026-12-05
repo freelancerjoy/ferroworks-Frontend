@@ -1,30 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Outlet, useLocation, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect, createElement } from 'react'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { CmsProvider } from './cms/CmsContext'
 import { useCms } from './cms/CmsContext'
 import { LanguageProvider } from './i18n/LanguageContext'
-import Navbar from './components/Navbar'
-import HeroBanner from './components/HeroBanner'
-import WatFernaSection from './components/WatFernaSection'
-import StatsSection from './components/StatsSection'
-import OnzeSectorenSection from './components/OnzeSectorenSection'
-import TeamPreviewSection from './components/TeamPreviewSection'
-import TestimonialsSection from './components/TestimonialsSection'
-import FeaturedCaseStudy from './components/FeaturedCaseStudy'
-import FaqSection from './components/FaqSection'
-import CtaSection from './components/CtaSection'
-import ClientLogosSection from './components/ClientLogosSection'
-import Footer from './components/Footer'
-import OverOnsPage from './pages/OverOnsPage'
-import ContactPage from './pages/ContactPage'
-import BlogPage from './pages/BlogPage'
-import BlogDetailPage from './pages/BlogDetailPage'
-import ProjectenPage from './pages/ProjectenPage'
-import ProjectDetailPage from './pages/ProjectDetailPage'
-import DienstenPage from './pages/DienstenPage'
-import DienstDetailPage from './pages/DienstDetailPage'
-import SectorenPage from './pages/SectorenPage'
-import ManagedContentPage from './pages/ManagedContentPage'
+import { DesignSupplement } from './redesign/DesignPage'
+import DesignPage, { ReferenceLayout as DesignLayout } from './redesign/ExactReferencePage'
+
+import ContentDetail from './redesign/ContentDetail'
 import RouteSeo from './seo/RouteSeo'
 import ThemeStyles from './theme/ThemeStyles'
 import { getCanonicalPathname, getLocaleFromPathname, localizePath } from './i18n/i18n.js'
@@ -47,22 +29,6 @@ function AdminRoute() {
   )
 }
 
-function HomePage() {
-  return (
-    <>
-      <HeroBanner />
-      <ClientLogosSection />
-      <WatFernaSection />
-      <StatsSection />
-      <OnzeSectorenSection />
-      <TeamPreviewSection />
-      <TestimonialsSection />
-      <FeaturedCaseStudy />
-      <FaqSection />
-      <CtaSection />
-    </>
-  )
-}
 
 function PublicLayout() {
   const { cms } = useCms()
@@ -84,11 +50,7 @@ function PublicLayout() {
   return (
     <>
       <RouteSeo />
-      <Navbar />
-      <main key={location.pathname} className="fw-page">
-        <Outlet />
-      </main>
-      <Footer />
+      <DesignLayout />
     </>
   )
 }
@@ -218,45 +180,48 @@ function AppContent() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/en" element={<HomePage />} />
-        <Route path="/over-ons" element={<OverOnsPage />} />
-        <Route path="/en/about" element={<OverOnsPage />} />
-        <Route path="/diensten" element={<DienstenPage />} />
-        <Route path="/diensten/:slug" element={<DienstDetailPage />} />
-        <Route path="/en/services" element={<DienstenPage />} />
-        <Route path="/en/services/:slug" element={<DienstDetailPage />} />
-        <Route path="/sectoren" element={<SectorenPage />} />
-        <Route path="/en/sectors" element={<SectorenPage />} />
-        <Route path="/projecten" element={<ProjectenPage />} />
-        <Route path="/projecten/:slug" element={<ProjectDetailPage />} />
-        <Route path="/en/projects" element={<ProjectenPage />} />
-        <Route path="/en/projects/:slug" element={<ProjectDetailPage />} />
-        <Route path="/blog" element={<BlogPage />} />
-        <Route path="/blog/:slug" element={<BlogDetailPage />} />
-        <Route path="/en/blog" element={<BlogPage />} />
-        <Route path="/en/blog/:slug" element={<BlogDetailPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/en/contact" element={<ContactPage />} />
-        <Route path="/privacy-policy" element={<ManagedContentPage />} />
-        <Route path="/en/privacy-policy" element={<ManagedContentPage />} />
-        <Route path="/algemene-voorwaarden" element={<ManagedContentPage />} />
-        <Route path="/en/terms-and-conditions" element={<ManagedContentPage />} />
+        <Route path="/" element={<DesignPage page="home" />} />
+        <Route path="/en" element={<DesignPage page="home" />} />
+        <Route path="/over-ons" element={<DesignPage page="over-ons" />} />
+        <Route path="/en/about" element={<DesignPage page="over-ons" />} />
+        <Route path="/diensten" element={<DesignPage page="diensten" />} />
+        <Route path="/diensten/:slug" element={<ContentDetail type="service" />} />
+        <Route path="/en/services" element={<DesignPage page="diensten" />} />
+        <Route path="/en/services/:slug" element={<ContentDetail type="service" />} />
+        <Route path="/kwaliteit" element={<DesignPage page="kwaliteit" />} />
+        <Route path="/en/quality" element={<DesignPage page="kwaliteit" />} />
+        <Route path="/sectoren" element={<DesignSupplement sectors />} />
+        <Route path="/en/sectors" element={<DesignSupplement sectors />} />
+        <Route path="/projecten" element={<DesignPage page="projecten" />} />
+        <Route path="/projecten/:slug" element={<DesignPage page="project-voorbeeld" />} />
+        <Route path="/en/projects" element={<DesignPage page="projecten" />} />
+        <Route path="/en/projects/:slug" element={<DesignPage page="project-voorbeeld" />} />
+        <Route path="/blog" element={<DesignPage page="blog" />} />
+        <Route path="/blog/:slug" element={<ContentDetail type="blog" />} />
+        <Route path="/en/blog" element={<DesignPage page="blog" />} />
+        <Route path="/en/blog/:slug" element={<ContentDetail type="blog" />} />
+        <Route path="/contact" element={<DesignPage page="contact" />} />
+        <Route path="/en/contact" element={<DesignPage page="contact" />} />
+        <Route path="/privacy-policy" element={<DesignSupplement />} />
+        <Route path="/en/privacy-policy" element={<DesignSupplement />} />
+        <Route path="/algemene-voorwaarden" element={<DesignSupplement />} />
+        <Route path="/en/terms-and-conditions" element={<DesignSupplement />} />
+        <Route path="*" element={<DesignSupplement />} />
       </Route>
       <Route path="/admin/*" element={<AdminRoute />} />
     </Routes>
   )
 }
 
-export default function App({ initialCms, router: RouterComponent = BrowserRouter, routerProps = {} }) {
+export default function App({ initialCms, router, RouterComponent = router || BrowserRouter, routerProps = {} }) {
   return (
-    <RouterComponent {...routerProps}>
+    createElement(RouterComponent, routerProps, <>
       <LanguageProvider>
         <CmsProvider initialCms={initialCms}>
           <ThemeStyles />
           <AppContent />
         </CmsProvider>
       </LanguageProvider>
-    </RouterComponent>
+    </>)
   )
 }

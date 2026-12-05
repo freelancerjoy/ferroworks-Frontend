@@ -39,13 +39,13 @@ function OnzeSectorenSection() {
   }));
 
   return (
-    <section style={{ background: "#0B131E", padding: "80px 0" }}>
+    <section style={{ background: "#FFFFFF", padding: "80px 0", borderTop: "1px solid #EFEFEF" }}>
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div style={{ marginBottom: "36px" }}>
-          <div style={{ color: "white", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
+          <div style={{ color: "#E31B23", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", letterSpacing: "1.2px", textTransform: "uppercase", marginBottom: "12px" }}>
             {stripHtml(cms.sectorenHighlight?.eyebrow || "Sectoren")}
           </div>
-          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "white", textTransform: "uppercase", margin: 0 }}>
+          <h2 style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "clamp(24px, 3.2vw, 36px)", lineHeight: 1.1, color: "#111111", textTransform: "uppercase", margin: 0 }}>
             {stripHtml(cms.sectorenHighlight?.title || "ONZE SECTOREN")}
           </h2>
           <p style={{ color: "#666666", fontSize: "14.5px", lineHeight: 1.6, margin: "12px 0 0 0", maxWidth: "780px" }}>
@@ -61,6 +61,7 @@ function OnzeSectorenSection() {
                 background: "#FFFFFF",
                 border: "1px solid #EAEAEA",
                 borderTop: "3px solid #E31B23",
+                boxShadow: "0 16px 36px rgba(11, 19, 30, 0.06)",
                 padding: "28px 24px",
                 display: "flex",
                 flexDirection: "column",

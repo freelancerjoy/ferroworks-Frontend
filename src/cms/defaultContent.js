@@ -387,6 +387,13 @@ export const DEFAULT_CMS = {
       image2: null,
       image3: null,
     },
+    ctaEyebrow: "KLAAR OM TE STARTEN?",
+    ctaTitle: "MAAK VAN JOU IDEE EEN PROJECT",
+    ctaSubtitle: "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan.",
+    ctaButton: "NEEM CONTACT OP",
+    ctaLink: "/contact",
+    ctaSecondaryLabel: "ONZE DIENSTEN",
+    ctaSecondaryLink: "/diensten",
   },
 
   /* â”€â”€ DIENSTEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */

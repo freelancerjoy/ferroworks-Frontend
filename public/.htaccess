@@ -1,39 +1,75 @@
-﻿# FerroWorks SEO & Security Configuration (.htaccess)
+# ====================================================================
+# FerroWorks - TransIP & cPanel Production Configuration
+# Vite + React SPA + Pre-rendered Static Pages (SSG)
+# ====================================================================
+
+DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # 1. Force HTTPS
+  # 1. Reverse-Proxy & TransIP SSL Safe HTTPS Redirect
+  # TransIP uses Nginx proxy in front of Apache.
+  # If X-Forwarded-Proto is 'https', SSL is already active.
   RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2. Force non-www (https://ferro.works)
-  RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
-  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
-
-  # 3. Serve Pre-rendered HTML if directory/index.html exists
-  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
-  RewriteRule ^(.*)/?$ $1/index.html [L]
-
-  # 4. Serve existing static files directly
+  # 2. Existing Files and Directories Pass Directly Through
+  # This serves /assets/*, images, robots.txt, and SSG folders like /over-ons/
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # 5. SPA Fallback to /index.html
+  # 3. SPA Fallback: All other routes route to /index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 
-# Security & MIME Types
+# Prevent directory indexing
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
+# MIME types for modern web assets
+<IfModule mod_mime.c>
+  AddType application/javascript .js .mjs
+  AddType text/css .css
+  AddType image/svg+xml .svg
+  AddType image/webp .webp
+  AddType font/woff .woff
+  AddType font/woff2 .woff2
+  AddType application/json .json
+</IfModule>
+
+# Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml font/woff font/woff2
+</IfModule>
+
+# Security & Cache Control Headers
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set X-Frame-Options "SAMEORIGIN"
   Header set X-XSS-Protection "1; mode=block"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # HTML pages should not be cached so site updates appear immediately
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # Vite hashed assets (JS, CSS, images) can be cached long-term
+  <FilesMatch "\.(js|css|webp|png|jpg|jpeg|svg|woff|woff2)$">
+    Header set Cache-Control "max-age=31536000, public, immutable"
+  </FilesMatch>
 </IfModule>
 
-# Compression
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+# Protect hidden and sensitive files
+<IfModule mod_authz_core.c>
+  <FilesMatch "(\.env|\.git|\.htaccess|\.htpasswd|composer\.json|package\.json|package-lock\.json)$">
+    Require all denied
+  </FilesMatch>
 </IfModule>

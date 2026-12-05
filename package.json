@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev-with-backend.js",
-    "dev:vite": "vite",
-    "build": "vite build && node scripts/prerender.js",
+    "dev:vite": "vite --configLoader native",
+    "build": "vite build --configLoader native && node scripts/prerender.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },

@@ -78,6 +78,8 @@ export default function ThemeStyles() {
     document.body.dataset.adminRoute = isAdmin ? "true" : "false";
   }, [isAdmin]);
 
+  if (!isAdmin) return null;
+
   return (
     <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Montserrat:wght@400;600;700;800;900&family=Oswald:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800;900&family=Poppins:wght@400;600;700;800;900&family=Source+Sans+3:wght@400;600;700;800&display=swap');

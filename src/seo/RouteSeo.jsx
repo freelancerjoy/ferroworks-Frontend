@@ -147,14 +147,17 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
     description = service?.seoDescription || service?.excerpt || description;
     image = service?.image || "";
     schemaType = "Service";
+  } else if (canonicalPath === "/kwaliteit") {
+    title = pageConfig?.metaTitle || `Kwaliteit & certificering | ${site.naam || "FerroWorks"}`;
+    description = pageConfig?.metaDescription || "Staalwerk dat aantoonbaar klopt. Lees over onze kwaliteitscontrole en certificering.";
   } else if (canonicalPath === "/sectoren") {
     title = pageConfig?.metaTitle || `Sectoren | ${site.naam || "FerroWorks"}`;
   } else if (canonicalPath === "/projecten") {
     title = pageConfig?.metaTitle || `Projecten | ${site.naam || "FerroWorks"}`;
-    description = pageConfig?.metaDescription || "Bekijk gerealiseerde metaalprojecten van FerroWorks." || description;
+    description = pageConfig?.metaDescription || "Bekijk gerealiseerde metaalprojecten van FerroWorks.";
   } else if (canonicalPath.startsWith("/projecten/")) {
     const slug = canonicalPath.split("/").pop();
-    const project = (cms.blog || []).find((item, index) => {
+    const project = (cms.projecten || []).find((item, index) => {
       const projectSlug = String(item.slug || item.id || item.title || `project-${index + 1}`)
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")

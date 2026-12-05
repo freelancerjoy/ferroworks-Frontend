@@ -32,6 +32,7 @@ import { PROJECT_IMAGES } from "./ProjectenPage.jsx";
 import CtaSection from "../components/CtaSection.jsx";
 import SeoToolsPage from "./SeoToolsPage.jsx";
 import heroBg from "../assets/hero-background.jpeg";
+import HomepageContentEditor from './HomepageContentEditor';
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import michelPhoto from "../assets/michel.jpg";
 
@@ -2599,7 +2600,30 @@ function HomepageEditorPage() {
     },
   ];
 
-  const activeSection = sections.find((s) => s.key === openSection) || sections[0];
+  // Keep the editor aligned with the eight-section reference homepage. The
+  // legacy stats/team/testimonial blocks are still stored for compatibility,
+  // but they are not part of the live homepage and should not be presented as
+  // editable homepage sections.
+  const whoWeAreSection = {
+    key: "uwProject",
+    title: "Wie we zijn",
+    preview: null,
+    note: "Deze inhoud wordt in het tweede blok van de live homepage geplaatst.",
+    fields: (
+      <div style={{ display: "grid", gap: "16px" }}>
+        <FormField label="Accent titel" value={uwProject.titleAccent || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, titleAccent: value }))} />
+        <FormField label="Hoofdtitel" value={uwProject.titleMain || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, titleMain: value }))} />
+        <FormField label="Tekst 1" value={uwProject.text1 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, text1: value }))} multiline rows={4} />
+        <FormField label="Tekst 2" value={uwProject.text2 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, text2: value }))} multiline rows={4} />
+        <ImageUpload label="Afbeelding" value={uwProject.image1 || ""} onChange={(value) => setUwProject((prev) => ({ ...prev, image1: value }))} />
+        <SaveBar saving={false} message={saved === "uwProject" ? "Wie we zijn opgeslagen." : ""} onSave={() => saveSection("uwProject", uwProject)} />
+      </div>
+    ),
+  };
+  const homepageSections = [whoWeAreSection, ...sections.filter((section) =>
+    ["hero", "logos", "watFerna", "featuredCaseStudy", "faq", "ctaSection"].includes(section.key),
+  )];
+  const activeSection = homepageSections.find((s) => s.key === openSection) || homepageSections[0];
 
   return (
     <div style={{ display: "grid", gap: "16px" }}>
@@ -2640,7 +2664,7 @@ function HomepageEditorPage() {
           </div>
 
           <div style={{ padding: "8px 0", flex: 1 }}>
-            {sections.map((section, idx) => {
+            {homepageSections.map((section, idx) => {
               const isActive = openSection === section.key;
               return (
                 <div
@@ -2959,17 +2983,25 @@ function AboutRegioPreview({ overOns }) {
 }
 
 function AboutCtaPreview({ overOns }) {
+  const eyebrow = (!overOns.ctaEyebrow || overOns.ctaEyebrow === "Kennismaken?") ? "KLAAR OM TE STARTEN?" : overOns.ctaEyebrow;
+  const title = (!overOns.ctaTitle || overOns.ctaTitle === "LOOP EEN KEER BINNEN, OF BEL GEWOON") ? "MAAK VAN JOU IDEE EEN PROJECT" : overOns.ctaTitle;
+  const subtitle = overOns.ctaSubtitle || "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan.";
+  const ctaLabel = overOns.ctaButton || overOns.ctaLabel || "NEEM CONTACT OP";
+  const ctaLink = overOns.ctaLink || "/contact";
+  const secondaryLabel = overOns.ctaSecondaryLabel || "ONZE DIENSTEN";
+  const secondaryLink = overOns.ctaSecondaryLink || "/diensten";
+
   return (
-    <div style={{ padding: "40px 24px", background: "#FBFBFA", color: "#111" }}>
-      <div style={{ color: "#E31B23", fontSize: "11px", fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
-        {overOns.ctaEyebrow || "Kennismaken?"}
-      </div>
-      <h2 style={{ fontFamily: "Arial Black, sans-serif", fontWeight: 900, fontSize: "clamp(18px, 2.5vw, 24px)", textTransform: "uppercase", margin: "0 0 18px 0" }}>
-        {overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"}
-      </h2>
-      <button type="button" style={{ padding: "12px 28px", background: "#E31B23", color: "#FFF", fontWeight: 700, fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", borderRadius: "30px", border: "none", cursor: "default" }}>
-        {overOns.ctaButton || "NEEM CONTACT OP"}
-      </button>
+    <div style={{ pointerEvents: "none" }}>
+      <CtaSection
+        eyebrow={eyebrow}
+        title={title}
+        subtitle={subtitle}
+        ctaLabel={ctaLabel}
+        ctaLink={ctaLink}
+        secondaryLabel={secondaryLabel}
+        secondaryLink={secondaryLink}
+      />
     </div>
   );
 }
@@ -3248,18 +3280,53 @@ function AboutPage() {
     },
     {
       key: "cta",
-      title: "Kennismaken (CTA)",
+      title: "Call to Action (CTA)",
       note: "De afsluitende contactoproep onderaan de Over Ons pagina.",
       preview: <AboutCtaPreview overOns={overOns} />,
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Eyebrow" value={overOns.ctaEyebrow || "Kennismaken?"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaEyebrow: value }))} />
-            <FormField label="Sectie titel" value={overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaTitle: value }))} />
+            <FormField
+              label="Eyebrow"
+              value={(!overOns.ctaEyebrow || overOns.ctaEyebrow === "Kennismaken?") ? "KLAAR OM TE STARTEN?" : overOns.ctaEyebrow}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaEyebrow: value }))}
+            />
+            <FormField
+              label="Sectie titel"
+              value={(!overOns.ctaTitle || overOns.ctaTitle === "LOOP EEN KEER BINNEN, OF BEL GEWOON") ? "MAAK VAN JOU IDEE EEN PROJECT" : overOns.ctaTitle}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaTitle: value }))}
+            />
+          </div>
+          <FormField
+            label="Subtitel"
+            value={overOns.ctaSubtitle ?? "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan."}
+            onChange={(value) => setOverOns((prev) => ({ ...prev, ctaSubtitle: value }))}
+            multiline
+            rows={3}
+          />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <FormField
+              label="Primaire knop tekst"
+              value={overOns.ctaButton || overOns.ctaLabel || "NEEM CONTACT OP"}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaButton: value, ctaLabel: value }))}
+            />
+            <FormField
+              label="Primaire knop link"
+              value={overOns.ctaLink || "/contact"}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaLink: value }))}
+            />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-            <FormField label="Knop tekst" value={overOns.ctaButton || "NEEM CONTACT OP"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaButton: value }))} />
-            <FormField label="Knop link" value={overOns.ctaLink || "/contact"} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaLink: value }))} />
+            <FormField
+              label="Secundaire knop tekst"
+              value={overOns.ctaSecondaryLabel || "ONZE DIENSTEN"}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaSecondaryLabel: value }))}
+            />
+            <FormField
+              label="Secundaire knop link"
+              value={overOns.ctaSecondaryLink || "/diensten"}
+              onChange={(value) => setOverOns((prev) => ({ ...prev, ctaSecondaryLink: value }))}
+            />
           </div>
           <SaveBar saving={false} message={saved} onSave={save} />
         </div>
@@ -3369,7 +3436,7 @@ function AboutPage() {
             <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#febc2e", display: "inline-block" }} />
             <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#28c840", display: "inline-block" }} />
             <span style={{ color: "#444", fontSize: "11px", marginLeft: "8px", fontFamily: "monospace", flex: 1 }}>
-              ferro.works/over-ons#{activeSection?.key || ""}
+              ferro.works/#{activeSection?.key || ""}
             </span>
             <span style={{ color: "#E31B23", fontSize: "10px", fontWeight: 700, fontFamily: "Arial Black, sans-serif", textTransform: "uppercase" }}>
               Live Preview
@@ -4061,8 +4128,8 @@ export default function AdminPage() {
         <Route path="sectoren/new" element={<PermissionRoute permission="collections.sectors"><SectorFormPage /></PermissionRoute>} />
         <Route path="sectoren/:slug/edit" element={<PermissionRoute permission="collections.sectors"><SectorFormPage /></PermissionRoute>} />
         <Route path="leads" element={<PermissionRoute permission="leads.view"><LeadsPage /></PermissionRoute>} />
-        <Route path="homepage" element={<PermissionRoute permission="content.homepage"><HomepageEditorPage /></PermissionRoute>} />
-        <Route path="over-ons" element={<PermissionRoute permission="content.about"><AboutPage /></PermissionRoute>} />
+        <Route path="homepage" element={<PermissionRoute permission="content.homepage"><HomepageContentEditor /></PermissionRoute>} />
+        <Route path="over-ons" element={<PermissionRoute permission="content.about"><HomepageContentEditor page="over-ons" /></PermissionRoute>} />
         <Route path="pages" element={<PermissionRoute permission="content.pages"><PagesPage /></PermissionRoute>} />
         <Route path="seo" element={<PermissionRoute permission="settings.manage"><SeoToolsPage /></PermissionRoute>} />
         <Route path="staff" element={<PermissionRoute permission="staff.manage"><StaffPage /></PermissionRoute>} />

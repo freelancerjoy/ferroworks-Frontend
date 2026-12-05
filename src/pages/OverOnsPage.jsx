@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useCms } from "../cms/CmsContext";
 import { resolveMediaUrl } from "../utils/media";
+import CtaSection from "../components/CtaSection";
 import heroBg from "../assets/hero-background.jpeg";
 import imgAbout1 from "../assets/about/about-us1.jpeg";
 import michelPhoto from "../assets/michel.jpg";
@@ -412,34 +413,16 @@ function OverOnsPage() {
         </div>
       </section>
 
-      {/* 5. Kennismaken? - CTA */}
-      <section style={{ padding: "80px 0 90px 0", background: "#FBFBFA", textAlign: "left" }}>
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
-          <div style={{ color: "#E31B23", fontSize: "12px", fontFamily: "Arial, sans-serif", fontWeight: 700, marginBottom: "10px" }}>
-            {overOns.ctaEyebrow || "Kennismaken?"}
-          </div>
-          <h2 style={{ fontFamily: "var(--fw-website-heading-font, 'Arial Black', sans-serif)", fontWeight: 900, fontSize: "clamp(22px, 3vw, 32px)", color: "#111111", textTransform: "uppercase", margin: "0 0 24px 0", letterSpacing: "-0.5px" }}>
-            {overOns.ctaTitle || "LOOP EEN KEER BINNEN, OF BEL GEWOON"}
-          </h2>
-          <Link
-            to={localizePath(overOns.ctaLink || "/contact")}
-            className="fw-btn fw-btn-primary"
-            style={{
-              padding: "15px 32px",
-              fontFamily: "Arial, sans-serif",
-              fontWeight: 700,
-              fontSize: "12px",
-              textTransform: "uppercase",
-              letterSpacing: "1px",
-              borderRadius: "40px",
-              textDecoration: "none",
-              display: "inline-block"
-            }}
-          >
-            {overOns.ctaButton || "NEEM CONTACT OP"}
-          </Link>
-        </div>
-      </section>
+      {/* 5. CTA Section */}
+      <CtaSection
+        eyebrow={(!overOns.ctaEyebrow || overOns.ctaEyebrow === "Kennismaken?") ? "KLAAR OM TE STARTEN?" : overOns.ctaEyebrow}
+        title={(!overOns.ctaTitle || overOns.ctaTitle === "LOOP EEN KEER BINNEN, OF BEL GEWOON") ? "MAAK VAN JOU IDEE EEN PROJECT" : overOns.ctaTitle}
+        subtitle={overOns.ctaSubtitle || "Neem contact op en ontdek hoe FerroWorks uw project van ontwerp tot resultaat begeleidt — zonder dat u zelf voor verrassingen komt te staan."}
+        ctaLabel={overOns.ctaButton || overOns.ctaLabel || "NEEM CONTACT OP"}
+        ctaLink={overOns.ctaLink || "/contact"}
+        secondaryLabel={overOns.ctaSecondaryLabel || "ONZE DIENSTEN"}
+        secondaryLink={overOns.ctaSecondaryLink || "/diensten"}
+      />
     </div>
   );
 }

@@ -11,6 +11,7 @@ export const LOCALIZED_ROUTE_MAP = {
   "/": { nl: "/", en: "/en" },
   "/over-ons": { nl: "/over-ons", en: "/en/about" },
   "/diensten": { nl: "/diensten", en: "/en/services" },
+  "/kwaliteit": { nl: "/kwaliteit", en: "/en/quality" },
   "/sectoren": { nl: "/sectoren", en: "/en/sectors" },
   "/projecten": { nl: "/projecten", en: "/en/projects" },
   "/blog": { nl: "/blog", en: "/en/blog" },

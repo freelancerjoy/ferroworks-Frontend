@@ -183,6 +183,13 @@ const EN_CONTENT_OVERLAY = {
         "Repair and maintenance on site",
       ],
     },
+    ctaEyebrow: "READY TO START?",
+    ctaTitle: "TURN YOUR IDEA INTO A PROJECT",
+    ctaSubtitle: "Get in touch and discover how FerroWorks guides your project from design to delivery — without surprises along the way.",
+    ctaButton: "CONTACT US",
+    ctaLink: "/contact",
+    ctaSecondaryLabel: "OUR SERVICES",
+    ctaSecondaryLink: "/diensten",
   },
   diensten: [
     {

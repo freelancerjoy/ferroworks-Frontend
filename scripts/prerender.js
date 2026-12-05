@@ -16,6 +16,7 @@ const ROUTES = [
   "/diensten/montage",
   "/diensten/reparatie",
   "/sectoren",
+  "/kwaliteit",
   "/over-ons",
   "/contact",
   "/projecten",
@@ -72,6 +73,8 @@ function startServer(port = 4173) {
 }
 
 async function prerender() {
+  // Preserve an empty root for route-specific server rendering.
+  fs.copyFileSync(path.join(distDir, "index.html"), path.join(distDir, "index.ssr.html"));
   console.log("⚡ Starting Static Pre-renderer (SSG) for FerroWorks...");
   const port = 4173;
   const server = await startServer(port);
