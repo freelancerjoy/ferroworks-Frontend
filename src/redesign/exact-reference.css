@@ -2,6 +2,9 @@
 /* The supplied HTML is the visual specification. Reset application defaults first. */
 .fw-reference{line-height:normal;font-weight:400;font-size:16px;text-align:start}
 .fw-reference :where(*){all:revert;box-sizing:border-box}
+.fw-reference svg[width="22"][height="22"]{height:22px;min-height:22px;flex:none}
+.fw-reference svg circle[stroke]{stroke:#F4073B;fill:none;stroke-width:2.5}
+.fw-reference svg circle[fill]{fill:#F4073B}
 .fw-reference main{display:block}
 .fw-reference .reference-logo{display:flex;align-items:center;justify-content:center;background:transparent;width:156px;height:64px;padding:0;flex-shrink:0;text-decoration:none}
 .fw-reference .reference-logo img{display:block;width:156px;height:auto;max-height:64px;object-fit:contain}

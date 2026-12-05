@@ -2337,7 +2337,7 @@ function filters(container, items, active) {
 	const originals = nodes(container).filter((n) => n.tag === "a");
 	const prototype = originals[0];
 	if (!prototype) return;
-	const inactive = originals.find((n) => n.attrs.style?.includes("border:")) || prototype;
+	const inactive = originals.find((n) => n.attrs.style?.includes("background: #DCDCD8")) || originals.find((n) => !n.attrs.style?.includes("background: #2E2F31")) || prototype;
 	const selected = originals.find((n) => n.attrs.style?.includes("background: #2E2F31")) || prototype;
 	container.children = [...container.children.filter((n) => typeof n !== "string" && n.tag !== "a"), ...items.map((value) => {
 		const n = clone(value === active ? selected : inactive);
@@ -2402,9 +2402,9 @@ function bindAbout(source, cms) {
 	const story = about.verhaal || {};
 	const sections = nodes(source).filter((n) => n.tag === "section");
 	put(tag(sections[0], "h1")[0], [story.title1, story.title2].filter(Boolean).join(" ") || void 0);
-	put(tag(sections[0], "p")[0], story.tekst1);
+	put(tag(sections[0], "p")[0], story.heroSubtitle);
 	const content = sections[1];
-	put(tag(content, "h2")[0], [story.title1, story.title2].filter(Boolean).join(" ") || void 0);
+	put(tag(content, "h2")[0], story.storyTitle);
 	tag(content, "p").forEach((p, i) => rich(p, story[`tekst${i + 1}`]));
 	photo(cls(content, "ph")[0], story.image1 || story.heroImage || "/assets/about-us1-Fdlmxb8O.jpeg");
 	const timeline = sections[2];
@@ -2412,12 +2412,11 @@ function bindAbout(source, cms) {
 	put(tag(timeline, "h2")[0], about.timelineTitle);
 	const grid = nodes(timeline).find((n) => n.attrs.style?.includes("grid-template-columns"));
 	if (Array.isArray(about.timeline)) repeat(grid, nodes(grid)[0], about.timeline, (n, item) => {
-		put(nodes(n)[0], item.badge);
 		put(tag(n, "h3")[0], item.title);
 		put(tag(n, "p")[0], item.text);
 	});
 	const team = sections[3];
-	put(tag(team, "h2")[0], cms.teamSection?.title);
+	put(tag(team, "h2")[0], about.teamTitle || cms.teamSection?.title);
 	const teamGrid = nodes(team).find((n) => n.attrs.style?.includes("grid-template-columns"));
 	const people = Array.isArray(about.people) ? about.people : Array.isArray(about.team) ? about.team : cms.teamSection?.items;
 	if (Array.isArray(people)) repeat(teamGrid, nodes(teamGrid)[0], people, (n, item) => {
@@ -2429,6 +2428,7 @@ function bindAbout(source, cms) {
 		photo(cls(n, "ph")[0], item.image || (/michel/i.test(item.name || "") ? "/assets/michel-C0ABfsRJ.jpg" : void 0), item.name);
 	});
 	const values = sections[4];
+	put(tag(values, "h2")[0], about.valuesTitle);
 	const valuesGrid = all(values, (n) => n.attrs.style?.includes("grid-template-columns"))[0];
 	if (Array.isArray(about.waarden)) repeat(valuesGrid, nodes(valuesGrid)[0], about.waarden, (n, item, i) => {
 		put(nodes(n)[0], item.number || String(i + 1).padStart(2, "0"));
@@ -2438,11 +2438,14 @@ function bindAbout(source, cms) {
 	if (Array.isArray(about.locations)) {
 		const row = nodes(sections[5])[0];
 		const proto = nodes(row).find((n) => n.tag === "span" && !n.attrs["aria-hidden"]);
-		if (row && proto) row.children = [...nodes(row).filter((n) => n.attrs.class === "lbl"), ...about.locations.map((s) => {
-			const n = clone(proto);
-			put(n, s);
-			return n;
-		})];
+		if (row && proto) {
+			const marker = nodes(row).find((n) => n.tag === "span" && n.attrs["aria-hidden"]);
+			row.children = [...nodes(row).filter((n) => n.attrs.class === "lbl"), ...about.locations.flatMap((s, i) => {
+				const n = clone(proto);
+				put(n, s);
+				return i && marker ? [clone(marker), n] : [n];
+			})];
+		}
 	}
 }
 function bindProjectDetail(source, cms, currentSlug) {
@@ -2496,7 +2499,9 @@ function bindCta(source, cms, page) {
 	if (!cta) return;
 	const config = cms.ctaSection || {};
 	const about = cms.overOns || {};
-	put(tag(cta, "h2")[0], page === "over-ons" ? about.ctaTitle || config.title : config.title);
+	const heading = tag(cta, "h2")[0];
+	const headingText = page === "over-ons" ? about.ctaTitle || config.title : config.title;
+	if (headingText && stripHtml(String(headingText)).replace(/\s+/g, " ").trim() !== txt(heading).replace(/\s+/g, " ").trim()) put(heading, headingText);
 	put(tag(cta, "p")[0], page === "over-ons" ? about.ctaSubtitle || config.subtitle || config.text : config.subtitle || config.text);
 	const buttons = cls(cta, "btn");
 	label(buttons[0], page === "over-ons" ? about.ctaButton || config.ctaLabel || config.buttonLabel : config.ctaLabel || config.buttonLabel);
@@ -2693,10 +2698,19 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 	}
 	bindCta(source, cms, page);
 	if (page === "home") photo(cls(sections.find((n) => n.section === "CONTACT"), "ph")[0], cms.ctaSection?.image || "/assets/michel-C0ABfsRJ.jpg", "Michel");
+	if (page === "over-ons") photo(cls(sections.find((n) => n.section === "CONTACT"), "ph")[0], cms.overOns?.ctaImage || "/assets/michel-C0ABfsRJ.jpg", "Michel");
 	if (page === "home" || page === "over-ons") for (const [key, value] of Object.entries((page === "home" ? cms.hero : cms.overOns)?.referenceContent || {})) {
 		const [path, type] = key.split(":");
 		let node = source;
 		for (const index of path.split(".")) node = node?.children?.[Number(index)];
+		if (type === "text-child" && typeof node === "string" && typeof value === "string") {
+			const parts = path.split(".");
+			const childIndex = Number(parts.pop());
+			let parent = source;
+			for (const index of parts) parent = parent?.children?.[Number(index)];
+			if (parent?.children) parent.children[childIndex] = value;
+			continue;
+		}
 		if (!node || typeof node !== "object" || typeof value !== "string") continue;
 		if (type === "text") {
 			node.children = [value];
@@ -5403,7 +5417,14 @@ function HomepageContentEditor({ page = "home" }) {
 			type: "href",
 			value: node.attrs.href
 		});
-		node.children?.forEach((child, i) => visit(child, `${path}.${i}`));
+		node.children?.forEach((child, i) => {
+			if (typeof child === "string" && node.children.some((part) => typeof part === "object") && child.trim()) fields.push({
+				path: `${path}.${i}`,
+				type: "text-child",
+				value: child
+			});
+			else visit(child, `${path}.${i}`);
+		});
 	}
 	if (section) visit(section, String(tree.children.indexOf(section)));
 	const set = (field, value) => change((prev) => ({
@@ -5456,7 +5477,15 @@ function HomepageContentEditor({ page = "home" }) {
 									"Opdrachtgevers",
 									"FAQ",
 									"Contact"
-								][i] || s.section : s.section || `Sectie ${i + 1}`
+								][i] || s.section : [
+									"Intro",
+									"Ons verhaal",
+									"Tijdlijn",
+									"Ons team",
+									"Kernwaarden",
+									"Werkgebied",
+									"Contact & Michel"
+								][i] || s.section
 							]
 						}, i))
 					}),
