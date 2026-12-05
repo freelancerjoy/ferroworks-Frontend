@@ -108,7 +108,9 @@ function pageFromPath(path) {
 export function ReferenceLayout() {
  const {cms}=useCms()
  const {pathname}=useLocation();const page=pageFromPath(pathname);const source=bindReference(page,cms,{slug:pathname.split('/').pop()});const nodes=elements(source)
- return <div className="fw-reference" style={toStyle(source.attrs.style)}><style>{styles[page]}</style><ReferenceNode node={nodes.find(n=>n.tag==='header')}/><main key={pathname}><Outlet/></main><ReferenceNode node={nodes.find(n=>n.tag==='footer')}/></div>
+ const isContentDetail=/\/(diensten|services|blog)\/[^/]+$/.test(pathname)
+ const sharedCta=isContentDetail?elements(bindReference('over-ons',cms)).find(n=>n.section==='CONTACT'):null
+ return <div className="fw-reference" style={toStyle(source.attrs.style)}><style>{styles[page]}</style><ReferenceNode node={nodes.find(n=>n.tag==='header')}/><main key={pathname}><Outlet/>{sharedCta&&<ReferenceNode node={sharedCta}/>}</main><ReferenceNode node={nodes.find(n=>n.tag==='footer')}/></div>
 }
 export default function ExactReferencePage({page='home'}) {
  const {cms}=useCms();const {slug}=useParams();const [search,setSearch]=useSearchParams();const [slide,setSlide]=useState(0)

@@ -2497,15 +2497,15 @@ function bindProjectDetail(source, cms, currentSlug) {
 function bindCta(source, cms, page) {
 	const cta = nodes(source).find((n) => n.section === "CONTACT");
 	if (!cta) return;
-	const config = cms.ctaSection || {};
 	const about = cms.overOns || {};
 	const heading = tag(cta, "h2")[0];
-	const headingText = page === "over-ons" ? about.ctaTitle || config.title : config.title;
+	const headingText = about.ctaTitle;
 	if (headingText && stripHtml(String(headingText)).replace(/\s+/g, " ").trim() !== txt(heading).replace(/\s+/g, " ").trim()) put(heading, headingText);
-	put(tag(cta, "p")[0], page === "over-ons" ? about.ctaSubtitle || config.subtitle || config.text : config.subtitle || config.text);
+	put(tag(cta, "p")[0], about.ctaSubtitle);
 	const buttons = cls(cta, "btn");
-	label(buttons[0], page === "over-ons" ? about.ctaButton || config.ctaLabel || config.buttonLabel : config.ctaLabel || config.buttonLabel);
-	link(buttons[0], page === "over-ons" ? about.ctaLink || config.ctaLink || config.buttonLink : config.ctaLink || config.buttonLink);
+	label(buttons[0], about.ctaButton);
+	link(buttons[0], about.ctaLink);
+	photo(cls(cta, "ph")[0], about.ctaImage || cms.ctaSection?.image || "/assets/michel-C0ABfsRJ.jpg", "Michel");
 }
 function bindReference(page, cms, { category = "Alles", slide = 0, slug: currentSlug } = {}) {
 	const source = clone(templates_default[page] || templates_default.home);
@@ -2535,6 +2535,10 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		return node;
 	}
 	global(source);
+	if (page !== "over-ons") {
+		const sharedCta = clone(nodes(templates_default["over-ons"]).find((n) => n.section === "CONTACT"));
+		source.children = nodes(source).filter((n) => n.section !== "CONTACT").flatMap((n) => n.tag === "footer" ? [sharedCta, n] : [n]);
+	}
 	if (page === "home") {
 		const hero = cms.hero || {};
 		const h1 = tag(sections[0], "h1")[0];
@@ -2697,8 +2701,6 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		}
 	}
 	bindCta(source, cms, page);
-	if (page === "home") photo(cls(sections.find((n) => n.section === "CONTACT"), "ph")[0], cms.ctaSection?.image || "/assets/michel-C0ABfsRJ.jpg", "Michel");
-	if (page === "over-ons") photo(cls(sections.find((n) => n.section === "CONTACT"), "ph")[0], cms.overOns?.ctaImage || "/assets/michel-C0ABfsRJ.jpg", "Michel");
 	if (page === "home" || page === "over-ons") for (const [key, value] of Object.entries((page === "home" ? cms.hero : cms.overOns)?.referenceContent || {})) {
 		const [path, type] = key.split(":");
 		let node = source;
@@ -2968,13 +2970,14 @@ function ReferenceLayout() {
 	const page = pageFromPath(pathname);
 	const source = bindReference(page, cms, { slug: pathname.split("/").pop() });
 	const nodes = elements(source);
+	const sharedCta = /\/(diensten|services|blog)\/[^/]+$/.test(pathname) ? elements(bindReference("over-ons", cms)).find((n) => n.section === "CONTACT") : null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "fw-reference",
 		style: toStyle(source.attrs.style),
 		children: [
 			/* @__PURE__ */ jsx("style", { children: reference_styles_default[page] }),
 			/* @__PURE__ */ jsx(ReferenceNode, { node: nodes.find((n) => n.tag === "header") }),
-			/* @__PURE__ */ jsx("main", { children: /* @__PURE__ */ jsx(Outlet, {}) }, pathname),
+			/* @__PURE__ */ jsxs("main", { children: [/* @__PURE__ */ jsx(Outlet, {}), sharedCta && /* @__PURE__ */ jsx(ReferenceNode, { node: sharedCta })] }, pathname),
 			/* @__PURE__ */ jsx(ReferenceNode, { node: nodes.find((n) => n.tag === "footer") })
 		]
 	});

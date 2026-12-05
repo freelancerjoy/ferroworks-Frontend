@@ -92,11 +92,12 @@ function bindProjectDetail(source,cms,currentSlug) {
 }
 function bindCta(source,cms,page) {
  const cta=nodes(source).find(n=>n.section==='CONTACT');if(!cta)return
- const config=cms.ctaSection || {};const about=cms.overOns || {}
- const heading=tag(cta,'h2')[0];const headingText=page==='over-ons'?about.ctaTitle || config.title:config.title
+ const about=cms.overOns || {}
+ const heading=tag(cta,'h2')[0];const headingText=about.ctaTitle
  if(headingText && stripHtml(String(headingText)).replace(/\s+/g,' ').trim()!==txt(heading).replace(/\s+/g,' ').trim())put(heading,headingText)
- put(tag(cta,'p')[0],page==='over-ons'?about.ctaSubtitle || config.subtitle || config.text:config.subtitle || config.text)
- const buttons=cls(cta,'btn');label(buttons[0],page==='over-ons'?about.ctaButton || config.ctaLabel || config.buttonLabel:config.ctaLabel || config.buttonLabel);link(buttons[0],page==='over-ons'?about.ctaLink || config.ctaLink || config.buttonLink:config.ctaLink || config.buttonLink)
+ put(tag(cta,'p')[0],about.ctaSubtitle)
+ const buttons=cls(cta,'btn');label(buttons[0],about.ctaButton);link(buttons[0],about.ctaLink)
+ photo(cls(cta,'ph')[0],about.ctaImage || cms.ctaSection?.image || michelFallback,'Michel')
 }
 export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlug}={}) {
  const source=clone(templates[page] || templates.home);const sections=nodes(source).filter(n=>n.tag==='section');const site=cms.site || {}
@@ -115,6 +116,10 @@ export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlu
   });return node
  }
  global(source)
+ if(page!=='over-ons'){
+  const sharedCta=clone(nodes(templates['over-ons']).find(n=>n.section==='CONTACT'))
+  source.children=nodes(source).filter(n=>n.section!=='CONTACT').flatMap(n=>n.tag==='footer'?[sharedCta,n]:[n])
+ }
  if(page==='home') {
   const hero=cms.hero || {};const h1=tag(sections[0],'h1')[0]
   if(hero.line1){
@@ -157,14 +162,6 @@ export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlu
  if(config && page!=='project-voorbeeld') {if(config.heroTitle)put(tag(sections[0],'h1')[0],config.heroTitle);if(config.heroSubtitle)put(tag(sections[0],'p')[0],config.heroSubtitle);photo(cls(sections[0],'ph')[0],config.heroImage)}
  if(page==='contact'){const contact=cms.contact || {};put(tag(sections[0],'h1')[0],config?.heroTitle || [contact.hero?.title1,contact.hero?.title2].filter(Boolean).join(' ') || undefined);put(tag(sections[0],'p')[0],config?.heroSubtitle || contact.hero?.subtitle);const openLink=tag(sections[1],'a').find(n=>txt(n).trim().startsWith('Open'));if(openLink)put(nodes(openLink).at(-1),contact.openingstijden);const map=sections.flatMap(section=>cls(section,'ph')).find(n=>txt(n).includes('KAART'));if(map){map.children=[{tag:'iframe',attrs:{title:'FerroWorks locatie op Google Maps',src:contact.mapEmbed || 'https://maps.google.com/maps?cid=14868719407007312591&output=embed',loading:'lazy',referrerpolicy:'no-referrer-when-downgrade',style:'width:100%;height:100%;border:0'},children:[]}];map.attrs.style='height:380px;padding:0;overflow:hidden';}}
  bindCta(source,cms,page)
- if(page==='home'){
-  const contact=sections.find(n=>n.section==='CONTACT')
-  photo(cls(contact,'ph')[0],cms.ctaSection?.image || michelFallback,'Michel')
- }
- if(page==='over-ons'){
-  const contact=sections.find(n=>n.section==='CONTACT')
-  photo(cls(contact,'ph')[0],cms.overOns?.ctaImage || michelFallback,'Michel')
- }
  if(page==='home'||page==='over-ons')for(const [key,value] of Object.entries((page==='home'?cms.hero:cms.overOns)?.referenceContent || {})){
   const [path,type]=key.split(':');let node=source
   for(const index of path.split('.'))node=node?.children?.[Number(index)]
