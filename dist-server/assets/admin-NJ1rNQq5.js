@@ -502,7 +502,7 @@ function localizeCmsContent(cms, locale = "nl") {
 }
 //#endregion
 //#region src/api/client.js
-var configuredApiBase = "https://feroworks-server.vercel.app/api".replace(/\/+$/, "");
+var configuredApiBase = "".replace(/\/+$/, "");
 var API_BASE$1 = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.location.port === "4000" ? "" : configuredApiBase;
 function apiUrl(path) {
 	if (!API_BASE$1) return path;
@@ -521,6 +521,22 @@ async function request(path, options = {}) {
 	const payload = await response.json().catch(() => null);
 	if (!response.ok || !payload?.ok) throw new Error(payload?.error?.message || "Request failed.");
 	return payload.data;
+}
+async function prepareImageUpload(file) {
+	if (!file?.type?.startsWith("image/") || file.type === "image/svg+xml" || file.size <= 3 * 1024 * 1024 || typeof createImageBitmap !== "function") return file;
+	try {
+		const bitmap = await createImageBitmap(file);
+		const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+		const canvas = document.createElement("canvas");
+		canvas.width = Math.round(bitmap.width * scale);
+		canvas.height = Math.round(bitmap.height * scale);
+		canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+		bitmap.close();
+		const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", .82));
+		return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" }) : file;
+	} catch {
+		return file;
+	}
 }
 var api = {
 	getCms: (options = {}) => request("/api/public/cms", options),
@@ -562,8 +578,10 @@ var api = {
 		body: JSON.stringify({ to })
 	}),
 	uploadCmsMedia: async (file) => {
+		const prepared = await prepareImageUpload(file);
+		if (prepared.size > 4 * 1024 * 1024) throw new Error("Afbeelding is te groot. Kies een bestand kleiner dan 4 MB.");
 		const formData = new FormData();
-		formData.append("file", file);
+		formData.append("file", prepared);
 		return request("/api/admin/upload", {
 			method: "POST",
 			body: formData
@@ -2066,7 +2084,7 @@ var DEFAULT_CMS = {
 };
 //#endregion
 //#region src/utils/media.js
-var API_BASE = "https://feroworks-server.vercel.app/api".replace(/\/+$/, "");
+var API_BASE = "".replace(/\/+$/, "");
 function apiOrigin() {
 	return API_BASE.endsWith("/api") ? API_BASE.slice(0, -4) : API_BASE;
 }
@@ -8386,6 +8404,10 @@ function BlogFormPage({ type = "blog" }) {
 		[key]: value
 	}));
 	const save = async () => {
+		if (!form.title.trim()) {
+			setMessage("Vul eerst een titel in.");
+			return;
+		}
 		if (!editing && locale !== "nl") {
 			window.alert("Nieuwe items maak je eerst in NL aan. Daarna kun je hier de EN-vertaling invullen.");
 			return;
@@ -8417,7 +8439,7 @@ function BlogFormPage({ type = "blog" }) {
 		if (ok) {
 			setMessage(`${config.singular} opgeslagen.`);
 			navigate(config.baseAdminPath);
-		}
+		} else setMessage("Opslaan mislukt. Controleer de melding bovenaan en probeer opnieuw.");
 	};
 	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(SectionHeader, {
 		title: editing ? config.editTitle : config.newTitle,
@@ -8619,6 +8641,10 @@ function ServiceFormPage() {
 		[key]: value
 	}));
 	const save = async () => {
+		if (!form.title.trim()) {
+			setMessage("Vul eerst een titel in.");
+			return;
+		}
 		if (!editing && locale !== "nl") {
 			window.alert("Nieuwe items maak je eerst in NL aan. Daarna kun je hier de EN-vertaling invullen.");
 			return;
@@ -8635,7 +8661,7 @@ function ServiceFormPage() {
 		if (ok) {
 			setMessage("Dienst opgeslagen.");
 			navigate("/admin/diensten");
-		}
+		} else setMessage("Opslaan mislukt. Controleer de melding bovenaan en probeer opnieuw.");
 	};
 	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(SectionHeader, {
 		title: editing ? "Dienst Bewerken" : "Nieuwe Dienst",

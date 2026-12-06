@@ -1,4 +1,4 @@
-import { C as getActiveLocales, D as localizePath, E as getLocaleFromPathname, O as normalizePathname, S as api, T as getCanonicalPathname, _ as useCms, a as ExactReferencePage, b as LanguageProvider, c as ferroworks_logo_default, d as about_us1_default, g as CmsProvider, h as templates_default, i as getFontOption, l as PROJECT_IMAGES, m as stripHtml, n as AuthProvider, o as ReferenceLayout, p as RichTextContent, r as DEFAULT_THEME_SETTINGS, s as michel_default, u as about_us2_default, v as resolveMediaUrl, w as isLocalizationEnabled, x as useLanguage, y as DEFAULT_CMS } from "./assets/admin-Dl_6BoXf.js";
+import { C as getActiveLocales, D as localizePath, E as getLocaleFromPathname, O as normalizePathname, S as api, T as getCanonicalPathname, _ as useCms, a as ExactReferencePage, b as LanguageProvider, c as ferroworks_logo_default, d as about_us1_default, g as CmsProvider, h as templates_default, i as getFontOption, l as PROJECT_IMAGES, m as stripHtml, n as AuthProvider, o as ReferenceLayout, p as RichTextContent, r as DEFAULT_THEME_SETTINGS, s as michel_default, u as about_us2_default, v as resolveMediaUrl, w as isLocalizationEnabled, x as useLanguage, y as DEFAULT_CMS } from "./assets/admin-NJ1rNQq5.js";
 import { Suspense, createElement, lazy, useEffect, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { BrowserRouter, Link, Navigate, Route, Routes, StaticRouter, useLocation, useParams } from "react-router-dom";
@@ -1307,7 +1307,7 @@ function ThemeStyles() {
 }
 //#endregion
 //#region src/App.jsx
-var AdminPage = lazy(() => import("./assets/admin-Dl_6BoXf.js").then((n) => n.t));
+var AdminPage = lazy(() => import("./assets/admin-NJ1rNQq5.js").then((n) => n.t));
 function AdminRoute() {
 	return /* @__PURE__ */ jsx(Suspense, {
 		fallback: /* @__PURE__ */ jsx("div", {

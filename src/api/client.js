@@ -29,6 +29,23 @@ async function request(path, options = {}) {
   return payload.data;
 }
 
+async function prepareImageUpload(file) {
+  if (!file?.type?.startsWith("image/") || file.type === "image/svg+xml" || file.size <= 3 * 1024 * 1024 || typeof createImageBitmap !== "function") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.82));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" }) : file;
+  } catch {
+    return file;
+  }
+}
+
 export const api = {
   getCms: (options = {}) => request("/api/public/cms", options),
   getBootstrap: (path) => request(`/api/public/bootstrap?path=${encodeURIComponent(path)}`),
@@ -76,8 +93,10 @@ export const api = {
       body: JSON.stringify({ to }),
     }),
   uploadCmsMedia: async (file) => {
+    const prepared = await prepareImageUpload(file);
+    if (prepared.size > 4 * 1024 * 1024) throw new Error("Afbeelding is te groot. Kies een bestand kleiner dan 4 MB.");
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", prepared);
     return request("/api/admin/upload", {
       method: "POST",
       body: formData,

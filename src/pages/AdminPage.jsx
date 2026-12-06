@@ -1460,6 +1460,7 @@ function BlogFormPage({ type = "blog" }) {
   const setField = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const save = async () => {
+    if (!form.title.trim()) { setMessage("Vul eerst een titel in."); return; }
     if (!editing && locale !== "nl") {
       window.alert("Nieuwe items maak je eerst in NL aan. Daarna kun je hier de EN-vertaling invullen.");
       return;
@@ -1491,7 +1492,7 @@ function BlogFormPage({ type = "blog" }) {
     if (ok) {
       setMessage(`${config.singular} opgeslagen.`);
       navigate(config.baseAdminPath);
-    }
+    } else setMessage("Opslaan mislukt. Controleer de melding bovenaan en probeer opnieuw.");
   };
 
   return (
@@ -1593,6 +1594,7 @@ function ServiceFormPage() {
   const setField = (key) => (value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const save = async () => {
+    if (!form.title.trim()) { setMessage("Vul eerst een titel in."); return; }
     if (!editing && locale !== "nl") {
       window.alert("Nieuwe items maak je eerst in NL aan. Daarna kun je hier de EN-vertaling invullen.");
       return;
@@ -1613,7 +1615,7 @@ function ServiceFormPage() {
     if (ok) {
       setMessage("Dienst opgeslagen.");
       navigate("/admin/diensten");
-    }
+    } else setMessage("Opslaan mislukt. Controleer de melding bovenaan en probeer opnieuw.");
   };
 
   return (
