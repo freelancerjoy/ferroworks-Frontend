@@ -3,6 +3,7 @@ import { stripHtml } from '../components/RichTextContent'
 import heroFallback from '../assets/hero-background.jpeg'
 import aboutFallback from '../assets/about/about-us1.jpeg'
 import michelFallback from '../assets/michel.jpg'
+import michelCtaPhoto from '../assets/michel-cta.jpeg'
 
 const clone = value => JSON.parse(JSON.stringify(value))
 const nodes = node => (node?.children || []).filter(n => typeof n !== 'string')
@@ -97,7 +98,7 @@ function bindCta(source,cms,page) {
  if(headingText && stripHtml(String(headingText)).replace(/\s+/g,' ').trim()!==txt(heading).replace(/\s+/g,' ').trim())put(heading,headingText)
  put(tag(cta,'p')[0],about.ctaSubtitle)
  const buttons=cls(cta,'btn');label(buttons[0],about.ctaButton);link(buttons[0],about.ctaLink)
- photo(cls(cta,'ph')[0],about.ctaImage || cms.ctaSection?.image || michelFallback,'Michel')
+ photo(cls(cta,'ph')[0],about.ctaImage || cms.ctaSection?.image || michelCtaPhoto,'Michel')
 }
 export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlug}={}) {
  const source=clone(templates[page] || templates.home);const sections=nodes(source).filter(n=>n.tag==='section');const site=cms.site || {}

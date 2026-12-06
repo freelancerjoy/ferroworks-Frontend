@@ -2589,6 +2589,7 @@ function HomepageEditorPage() {
       preview: <CtaSection />,
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
+          <ImageUpload label="Foto Michel (alle pagina's)" value={ctaSection.image || ""} onChange={(value) => setCtaSection((prev) => ({ ...prev, image: value }))} />
           <FormField label="Titel" value={ctaSection.title} onChange={(value) => setCtaSection((prev) => ({ ...prev, title: value }))} />
           <FormField label="Subtitel" value={ctaSection.subtitle} onChange={(value) => setCtaSection((prev) => ({ ...prev, subtitle: value }))} multiline rows={3} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
@@ -3287,6 +3288,7 @@ function AboutPage() {
       preview: <AboutCtaPreview overOns={overOns} />,
       fields: (
         <div style={{ display: "grid", gap: "16px" }}>
+          <ImageUpload label="Foto Michel in de contactsectie" value={overOns.ctaImage || ""} onChange={(value) => setOverOns((prev) => ({ ...prev, ctaImage: value }))} />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
             <FormField
               label="Eyebrow"
