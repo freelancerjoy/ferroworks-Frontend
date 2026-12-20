@@ -195,7 +195,7 @@ function AppContent() {
         <Route path="/en/services/:slug" element={<ContentDetail type="service" />} />
         <Route path="/kwaliteit" element={<DesignPage page="kwaliteit" />} />
         <Route path="/en/quality" element={<DesignPage page="kwaliteit" />} />
-        <Route path="/sectoren" element={<DesignSupplement sectors />} />
+        <Route path="/sectoren" element={<div className="fw-redesign"><DesignSupplement sectors /></div>} />
         <Route path="/sectoren/industrie" element={<ProductPage />} />
         <Route path="/sectoren/scheepsbouw" element={<ProductPage />} />
         <Route path="/en/sectors" element={<DesignSupplement sectors />} />

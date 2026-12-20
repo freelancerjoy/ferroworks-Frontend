@@ -1,5 +1,6 @@
 ﻿import { createElement, useEffect, useState } from 'react'
-import { Link, Outlet, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { sectorTarget } from './homeSections'
+import { useNavigate, Link, Outlet, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import templates from './templates.json'
 import { useCms } from '../cms/CmsContext'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -147,8 +148,8 @@ export function ActiveIn() {
  const { localizePath } = useLanguage()
  const { cms } = useCms()
  const cards = sectorCards.map((card, index) => index === 0 ? { ...card, image: getProjects(cms)[0]?.image || card.image } : card)
- const linkFor = () => '/sectoren#utiliteit-en-woningbouw'
- return <section className="fw-container fw-home-sectors"><div className="lbl">Actief in</div><div className="fw-home-section-title"><h2>Bouw, industrie en scheepsbouw</h2><p>Maatwerk in staal, RVS en aluminium.</p></div><div className="fw-home-sector-grid">{cards.map((card, index) => <article key={card.title}><div className={`fw-home-sector-photo ${card.image ? '' : 'is-placeholder'}`}>{card.image && <img src={card.image} alt="" loading="lazy"/>}<div><h3>{card.title}</h3>{index === 0 ? <span>{card.intro}</span> : <Link to={localizePath(`/sectoren#${card.anchor}`)}>Lees meer →</Link>}</div></div><ul>{card.items.map(item => <li key={item}>{index === 0 ? <Link to={localizePath(linkFor(item))}>{item}<span>→</span></Link> : <span>{item}</span>}</li>)}</ul></article>)}</div></section>
+
+ return <section className="fw-container fw-home-sectors"><div className="lbl">Actief in</div><div className="fw-home-section-title"><h2>Bouw, industrie en scheepsbouw</h2><p>Maatwerk in staal, RVS en aluminium.</p></div><div className="fw-home-sector-grid">{cards.map((card, index) => <article key={card.title}><div className={`fw-home-sector-photo ${card.image ? '' : 'is-placeholder'}`}>{card.image && <img src={card.image} alt="" loading="lazy"/>}<div><h3>{card.title}</h3>{index === 0 ? <span>{card.intro}</span> : <Link to={localizePath(`/sectoren/${card.anchor}`)}>Lees meer →</Link>}</div></div><ul>{card.items.map((item,j) => <li key={item}><Link to={localizePath(sectorTarget(card.anchor,j))}>{item}<span>→</span></Link></li>)}</ul></article>)}</div></section>
 }
 export function HowWeWork() {
  const { localizePath } = useLanguage()
@@ -223,7 +224,15 @@ export function DesignDetail({ type }) {
 
 export function DesignSupplement({ sectors = false }) {
  const { cms } = useCms(); const { pathname, hash } = useLocation(); const { localizePath } = useLanguage()
- useEffect(() => { if (sectors && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView() }, [sectors, hash])
+ const navigate = useNavigate()
+ useEffect(() => {
+   if (!sectors || !hash) return
+   if (pathname === '/sectoren' && ['#industrie','#scheepsbouw'].includes(hash)) {
+     navigate('/sectoren/'+hash.slice(1), { replace:true })
+     return
+   }
+   document.getElementById(hash.slice(1))?.scrollIntoView()
+ }, [sectors, pathname, hash, navigate])
  const canonical = pathname.replace('/en/terms-and-conditions','/algemene-voorwaarden').replace('/en/privacy-policy','/privacy-policy')
  const config = (cms.pages || []).find(p => p.path === canonical) || {}
  const title = sectors ? 'Actief in jouw sector.' : config.heroTitle || config.name || 'Pagina niet gevonden'

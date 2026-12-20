@@ -1,4 +1,4 @@
-import { S as normalizePathname, _ as getActiveLocales, a as ContentDetail, b as getLocaleFromPathname, c as ProductArticle, d as stripHtml, f as CmsProvider, g as useLanguage, h as LanguageProvider, i as getFontOption, l as DesignSupplement, m as resolveMediaUrl, n as AuthProvider, o as ExactReferencePage, p as useCms, r as DEFAULT_THEME_SETTINGS, s as ReferenceLayout, u as ferroworks_logo_default, v as isLocalizationEnabled, x as localizePath, y as getCanonicalPathname } from "./assets/admin-BP9G3DVV.js";
+import { S as normalizePathname, _ as getActiveLocales, a as ContentDetail, b as getLocaleFromPathname, c as ProductArticle, d as stripHtml, f as CmsProvider, g as useLanguage, h as LanguageProvider, i as getFontOption, l as DesignSupplement, m as resolveMediaUrl, n as AuthProvider, o as ExactReferencePage, p as useCms, r as DEFAULT_THEME_SETTINGS, s as ReferenceLayout, u as ferroworks_logo_default, v as isLocalizationEnabled, x as localizePath, y as getCanonicalPathname } from "./assets/admin-DZJEPGw8.js";
 import { Suspense, createElement, lazy, useEffect } from "react";
 import { renderToString } from "react-dom/server";
 import { BrowserRouter, Link, Navigate, Route, Routes, StaticRouter, useLocation } from "react-router-dom";
@@ -650,7 +650,7 @@ function ThemeStyles() {
 }
 //#endregion
 //#region src/App.jsx
-var AdminPage = lazy(() => import("./assets/admin-BP9G3DVV.js").then((n) => n.t));
+var AdminPage = lazy(() => import("./assets/admin-DZJEPGw8.js").then((n) => n.t));
 function AdminRoute() {
 	return /* @__PURE__ */ jsx(Suspense, {
 		fallback: /* @__PURE__ */ jsx("div", {
@@ -854,7 +854,10 @@ function AppContent() {
 			}),
 			/* @__PURE__ */ jsx(Route, {
 				path: "/sectoren",
-				element: /* @__PURE__ */ jsx(DesignSupplement, { sectors: true })
+				element: /* @__PURE__ */ jsx("div", {
+					className: "fw-redesign",
+					children: /* @__PURE__ */ jsx(DesignSupplement, { sectors: true })
+				})
 			}),
 			/* @__PURE__ */ jsx(Route, {
 				path: "/sectoren/industrie",

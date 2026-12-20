@@ -1,3 +1,9 @@
+export function sectorTarget(id,index) {
+  if (id==='utiliteit-en-woningbouw') return ['/diensten/staalconstructies','/diensten/balkons','/diensten/trappen','/diensten/hekwerken'][index]
+  if (id==='industrie' && index===3) return '/diensten/reparatie'
+  return '/sectoren/'+id
+}
+
 import { getProjects, PROJECT_IMAGES } from '../pages/ProjectenPage'
 import workshop from '../assets/about/about-us1.jpeg'
 import drawing from '../assets/about/about-us2.jpeg'
@@ -39,11 +45,11 @@ export function homeSections(source, cms) {
     ...title('sectors','Actief in','Bouw, industrie en scheepsbouw','Maatwerk in staal, RVS en aluminium.'),
     div('fw-home-sector-grid',...sectors.map(([name,src,id,items],i)=>{
       const photo=image(id+'Image',src)
-      const url='/sectoren#'+id
+      const url='/sectoren/'+id
       return node('article',{},
         div('fw-home-sector-photo'+(photo.attrs.src?'':' is-placeholder'),photo,
           div('',field(id+'Title','h3',name),i?link(id+'Link','Lees meer →',url):field(id+'Intro','span','Kies wat je zoekt'))),
-        node('ul',{},...items.map((item,j)=>node('li',{},i?field(id+j,'span',item):link(id+j,item+' →',url)))))
+        node('ul',{},...items.map((item,j)=>node('li',{},link(id+j,item,sectorTarget(id,j))))))
     })))
   const steps=[
     ['Engineering & Ontwerp','Van eerste schets tot goedgekeurde productietekening',drawing],

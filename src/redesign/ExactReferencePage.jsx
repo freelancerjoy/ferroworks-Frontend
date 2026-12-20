@@ -109,6 +109,7 @@ function pageFromPath(path) {
  if(/\/diensten|\/en\/services/.test(path))return 'diensten'
  if(/\/projecten|\/en\/projects/.test(path))return 'projecten'
  if(/\/kwaliteit|\/en\/quality/.test(path))return 'kwaliteit'
+ if(/\/sectoren|\/en\/sectors/.test(path))return 'diensten'
  if(/\/blog/.test(path))return 'blog'
  if(/\/contact/.test(path))return 'contact'
  return 'home'
