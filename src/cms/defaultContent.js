@@ -1,4 +1,6 @@
 // â”€â”€â”€ Default CMS content for all pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+import { PDF_BLOGS } from './pdfBlogs.js'
+
 // Images: null means the component will use its bundled static fallback image.
 // When admin uploads an image, this becomes a base64 string.
 
@@ -163,41 +165,54 @@ export const DEFAULT_CMS = {
   /* ── HOMEPAGE: PROJECTEN SLIDER ─────────────────────────────────── */
   projecten: [
     {
-      title: "Hekwerk Amsterdam De Pijp rvs balustrade op maat",
-      desc:  "Maatwerk RVS balustrade en hekwerk vervaardigd voor een residentieel project in Amsterdam De Pijp, inclusief poedercoating en montage op locatie.",
-      category: "Bouw & Utiliteit",
-      regio: "Amsterdam",
-      image: null,
+        "slug": "hekwerk-amsterdam-de-pijp",
+        "title": "Hekwerk Amsterdam De Pijp | RVS balustrade op maat",
+        "desc": "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.",
+        "category": "Hekwerken",
+        "regio": "Amsterdam",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1789381057/feroworks/1789381054222-7fba50c4-1788288385664-0a683fd0-chatgpt-image-1-sep-2026-10-26-02.png"
     },
     {
-      title: "MEETBUIZEN T.B.V. VLOEISTOFTANK",
-      desc:  "Voor deze klant hebben we maatwerk meetbuizen ten behoeve van een vloeistoftank geproduceerd inclusief materiaalkeuze en toleranties.",
-      category: "Industrie",
-      regio: "Boskoop e.o.",
-      image: null,
+        "slug": "stalen-balkonconstructie-zoeterwoude-dorp",
+        "title": "Stalen balkonconstructie Zoeterwoude-Dorp",
+        "desc": "Voor een woning in Zoeterwoude-Dorp realiseerde FerroWorks een stalen balkonconstructie op maat. Van engineering en productie tot montage: een duurzame oplossing waarmee extra buitenruimte aan de woning is gecreëerd.",
+        "category": "Balkon",
+        "regio": "Zoeterwoude",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg"
     },
     {
-      title: "STAALCONSTRUCTIE OFFSHORE PLATFORM",
-      desc:  "Complexe staalconstructie vervaardigd voor een offshore platform, volledig Lloyd's-gecertificeerd en C5-M gecoat.",
-      category: "Maritiem",
-      regio: "Den Haag",
-      image: null,
+        "slug": "stalen-buitentrap-schiedam",
+        "title": "Stalen buitentrap Schiedam | Trap op maat",
+        "desc": "Voor een woning in Schiedam realiseerde FerroWorks deze stalen buitentrap op maat met houten treden. De trap vormt de eerste fase van een groter project waarbij later ook een balkonconstructie en stalen hekwerken worden geplaatst.",
+        "category": "Trappen",
+        "regio": "Schiedam",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285239/feroworks/1788285239194-e16a0ba3-img-9962.jpg"
     },
     {
-      title: "PIJPLEIDINGWERK PETROCHEMIE",
-      desc:  "Maatwerkpiping en koppelstukken geleverd voor een raffinaderij in de petrochemische sector conform strenge normen.",
-      category: "Industrie",
-      regio: "Rotterdam",
-      image: null,
+        "slug": "rvs-buitentrap-den-haag-binnentuin",
+        "title": "RVS buitentrap binnentuin Den Haag",
+        "desc": "Voor Donker Groep Hazerswoude realiseerde FerroWorks in Den Haag een maatwerkoplossing voor een RVS buitentrap in een binnentuin. De bestaande trap is voorzien van op maat gemaakte RVS traanplaat voor een duurzame en praktische afwerking.",
+        "category": "Trappen",
+        "regio": "Den Haag",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285369/feroworks/1788285369481-1b8b7eda-img-9229.jpg"
     },
     {
-      title: "TANKBOUW INDUSTRIEEL COMPLEX",
-      desc:  "Walsdelen, daksecties en mangaten geproduceerd voor een groot industrieel tankbouwproject.",
-      category: "Industrie",
-      regio: "Zuid-Holland",
-      image: null,
+        "slug": "franse-balkons-woubrugge",
+        "title": "Franse balkons Woubrugge | Stalen hekwerken op maat",
+        "desc": "Voor een woonhuis in Woubrugge realiseerde FerroWorks meerdere Franse balkons op maat. De stalen balkonhekwerken zijn afgestemd op de gevel en zorgen voor een veilige afscherming van de openslaande deuren.",
+        "category": "Hekwerk",
+        "regio": "Woubrugge",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285570/feroworks/1788285570229-82d54d56-img-7599.jpg"
     },
-  ],
+    {
+        "slug": "balkonhekwerk-amsterdam-oud-west",
+        "title": "Balkonhekwerk Amsterdam Oud-West | Balkonrenovatie",
+        "desc": "In Amsterdam Oud-West leverde en monteerde FerroWorks nieuwe stalen balkonhekwerken als onderdeel van een renovatieproject. De hekwerken zijn uitgevoerd in RAL 9001 en sluiten aan op de bestaande architectuur van het pand.",
+        "category": "Hekwerken",
+        "regio": "Amsterdam",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg"
+    }
+],
 
   /* ── HOMEPAGE: FAQ ─────────────────────────────────────────────────── */
   faqSection: {
@@ -451,15 +466,203 @@ export const DEFAULT_CMS = {
   ],
 
   /* â”€â”€ SECTOREN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  productPages: [
+    {
+        "path": "/diensten/balkons",
+        "title": "Balkons op maat",
+        "intro": "FerroWorks maakt stalen balkonconstructies en balkonhekwerken op maat, van technische uitwerking tot montage.",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg",
+        "makes": [
+            "Stalen balkonconstructies",
+            "Uitbreiding van bestaande balkons",
+            "Balkonhekwerken en balustrades"
+        ],
+        "projects": [
+            "stalen-balkonconstructie-zoeterwoude-dorp"
+        ],
+        "faqs": [
+            {
+                "q": "Kunnen jullie een bestaand balkon uitbreiden?",
+                "a": "Dat hangt af van de bestaande constructie en de verankering. We bekijken de situatie en werken een passende oplossing uit."
+            },
+            {
+                "q": "Maken jullie ook het hekwerk?",
+                "a": "Ja, een balkon kan inclusief passend hekwerk worden uitgewerkt."
+            },
+            {
+                "q": "Hoe vraag ik een offerte aan?",
+                "a": "Stuur een tekening, foto of beschrijving via de contactpagina. We bespreken daarna de mogelijkheden."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Balkons op maat | FerroWorks",
+        "seoDescription": "FerroWorks maakt stalen balkonconstructies en balkonhekwerken op maat, van technische uitwerking tot montage."
+    },
+    {
+        "path": "/diensten/trappen",
+        "title": "Trappen op maat",
+        "intro": "Stalen en RVS trappen op maat voor woningen, bedrijfspanden en buitenruimtes.",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285239/feroworks/1788285239194-e16a0ba3-img-9962.jpg",
+        "makes": [
+            "Stalen buitentrappen",
+            "RVS trappen en treden",
+            "Leuningen en balustrades"
+        ],
+        "projects": [
+            "stalen-buitentrap-schiedam",
+            "rvs-buitentrap-den-haag-binnentuin"
+        ],
+        "faqs": [
+            {
+                "q": "Maken jullie trappen voor buiten?",
+                "a": "Ja, we maken trappen voor buitengebruik met een materiaal en afwerking die passen bij de locatie."
+            },
+            {
+                "q": "Kan een trap op een bestaande situatie worden aangesloten?",
+                "a": "We meten de situatie in en stemmen de aansluiting af op de bestaande constructie."
+            },
+            {
+                "q": "Welke gegevens zijn nodig voor een offerte?",
+                "a": "Afmetingen, foto?s en een tekening helpen om de trap en montage te beoordelen."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Trappen op maat | FerroWorks",
+        "seoDescription": "Stalen en RVS trappen op maat voor woningen, bedrijfspanden en buitenruimtes."
+    },
+    {
+        "path": "/diensten/hekwerken",
+        "title": "Hekwerken op maat",
+        "intro": "Hekwerken en balustrades in staal of RVS, passend bij gebouw, gebruik en gewenste uitstraling.",
+        "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg",
+        "makes": [
+            "Balkonhekwerken",
+            "Franse balkons",
+            "RVS balustrades",
+            "Leuningen en maatwerk hekwerken"
+        ],
+        "projects": [
+            "hekwerk-amsterdam-de-pijp",
+            "balkonhekwerk-amsterdam-oud-west",
+            "franse-balkons-woubrugge"
+        ],
+        "faqs": [
+            {
+                "q": "Maken jullie hekwerken op maat?",
+                "a": "Ja, we stemmen maatvoering, materiaal en afwerking af op de situatie."
+            },
+            {
+                "q": "Kunnen jullie bestaande hekwerken vervangen?",
+                "a": "Dat is vaak mogelijk. We bekijken de bevestiging en de bestaande constructie eerst."
+            },
+            {
+                "q": "Kunnen jullie ook monteren?",
+                "a": "Ja, productie en montage kunnen onderdeel zijn van dezelfde opdracht."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Hekwerken op maat | FerroWorks",
+        "seoDescription": "Hekwerken en balustrades in staal of RVS, passend bij gebouw, gebruik en gewenste uitstraling."
+    },
+    {
+        "path": "/diensten/staalconstructies",
+        "title": "Staalconstructies",
+        "intro": "FerroWorks maakt stalen draagconstructies en constructiewerk op maat voor bouwprojecten. We denken mee over maakbaarheid, produceren in eigen werkplaats en stemmen de montage af op de situatie ter plaatse.",
+        "image": "/blog-images/maatwerk-staal-industrie.webp",
+        "makes": [
+            "Draagconstructies",
+            "Hulpstaal",
+            "Constructiewerk op maat"
+        ],
+        "projects": [],
+        "faqs": [
+            {
+                "q": "Welke informatie is nodig voor een offerte?",
+                "a": "Een tekening of beschrijving van het project is een goed startpunt."
+            },
+            {
+                "q": "Kunnen jullie meedenken over de uitvoering?",
+                "a": "Ja, we bespreken de maakbaarheid en montage in het voortraject."
+            },
+            {
+                "q": "Is montage mogelijk?",
+                "a": "Neem contact op om de mogelijkheden voor het project te bespreken."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Staalconstructies | FerroWorks",
+        "seoDescription": "Stalen draagconstructies en constructiewerk op maat voor bouwprojecten. Engineering, productie en montage door FerroWorks."
+    },
+    {
+        "path": "/sectoren/industrie",
+        "title": "Industrie",
+        "intro": "Voor industriële toepassingen maakt FerroWorks staal-, RVS- en aluminiumonderdelen op maat. We stemmen materiaal, toleranties, afwerking en planning af op het gebruik van het onderdeel.",
+        "image": "/blog-images/prijs-rvs-laswerk.webp",
+        "makes": [
+            "TIG-laswerk",
+            "Machineframes",
+            "Seriewerk",
+            "Reparaties"
+        ],
+        "projects": [],
+        "faqs": [
+            {
+                "q": "Welk laswerk voeren jullie uit?",
+                "a": "Vertel ons welke materialen en verbindingen nodig zijn; we bespreken de technische mogelijkheden."
+            },
+            {
+                "q": "Kunnen jullie seriewerk maken?",
+                "a": "We beoordelen aantallen, toleranties en planning per aanvraag."
+            },
+            {
+                "q": "Doen jullie reparaties op locatie?",
+                "a": "Bekijk onze reparatiedienst of neem contact op voor de situatie ter plaatse."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Industrie | FerroWorks",
+        "seoDescription": "RVS-, aluminium- en staalmaatwerk voor industriële toepassingen. Van tekening tot productie en montage."
+    },
+    {
+        "path": "/sectoren/scheepsbouw",
+        "title": "Scheepsbouw",
+        "intro": "FerroWorks maakt aluminium en RVS onderdelen op maat voor jacht- en scheepsbouw. We bespreken de tekening, de toepassing aan boord en de gewenste afwerking voordat de productie begint.",
+        "image": "/blog-images/aluminium-maatwerk-jachtbouw.webp",
+        "makes": [
+            "Aluminium decking",
+            "Railingwerk",
+            "Storage-uitrusting"
+        ],
+        "projects": [],
+        "faqs": [
+            {
+                "q": "Werken jullie met aluminium?",
+                "a": "Ja, neem contact op met de specificaties zodat we de toepassing kunnen beoordelen."
+            },
+            {
+                "q": "Is maatwerk mogelijk?",
+                "a": "We stemmen afmetingen, materiaal en afwerking af op het project."
+            },
+            {
+                "q": "Hoe vraag ik een offerte aan?",
+                "a": "Stuur een tekening of omschrijving via de contactpagina."
+            }
+        ],
+        "status": "Gepubliceerd",
+        "seoTitle": "Scheepsbouw | FerroWorks",
+        "seoDescription": "Aluminium en RVS maatwerk voor jacht- en scheepsbouw. Onderdelen op maat van tekening tot afwerking."
+    }
+],
+
   sectoren: [
     {
       id: "bouw",
       nr: "01",
-      naam: "Bouw & Utiliteit",
+      naam: "Utiliteit en woningbouw",
       tagline: "Staalconstructies, hekwerken en prefab balkons voor de bouwsector",
       description: "Staalconstructies, standaard hekwerken en prefab balkons voor bouw- en utiliteitsprojecten.",
       intro: "In de bouw- en utiliteitssector levert FerroWorks staalconstructies die voldoen aan de strengste normen. Van draagframes tot prefab balkons — alles CE-gecertificeerd conform EN-1090.",
-      items: "Staalconstructies en draagframes\nStandaard hekwerken\nPrefab balkons en bordessen\nTrappen, leuningen en vluchttrapstructuren\nGevelelementen en kozijnstaal\nCE-gecertificeerd conform EN-1090",
+      items: "Staalconstructies en draagframes\nStandaard hekwerken\nPrefab balkons en bordessen\nTrappen, leuningen en vluchttrapstructuren\nGevelelementen en kozijnstaal\nCE-gecertificeerd conform EN-1090\nDesign trappen in staal en RVS\nBalustrades en leuningwerken\nSierwerk, poorten en toegangspartijen",
       image: null,
     },
     {
@@ -473,19 +676,9 @@ export const DEFAULT_CMS = {
       image: null,
     },
     {
-      id: "architectuur",
-      nr: "03",
-      naam: "Architectuur & Design",
-      tagline: "Design trappen, sierwerk en exterieur maatwerk voor architecten",
-      description: "Design trappen en interieur- en exterieur maatwerk voor architectuur- en designprojecten.",
-      intro: "Architecten en designers kiezen FerroWorks voor maatwerk metaalwerk dat esthetiek en vakmanschap combineert. Van design trappen tot unieke gevelpanelen.",
-      items: "Design trappen in staal en RVS\nInterieur- en exterieur maatwerk\nBalustrades en leuningwerken\nSierwerk, poorten en toegangspartijen\nGevelpanelen en bekleding\nCoating en poedercoating in elke RAL-kleur",
-      image: null,
-    },
-    {
       id: "maritiem",
       nr: "04",
-      naam: "Maritiem",
+      naam: "Scheepsbouw",
       tagline: "Jachtbouw, offshore constructies en maritieme coating",
       description: "Maatwerk staal- en aluminium constructies voor jachtbouw en maritieme toepassingen.",
       intro: "Maritieme omstandigheden vereisen het beste materiaal en de beste coating. FerroWorks levert voor jachtbouw, offshore en havenÂ­infrastructuur.",
@@ -496,6 +689,7 @@ export const DEFAULT_CMS = {
 
   /* â”€â”€ BLOG POSTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   blog: [
+    ...PDF_BLOGS,
     {
       id: 1,
       title:    "Waarom kwaliteitscontrole bij lassen het verschil maakt",
@@ -507,7 +701,7 @@ export const DEFAULT_CMS = {
       featured: true,
       excerpt:  "In de metaalbewerking is lassen een van de meest kritische processen. Een kleine fout in de las kan grote gevolgen hebben voor de veiligheid en levensduur van een constructie. Ontdek hoe FerroWorks kwaliteitscontrole inzet als standaard — niet als uitzondering.",
       body:     "Kwaliteitscontrole bij lassen begint niet bij de eindcontrole, maar bij elk stap in het proces. Van de keuze van het lassmateriaal tot de voorbereiding van het basismateriaal.\n\nBij FerroWorks werken we uitsluitend met gecertificeerde lassers die voldoen aan de EN-1090 norm. Iedere las wordt visueel gecontroleerd en — waar vereist — getest met NDO-methoden.\n\nEen kleine afwijking in een las kan grote gevolgen hebben bij belasting. Daarom hanteren we strenge procedures en documentatie bij elk project.",
-      image:    null,
+      image:    "/blog-images/kwaliteitscontrole-lassen.webp",
     },
     {
       id: 2,
@@ -520,7 +714,7 @@ export const DEFAULT_CMS = {
       featured: false,
       excerpt:  "Offshore staalwerk staat bloot aan extreme omstandigheden: zout water, hoge druk en constante mechanische belasting. Wij leggen uit welke materialen en coatings wij inzetten voor duurzame offshore constructies.",
       body:     "Offshore staalconstructies worden blootgesteld aan een van de meest agressieve omgevingen denkbaar: zout zeewater, hoge windbelasting en constante mechanische stress.\n\nFerroWorks levert offshore constructies conform NORSOK en ISO 12944 klasse C5-M. We gebruiken uitsluitend gecertificeerde materialen en coatingsystemen die bestand zijn tegen de zwaarste maritieme omstandigheden.\n\nVanaf de engineeringfase houden we rekening met corrosieprotectie, onderhoudsintervallen en toegankelijkheid op locatie.",
-      image:    null,
+      image:    "/blog-images/staalconstructies-offshore.webp",
     },
     {
       id: 3,
@@ -533,7 +727,7 @@ export const DEFAULT_CMS = {
       featured: false,
       excerpt:  "De keuze tussen natlak en poedercoating heeft invloed op zowel de uitstraling als de beschermingsgraad van een staalconstructie. We zetten de voor- en nadelen van beide methoden op een rij.",
       body:     "Natlak en poedercoating zijn beide uitstekende afwerkingsmethoden voor staal, maar ze hebben elk hun eigen toepassingsgebied.\n\nNatlak is ideaal voor grote constructies die niet in een oven passen, voor meerlaagse coatingsystemen en voor toepassingen in agressieve omgevingen. Poedercoating is duurzamer, milieuvriendelijker en geeft een uniforme afwerking — perfect voor seriematige productie.\n\nBij FerroWorks adviseren we altijd de meest geschikte methode op basis van uw specifieke situatie.",
-      image:    null,
+      image:    "/blog-images/natlak-vs-poedercoating.webp",
     },
     {
       id: 4,
@@ -546,7 +740,7 @@ export const DEFAULT_CMS = {
       featured: false,
       excerpt:  "Sinds de invoering van de EN-1090 norm is een lascertificaat voor veel staalconstructies verplicht. Maar wat houdt dat precies in, en wanneer is het van toepassing? FerroWorks legt het u helder uit.",
       body:     "De EN-1090 norm is de Europese standaard voor de fabricage van staal- en aluminiumconstructies. Constructies die vallen onder de CE-markeringsplicht moeten door een gecertificeerde fabrikant worden geproduceerd.\n\nFerroWorks is gecertificeerd conform EN-1090-2 voor uitvoeringsklasse EXC2. Dit betekent dat onze constructies voldoen aan de strengste Europese eisen voor dragende staalconstructies.\n\nVraagt u zich af of uw project EN-1090 certificering vereist? Neem contact op — wij adviseren u graag.",
-      image:    null,
+      image:    "/blog-images/en-1090-certificering.webp",
     },
     {
       id: 5,
@@ -559,7 +753,7 @@ export const DEFAULT_CMS = {
       featured: false,
       excerpt:  "Hoe gaat een metaalproject van CAD-tekening naar afgewerkt product? We nemen u stap voor stap mee door het productieproces van FerroWorks: van intake en engineering tot productie, afwerking en montage.",
       body:     "Elk FerroWorks project doorloopt dezelfde stappen: intake, engineering, productie, coating en montage. Door alles in eigen beheer te doen, houden we grip op kwaliteit en planning in elke fase.\n\nNa de intake en goedkeuring van tekeningen gaat het product de werkplaats in. Onze CNC-machines zorgen voor nauwkeurige zaag- en freeswerk. Daarna volgt het lassen, stralen en coaten.\n\nHet eindproduct wordt gecontroleerd, opgeslagen en door onze montageploeg op locatie geplaatst.",
-      image:    null,
+      image:    "/blog-images/productieproces-ferroworks.webp",
     },
     {
       id: 6,
@@ -572,12 +766,17 @@ export const DEFAULT_CMS = {
       featured: false,
       excerpt:  "Bij industrieel staalmaatwerk gaat het soms mis — niet door slechte intenties, maar door gebrek aan kennis of slechte communicatie. We bespreken vijf veelgemaakte fouten en hoe u ze kunt voorkomen.",
       body:     "Fout 1: te laat betrekken van de fabrikant. Wacht niet tot de tekening klaar is — betrek FerroWorks al vroeg in het ontwerpproces voor advies over maakbaarheid.\n\nFout 2: onvoldoende toleranties specificeren. Staal heeft toleranties. Zorg dat uw tekening haalbare toleranties vermeldt voor de gekozen productietechniek.\n\nFout 3: coating vergeten in het ontwerp. Denk al in het ontwerp na over coating: toegankelijkheid, dikte en methode bepalen mede de constructie.\n\nFout 4: geen rekening houden met montage. Een constructie die in de werkplaats perfect is, maar op locatie moeilijk te plaatsen is, kost tijd en geld.\n\nFout 5: geen duidelijke documentatie. Goede tekeningen en specificaties zijn de basis voor een succesvol project. Investeer in duidelijkheid.",
-      image:    null,
+      image:    "/blog-images/maatwerk-staal-industrie.webp",
     },
+
+    {"id": "balkon-vervangen-of-uitbreiden", "slug": "balkon-vervangen-of-uitbreiden", "title": "Balkon vervangen of uitbreiden", "category": "Balkons", "date": "2026-12-19", "readTime": "3 min", "status": "Gepubliceerd", "featured": false, "excerpt": "Een bestaand balkon vervangen of uitbreiden vraagt om een goede beoordeling van de gevel, de draagconstructie en het gebruik.", "body": "<p>Wie een balkon wil vervangen of uitbreiden, begint met de bestaande situatie. Hoe is het balkon bevestigd, wat kan de gevel dragen en welke ruimte is er voor montage? Met foto?s, afmetingen en beschikbare bouwtekeningen kan een metaalbedrijf de mogelijkheden gericht bespreken.</p><p>Een uitbreiding kan een nieuwe stalen draagconstructie vragen. Ook het hekwerk, de vloer en de afwatering horen bij de uitwerking. Door die onderdelen tegelijk te bekijken, sluiten ze bij de montage op elkaar aan.</p><p>Bij een woning in Zoeterwoude-Dorp maakte FerroWorks een balkonconstructie op maat. Dat project laat zien hoe engineering, productie en montage samenkomen. De juiste oplossing blijft afhankelijk van de situatie ter plaatse.</p><p>Bekijk ook <a href=\"/diensten/balkons\">balkons op maat</a> en het project <a href=\"/projecten/stalen-balkonconstructie-zoeterwoude-dorp\">Stalen balkonconstructie Zoeterwoude-Dorp</a>.</p>", "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg", "author": "FerroWorks", "seoTitle": "Balkon vervangen of uitbreiden | FerroWorks", "seoDescription": "Een bestaand balkon vervangen of uitbreiden vraagt om een goede beoordeling van de gevel, de draagconstructie en het gebruik."},
+    {"id": "balkon-ophangen-uitkragen-of-op-kolommen", "slug": "balkon-ophangen-uitkragen-of-op-kolommen", "title": "Balkon ophangen, uitkragen of op kolommen", "category": "Balkons", "date": "2026-12-19", "readTime": "3 min", "status": "Gepubliceerd", "featured": false, "excerpt": "Drie manieren om een balkon te ondersteunen, met verschillende gevolgen voor gevel, fundering en montage.", "body": "<p>Bij een nieuw balkon bepaalt de ondersteuning veel van het ontwerp. Een opgehangen balkon draagt via bevestigingen aan het gebouw. Een uitkragend balkon steekt vanuit de constructie naar buiten. Een balkon op kolommen brengt de belasting via staanders naar beneden.</p><p>Welke variant past, hangt af van de bestaande draagstructuur, de beschikbare ruimte, de ondergrond en het gewenste uiterlijk. De aansluiting aan het gebouw moet voor elk project apart worden beoordeeld. Een tekening en een inspectie op locatie helpen om de mogelijkheden te vergelijken.</p><p>Ook het hekwerk, de loopruimte en de bereikbaarheid voor montage spelen mee. Laat deze keuzes vroeg in het ontwerp samen beoordelen, zodat de stalen constructie en de rest van het balkon op elkaar aansluiten.</p><p>Bekijk ook <a href=\"/diensten/balkons\">balkons op maat</a> en het project <a href=\"/projecten/stalen-balkonconstructie-zoeterwoude-dorp\">Stalen balkonconstructie Zoeterwoude-Dorp</a>.</p>", "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg", "author": "FerroWorks", "seoTitle": "Balkon ophangen, uitkragen of op kolommen | FerroWorks", "seoDescription": "Drie manieren om een balkon te ondersteunen, met verschillende gevolgen voor gevel, fundering en montage."},
+    {"id": "stalen-balustrades-voor-appartementen", "slug": "stalen-balustrades-voor-appartementen", "title": "Stalen balustrades voor appartementen", "category": "Hekwerken", "date": "2026-12-19", "readTime": "3 min", "status": "Gepubliceerd", "featured": false, "excerpt": "Een balustrade voor een appartement vraagt om maatwerk in bevestiging, afwerking en uitstraling.", "body": "<p>Bij appartementen moet een balustrade aansluiten op de bestaande gevel en balkonconstructie. Bij vervanging is het zinvol eerst de huidige bevestigingspunten en de staat van de ondergrond te bekijken.</p><p>Het ontwerp bepaalt de uitstraling, maar ook de maakbaarheid en montage. Denk aan de verdeling van de spijlen, de positie van de leuning en de gekozen afwerking. Bij meerdere appartementen helpt ??n duidelijk maatplan om de onderdelen consistent te produceren.</p><p>Voor een renovatie in Amsterdam Oud-West leverde en monteerde FerroWorks stalen balkonhekwerken. Het project toont hoe nieuw hekwerk op een bestaande gevel kan worden afgestemd.</p><p>Bekijk ook <a href=\"/diensten/hekwerken\">hekwerken op maat</a> en het project <a href=\"/projecten/balkonhekwerk-amsterdam-oud-west\">Balkonhekwerk Amsterdam Oud-West | Balkonrenovatie</a>.</p>", "image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg", "author": "FerroWorks", "seoTitle": "Stalen balustrades voor appartementen | FerroWorks", "seoDescription": "Een balustrade voor een appartement vraagt om maatwerk in bevestiging, afwerking en uitstraling."},
   ],
 
   /* â”€â”€ CONTACT PAGE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   blogPosts: [],
+
 
   contact: {
     hero: {
@@ -595,7 +794,8 @@ export const DEFAULT_CMS = {
     { key: "home", name: "Homepage", path: "/", metaTitle: "FerroWorks | Metaalbewerking Boskoop & Constructies", metaDescription: "FerroWorks is een metaalbewerkingsbedrijf in Boskoop voor staal, RVS en aluminium. Wij leveren engineering, constructies, productie, coating en montage.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
     { key: "about", name: "Over Ons", path: "/over-ons", metaTitle: "Over FerroWorks | Metaalbedrijf in Boskoop", metaDescription: "Leer FerroWorks kennen: een praktisch metaalbedrijf in Boskoop voor engineering, productie, coating en montage van staal, RVS en aluminium.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
     { key: "services", name: "Diensten", path: "/diensten", metaTitle: "Metaalbewerking Diensten | Engineering, Lassen, Coating & Montage", metaDescription: "Bekijk FerroWorks diensten: engineering, productie, gecertificeerd lassen, coating, montage op locatie, reparatie en onderhoud.", heroTitle: "ONZE DIENSTEN", heroSubtitle: "Van ontwerp en engineering tot productie, coating en montage — FerroWorks ontzorgt u volledig in metaalmaatwerk van A tot Z.", heroImage: "", body: "", isIndexed: true },
-    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem", metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.", heroTitle: "SECTOREN", heroSubtitle: "FerroWorks levert metaalconstructies en maatwerk voor diverse sectoren.", heroImage: "", body: "", isIndexed: true },
+    { key: "quality", name: "Kwaliteit", path: "/kwaliteit", metaTitle: "Kwaliteit en certificering | FerroWorks", metaDescription: "Lees hoe FerroWorks kwaliteit vastlegt bij metaalmaatwerk en welke documenten beschikbaar zijn.", heroTitle: "KWALITEIT", heroSubtitle: "Zorgvuldig werk van tekening tot oplevering.", heroImage: "", body: "", certificateEn1090: "", certificateVca: "", exampleDossier: "", isIndexed: true },
+    { key: "sectors", name: "Sectoren", path: "/sectoren", metaTitle: "Metaalmaatwerk voor Bouw, Industrie & Scheepsbouw", metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor utiliteit, woningbouw, industrie en scheepsbouw.", heroTitle: "SECTOREN", heroSubtitle: "FerroWorks levert metaalconstructies en maatwerk voor diverse sectoren.", heroImage: "", body: "", isIndexed: true },
     { key: "projects", name: "Projecten", path: "/projecten", metaTitle: "Projecten | FerroWorks Metaalbewerking", metaDescription: "Bekijk FerroWorks projecten in staal, RVS en aluminium: industriële constructies, tankbouw, piping, coating en montage.", heroTitle: "PROJECTEN", heroSubtitle: "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.", heroImage: "", body: "", isIndexed: true },
     { key: "blog", name: "Blog", path: "/blog", metaTitle: "Kennis over Staalconstructies, Lassen & Coating | FerroWorks", metaDescription: "Lees technische artikelen over lassen, EN-1090, offshore staalconstructies, coating, productieprocessen en industrieel maatwerk.", heroTitle: "", heroSubtitle: "", heroImage: "", body: "", isIndexed: true },
     { key: "contactPage", name: "Contact", path: "/contact", metaTitle: "Contact FerroWorks | Offerte voor Metaalmaatwerk", metaDescription: "Neem contact op met FerroWorks in Boskoop voor advies, offerte of technische afstemming over staal, RVS en aluminium maatwerk.", heroTitle: "NEEM CONTACT OP", heroSubtitle: "Stuur uw tekening op of stel uw vraag. Wij reageren binnen 24 uur.", heroImage: "", body: "", isIndexed: true },
@@ -620,7 +820,7 @@ export const DEFAULT_CMS = {
       { path: "/", focusKeyword: "metaalbewerking Boskoop", metaTitle: "Metaalbewerking Boskoop | FerroWorks", metaDescription: "Metaalbewerking Boskoop voor staal, RVS en aluminium. FerroWorks levert engineering, productie, coating en montage voor lokale bedrijven.", ogTitle: "Metaalbewerking Boskoop | FerroWorks", ogDescription: "Engineering, productie, coating en montage voor staal, RVS en aluminium in Boskoop en omgeving.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "1.0" },
       { path: "/over-ons", focusKeyword: "metaalbedrijf Boskoop", metaTitle: "Metaalbedrijf Boskoop | FerroWorks", metaDescription: "Metaalbedrijf Boskoop met korte lijnen, eigen productie en gecertificeerde lassers voor staal, RVS en aluminium projecten in Nederland.", ogTitle: "Metaalbedrijf Boskoop | FerroWorks", ogDescription: "Maak kennis met FerroWorks, lokaal metaalbedrijf voor maatwerk constructies in Boskoop.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "AboutPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
       { path: "/diensten", focusKeyword: "metaalbewerking diensten", metaTitle: "Metaalbewerking diensten | FerroWorks", metaDescription: "Metaalbewerking diensten voor engineering, lassen, coating, montage en onderhoud. FerroWorks helpt bedrijven in Nederland van tekening tot oplevering.", ogTitle: "Metaalbewerking diensten | FerroWorks", ogDescription: "Van engineering tot montage: metaalbewerking diensten voor Nederlandse bedrijven.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "Service", sitemapChangefreq: "weekly", sitemapPriority: "0.9" },
-      { path: "/sectoren", focusKeyword: "staalconstructies Nederland", metaTitle: "Staalconstructies Nederland | FerroWorks", metaDescription: "Staalconstructies Nederland voor bouw, industrie, architectuur en maritieme projecten. FerroWorks levert maatwerk in staal, RVS en aluminium.", ogTitle: "Staalconstructies Nederland | FerroWorks", ogDescription: "Maatwerk staalconstructies voor bouw, industrie, architectuur en maritieme projecten.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
+      { path: "/sectoren", focusKeyword: "staalconstructies Nederland", metaTitle: "Staalconstructies Nederland | FerroWorks", metaDescription: "Staalconstructies Nederland voor bouw, industrie en scheepsbouw. FerroWorks levert maatwerk in staal, RVS en aluminium.", ogTitle: "Staalconstructies Nederland | FerroWorks", ogDescription: "Maatwerk staalconstructies voor bouw, industrie en scheepsbouw.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },
       { path: "/projecten", focusKeyword: "metaalbewerking projecten", metaTitle: "Metaalbewerking projecten | FerroWorks", metaDescription: "Metaalbewerking projecten van FerroWorks: staalconstructies, piping, tankbouw en maatwerk montage voor bedrijven in Nederland.", ogTitle: "Metaalbewerking projecten | FerroWorks", ogDescription: "Bekijk gerealiseerde staal, RVS en aluminium projecten.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "monthly", sitemapPriority: "0.7" },
       { path: "/blog", focusKeyword: "metaalconstructie kennis", metaTitle: "Metaalconstructie kennis | FerroWorks", metaDescription: "Metaalconstructie kennis over lassen, coating, EN-1090 en productie. Praktische inzichten voor Nederlandse bedrijven met staalprojecten.", ogTitle: "Metaalconstructie kennis | FerroWorks", ogDescription: "Praktische kennis over metaalconstructies, lassen, coating en EN-1090.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "WebPage", sitemapChangefreq: "weekly", sitemapPriority: "0.7" },
       { path: "/contact", focusKeyword: "offerte metaalbewerking", metaTitle: "Offerte metaalbewerking | FerroWorks", metaDescription: "Offerte metaalbewerking nodig in Nederland? Stuur uw tekening naar FerroWorks voor advies, planning en maatwerk in staal, RVS of aluminium.", ogTitle: "Offerte metaalbewerking | FerroWorks", ogDescription: "Vraag een offerte aan voor metaalbewerking, staalconstructies en montage in Nederland.", ogImage: "/whitelogo.png", robotsIndex: true, robotsFollow: true, schemaType: "ContactPage", sitemapChangefreq: "weekly", sitemapPriority: "0.8" },

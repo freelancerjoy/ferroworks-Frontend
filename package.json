@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "node scripts/dev-with-backend.js",
     "dev:vite": "vite --configLoader native",
-    "build": "vite build --configLoader native && node scripts/prerender.js",
+    "build": "vite build --configLoader native && vite build --configLoader native --ssr src/entry-server.jsx --outDir dist-server && node scripts/prerender.js",
     "build:ssr": "vite build --configLoader native --ssr src/entry-server.jsx --outDir dist-server",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:test": "node scripts/preview-static.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.2",

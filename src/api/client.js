@@ -1,7 +1,4 @@
-const configuredApiBase = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
-const API_BASE = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.location.port === "4000"
-  ? ""
-  : configuredApiBase;
+import { API_BASE } from "./base";
 
 function apiUrl(path) {
   if (!API_BASE) return path;
@@ -12,18 +9,26 @@ function apiUrl(path) {
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(apiUrl(path), {
+  const viaCpanel = typeof window !== "undefined"
+    && ["ferro.works", "www.ferro.works", "ferroworks.nl", "www.ferroworks.nl"].includes(window.location.hostname)
+    && /^\/api\/(auth|admin)\//.test(path);
+  const url = viaCpanel ? "/cms-api.php?route=" + encodeURIComponent(path) : apiUrl(path);
+  const response = await fetch(url, {
+    ...options,
     credentials: "include",
     headers: {
       ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(viaCpanel ? { "X-CMS-Request": "1" } : {}),
       ...(options.headers || {}),
     },
-    ...options,
   });
 
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.ok) {
-    throw new Error(payload?.error?.message || "Request failed.");
+    if (response.status === 401 && path.startsWith("/api/admin/")) {
+      throw new Error("Je sessie is verlopen. Log opnieuw in en probeer het nogmaals.");
+    }
+    throw new Error(payload?.error?.message || `Request failed (HTTP ${response.status}).`);
   }
 
   return payload.data;

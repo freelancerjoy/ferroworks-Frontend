@@ -8,7 +8,9 @@ import { useCms } from '../cms/CmsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { sanitizeRichText } from '../components/RichTextContent'
 import { bindReference } from './bindContent'
+import { WhoWeAre, ActiveIn, HowWeWork } from './DesignPage'
 import './exact-reference.css'
+import './redesign.css'
 
 const elements = node => node.children.filter(child => typeof child !== 'string')
 const nodeText = node => typeof node === 'string' ? node : node.children.map(nodeText).join(' ')
@@ -91,6 +93,10 @@ export function ReferenceNode({node,form,footer=false,onAction}) {
   if(to.startsWith('/')){delete props.href;return <Link {...props} to={localizePath(to)}>{content}</Link>}
   props.href=to
  }
+ if(node.mediaURL && tag==='div' && (attrs.class || '').split(' ').includes('ph')) {
+  props.style={...props.style,position:'relative',overflow:'hidden'}
+  return createElement(tag,props,<img key="photo" src={node.mediaURL} alt={node.mediaAlt || ''} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}/>,...content)
+ }
  if(['input','br','hr','img','wbr'].includes(tag))return createElement(tag,props)
  if(node.richContent != null)return createElement(tag,{...props,dangerouslySetInnerHTML:{__html:sanitizeRichText(node.richContent)}})
  return createElement(tag,props,...content)
@@ -108,16 +114,27 @@ function pageFromPath(path) {
 export function ReferenceLayout() {
  const {cms}=useCms()
  const {pathname}=useLocation();const page=pageFromPath(pathname);const source=bindReference(page,cms,{slug:pathname.split('/').pop()});const nodes=elements(source)
- const isContentDetail=/\/(diensten|services|blog)\/[^/]+$/.test(pathname)
+ const isContentDetail=/\/(diensten|services|blog|sectoren)\/[^/]+$/.test(pathname)
  const sharedCta=isContentDetail?elements(bindReference('over-ons',cms)).find(n=>n.section==='CONTACT'):null
  return <div className="fw-reference" style={toStyle(source.attrs.style)}><style>{styles[page]}</style><ReferenceNode node={nodes.find(n=>n.tag==='header')}/><main key={pathname}><Outlet/>{sharedCta&&<ReferenceNode node={sharedCta}/>}</main><ReferenceNode node={nodes.find(n=>n.tag==='footer')}/></div>
 }
 export default function ExactReferencePage({page='home'}) {
+ const {language}=useLanguage()
  const {cms}=useCms();const {slug}=useParams();const [search,setSearch]=useSearchParams();const [slide,setSlide]=useState(0)
- const source=bindReference(page,cms,{slug,category:search.get('category') || 'Alles',slide})
+ const source=bindReference(page,cms,{slug,category:search.get('category') || 'Alles',slide,language})
  const onAction=action=>{
   if(action.type==='slide'&&action.count)setSlide(current=>(current+action.value+action.count)%action.count)
   if(action.type==='filter'){setSlide(0);const next=new URLSearchParams(search);if(action.value==='Alles')next.delete('category');else next.set('category',action.value);setSearch(next,{replace:true})}
  }
- return elements(source).filter(n=>n.tag!=='header'&&n.tag!=='footer').map((node,i)=><ReferenceNode key={i} node={node} onAction={onAction}/>)
+ const sections=elements(source).filter(n=>n.tag!=='header'&&n.tag!=='footer')
+ if(page==='home') {
+  const named=name=>sections.find(node=>node.section===name)
+  return <><ReferenceNode node={named('HERO')} onAction={onAction}/><div className="fw-redesign"><WhoWeAre/><ActiveIn/></div><ReferenceNode node={named('UITGELICHT PROJECT')} onAction={onAction}/><div className="fw-redesign"><HowWeWork/></div>{['OPDRACHTGEVERS','FAQ','CONTACT'].map(name=><ReferenceNode key={name} node={named(name)} onAction={onAction}/>)}</>
+ }
+ if(page==='diensten') return sections.map((node,i) => i === 3 ? <div className="fw-redesign" key="actief-in"><ActiveIn/></div> : <ReferenceNode key={i} node={node} onAction={onAction}/> )
+ if(page==='project-voorbeeld') {
+  const product=(cms.productPages || []).find(item => item.status === 'Gepubliceerd' && item.image && (item.projects || []).includes(slug))
+  return sections.flatMap((node,i) => node.section === 'CONTACT' && product ? [<div key="product-link" className="reference-product-link"><Link to={product.path}>Bekijk {product.title.toLowerCase()} →</Link></div>,<ReferenceNode key={i} node={node} onAction={onAction}/>] : [<ReferenceNode key={i} node={node} onAction={onAction}/>])
+ }
+ return sections.map((node,i)=><ReferenceNode key={i} node={node} onAction={onAction}/>)
 }

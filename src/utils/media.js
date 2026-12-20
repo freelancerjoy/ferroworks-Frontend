@@ -1,4 +1,5 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+import { API_BASE } from "../api/base";
+
 
 function apiOrigin() {
   return API_BASE.endsWith("/api") ? API_BASE.slice(0, -4) : API_BASE;

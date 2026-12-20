@@ -4,6 +4,7 @@ import { CmsProvider } from './cms/CmsContext'
 import { useCms } from './cms/CmsContext'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { DesignSupplement } from './redesign/DesignPage'
+import ProductPage from './redesign/ProductPage'
 import DesignPage, { ReferenceLayout as DesignLayout } from './redesign/ExactReferencePage'
 
 import ContentDetail from './redesign/ContentDetail'
@@ -185,12 +186,18 @@ function AppContent() {
         <Route path="/over-ons" element={<DesignPage page="over-ons" />} />
         <Route path="/en/about" element={<DesignPage page="over-ons" />} />
         <Route path="/diensten" element={<DesignPage page="diensten" />} />
+        <Route path="/diensten/balkons" element={<ProductPage />} />
+        <Route path="/diensten/trappen" element={<ProductPage />} />
+        <Route path="/diensten/hekwerken" element={<ProductPage />} />
+        <Route path="/diensten/staalconstructies" element={<ProductPage />} />
         <Route path="/diensten/:slug" element={<ContentDetail type="service" />} />
         <Route path="/en/services" element={<DesignPage page="diensten" />} />
         <Route path="/en/services/:slug" element={<ContentDetail type="service" />} />
         <Route path="/kwaliteit" element={<DesignPage page="kwaliteit" />} />
         <Route path="/en/quality" element={<DesignPage page="kwaliteit" />} />
         <Route path="/sectoren" element={<DesignSupplement sectors />} />
+        <Route path="/sectoren/industrie" element={<ProductPage />} />
+        <Route path="/sectoren/scheepsbouw" element={<ProductPage />} />
         <Route path="/en/sectors" element={<DesignSupplement sectors />} />
         <Route path="/projecten" element={<DesignPage page="projecten" />} />
         <Route path="/projecten/:slug" element={<DesignPage page="project-voorbeeld" />} />

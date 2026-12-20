@@ -4,10 +4,13 @@
 # ====================================================================
 
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  RewriteRule ^diensten/coating/?$ /diensten [R=301,L,NC]
 
   # 1. Reverse-Proxy & TransIP SSL Safe HTTPS Redirect
   # TransIP uses Nginx proxy in front of Apache.
@@ -16,14 +19,18 @@ DirectoryIndex index.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2. Existing Files and Directories Pass Directly Through
-  # This serves /assets/*, images, robots.txt, and SSG folders like /over-ons/
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Serve generated pages at their canonical URLs, without a trailing-slash redirect.
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.+?)/?$ $1/index.html [L]
+
+  # Static files and the admin application.
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
-  # 3. SPA Fallback: All other routes route to /index.html
-  RewriteRule ^ index.html [L]
+  RewriteRule ^admin(?:/.*)?$ /index.html [L]
+
+  # Unknown public URLs return a real 404 response.
+  RewriteRule ^ - [R=404,L]
 </IfModule>
 
 # Prevent directory indexing

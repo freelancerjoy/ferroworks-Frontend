@@ -133,6 +133,15 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
   let image = "";
   let schemaType = "WebPage";
   let ogType = "website";
+  const productPage = (cms.productPages || []).find((item) => item.path === canonicalPath);
+  if (productPage) return {
+    title: productPage.seoTitle || `${productPage.title} | ${site.naam || "FerroWorks"}`,
+    description: productPage.seoDescription || productPage.intro || "",
+    image: productPage.image || "",
+    schemaType: canonicalPath.startsWith("/diensten/") ? "Service" : "WebPage",
+    ogType: "website",
+    indexed: productPage.status === "Gepubliceerd" && Boolean(productPage.image),
+  };
 
   if (canonicalPath === "/over-ons") {
     title = pageConfig?.metaTitle || `Over Ons | ${site.naam || "FerroWorks"}`;
@@ -171,7 +180,7 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
     title = pageConfig?.metaTitle || `Blog | ${site.naam || "FerroWorks"}`;
   } else if (canonicalPath.startsWith("/blog/")) {
     const slug = canonicalPath.split("/").pop();
-    const post = (cms.blogPosts || []).find((item) => item.slug === slug || String(item.id) === slug);
+    const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
     title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
     description = post?.seoDescription || post?.excerpt || description;
     image = post?.image || "";
@@ -214,6 +223,7 @@ export default function RouteSeo() {
     const socialDescription = override.ogDescription || description;
     const organizationName = global.organizationName || site.naam || "FerroWorks";
     const structuredData = [];
+    const blogPost = canonicalPath.startsWith('/blog/') ? (cms.blog || []).find((item) => item.slug === canonicalPath.split('/').pop()) : null;
 
     const dutchAreas = [
       "Boskoop",
@@ -320,9 +330,21 @@ export default function RouteSeo() {
         areaServed: schemaType === "Service" ? dutchAreas : undefined,
         provider: schemaType === "Service" ? { "@type": "LocalBusiness", name: organizationName, url: siteUrl } : undefined,
         publisher: schemaType === "Article" ? { "@type": "Organization", name: organizationName } : undefined,
+        author: schemaType === "Article" ? { "@type": "Person", name: blogPost?.author || "Michel Bedijn" } : undefined,
+        datePublished: schemaType === "Article" ? blogPost?.publishedAt || blogPost?.date : undefined,
       };
       structuredData.push(pageSchema);
     }
+
+    if (blogPost?.faq?.length) structuredData.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: blogPost.faq.map((entry) => ({
+        "@type": "Question",
+        name: entry.q,
+        acceptedAnswer: { "@type": "Answer", text: entry.a },
+      })),
+    });
 
     if (path !== "/") {
       structuredData.push({

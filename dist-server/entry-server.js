@@ -1,785 +1,101 @@
-import { C as getActiveLocales, D as localizePath, E as getLocaleFromPathname, O as normalizePathname, S as api, T as getCanonicalPathname, _ as useCms, a as ExactReferencePage, b as LanguageProvider, c as ferroworks_logo_default, d as about_us1_default, g as CmsProvider, h as templates_default, i as getFontOption, l as PROJECT_IMAGES, m as stripHtml, n as AuthProvider, o as ReferenceLayout, p as RichTextContent, r as DEFAULT_THEME_SETTINGS, s as michel_default, u as about_us2_default, v as resolveMediaUrl, w as isLocalizationEnabled, x as useLanguage, y as DEFAULT_CMS } from "./assets/admin-NJ1rNQq5.js";
-import { Suspense, createElement, lazy, useEffect, useState } from "react";
+import { S as normalizePathname, _ as getActiveLocales, a as ContentDetail, b as getLocaleFromPathname, c as ProductArticle, d as stripHtml, f as CmsProvider, g as useLanguage, h as LanguageProvider, i as getFontOption, l as DesignSupplement, m as resolveMediaUrl, n as AuthProvider, o as ExactReferencePage, p as useCms, r as DEFAULT_THEME_SETTINGS, s as ReferenceLayout, u as ferroworks_logo_default, v as isLocalizationEnabled, x as localizePath, y as getCanonicalPathname } from "./assets/admin-zDxiFoOf.js";
+import { Suspense, createElement, lazy, useEffect } from "react";
 import { renderToString } from "react-dom/server";
-import { BrowserRouter, Link, Navigate, Route, Routes, StaticRouter, useLocation, useParams } from "react-router-dom";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-//#region src/assets/about/about-us3.jpeg
-var about_us3_default = "/assets/about-us3-De6QPg3_.jpeg";
-//#endregion
-//#region src/redesign/DesignPage.jsx
-var text = (n) => typeof n === "string" ? n : (n?.children || []).map(text).join(" ");
-var children = (n) => (n?.children || []).filter((c) => typeof c !== "string");
-var attrs = {
-	class: "className",
-	for: "htmlFor",
-	tabindex: "tabIndex",
-	colspan: "colSpan",
-	rowspan: "rowSpan",
-	autocomplete: "autoComplete",
-	viewbox: "viewBox",
-	"stroke-width": "strokeWidth",
-	"stroke-linecap": "strokeLinecap",
-	"stroke-linejoin": "strokeLinejoin"
-};
-function styleObject(css = "") {
-	return Object.fromEntries(css.split(";").filter((x) => x.includes(":")).map((x) => {
-		const i = x.indexOf(":");
-		return [x.slice(0, i).trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()), x.slice(i + 1).trim()];
-	}));
-}
-var routeNames = [
-	["over ons", "/over-ons"],
-	["diensten", "/diensten"],
-	["projecten", "/projecten"],
-	["kwaliteit", "/kwaliteit"],
-	["blog", "/blog"],
-	["contact", "/contact"],
-	["privacy", "/privacy-policy"],
-	["voorwaarden", "/algemene-voorwaarden"]
-];
-function destination(label, href) {
-	const s = label.toLowerCase().trim();
-	if (s === "home" || s.includes("ferro works")) return "/";
-	if (/engineering|ontwerp/.test(s) && s.length < 70) return "/diensten/engineering";
-	if (/productie|bewerking/.test(s) && s.length < 70) return "/diensten/productie";
-	if (/montage/.test(s) && s.length < 40) return "/diensten/montage";
-	if (/reparatie|onderhoud/.test(s) && s.length < 60) return "/diensten/reparatie";
-	if (href && href !== "#" && !href.endsWith(".html")) return href;
-	if (/offerte|tekening|bespreek|bericht|vraag|bel ons|download/.test(s)) return "/contact";
-	if (/project/.test(s) && !/projecten/.test(s)) return "/projecten";
-	return routeNames.find(([name]) => s.includes(name))?.[1] || "/contact";
-}
-function Photo({ src, alt, className = "", style }) {
-	return /* @__PURE__ */ jsx("div", {
-		className: `fw-photo ${className}`,
-		style,
-		children: /* @__PURE__ */ jsx("img", {
-			src: src || "/assets/about-us1-Fdlmxb8O.jpeg",
-			alt: alt || "Metaalmaatwerk uit de werkplaats van FerroWorks",
-			loading: "lazy"
-		})
-	});
-}
-function Template({ node, page = "home", path = "0" }) {
+import { BrowserRouter, Link, Navigate, Route, Routes, StaticRouter, useLocation } from "react-router-dom";
+import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
+//#region src/redesign/ProductPage.jsx
+var published = (page) => page && ![
+	"concept",
+	"draft",
+	"offline"
+].includes(String(page.status || "").toLowerCase()) && page.image;
+function ProductPage() {
 	const { cms } = useCms();
-	const { localizePath } = useLanguage();
-	if (typeof node === "string") {
-		if (node.trim() === "06 20 87 50 37") return cms.site?.tel || node;
-		if (/^info@ferro\.works$/.test(node.trim())) return cms.site?.email || node;
-		if (/^Rijneveld/.test(node.trim())) return cms.site?.adres || node;
-		return node.replace(/\[AANVULLEN[^\]]*\]/g, "").replace(/\[DATUM\]/g, "").replace(/\[NAAM\]/g, "FerroWorks");
-	}
-	if (!node) return null;
-	const { tag, attrs: a, children: contents } = node;
-	const props = {};
-	for (const [k, v] of Object.entries(a)) props[attrs[k] || k] = k === "style" ? styleObject(v) : v === null ? true : v;
-	if (tag === "script") return null;
-	if (tag === "div" && children(node).some((c) => c.attrs?.class === "tile")) return /* @__PURE__ */ jsx(Services, { compact: true });
-	if (tag === "a" && /Download/.test(text(node))) return /* @__PURE__ */ jsx(Link, {
-		...props,
-		to: localizePath("/contact"),
-		children: text(node).replace(/Download.*$/, "Opvragen →")
-	});
-	if (tag === "h1" && page === "home" && cms.hero?.line1 && cms.hero.line1 !== DEFAULT_CMS.hero.line1) return /* @__PURE__ */ jsx("h1", {
-		...props,
-		children: cms.hero.line1
-	});
-	if (tag === "p" && page === "home" && text(node).startsWith("Van tekening tot montage.") && cms.hero?.subtitle && cms.hero.subtitle !== DEFAULT_CMS.hero.subtitle) return /* @__PURE__ */ jsx("p", {
-		...props,
-		children: cms.hero.subtitle
-	});
-	if (tag === "h1" && page !== "home") {
-		const key = {
-			"over-ons": "about",
-			diensten: "services",
-			projecten: "projects",
-			blog: "blog",
-			contact: "contactPage",
-			kwaliteit: "quality"
-		}[page];
-		const custom = (cms.pages || []).find((p) => p.key === key);
-		const original = (DEFAULT_CMS.pages || []).find((p) => p.key === key);
-		if (custom?.heroTitle && custom.heroTitle !== original?.heroTitle) return /* @__PURE__ */ jsx("h1", {
-			...props,
-			children: custom.heroTitle
-		});
-	}
-	if (tag === "header") return /* @__PURE__ */ jsx(Header, {});
-	if (tag === "footer") return /* @__PURE__ */ jsx(Footer, {});
-	if (tag === "form") return /* @__PURE__ */ jsx(ContactForm, { style: props.style });
-	if (tag === "a") {
-		let href = destination(text(node), a.href);
-		if (href.startsWith("tel:")) href = `tel:${(cms.site?.tel || "+31620875037").replace(/[^+\d]/g, "")}`;
-		if (href.startsWith("mailto:")) href = `mailto:${cms.site?.email || "info@ferro.works"}`;
-		if (href.startsWith("/")) return /* @__PURE__ */ jsx(Link, {
-			...props,
-			to: localizePath(href),
-			children: contents.map((n, i) => /* @__PURE__ */ jsx(Template, {
-				node: n,
-				page,
-				path: `${path}.${i}`
-			}, i))
-		});
-		props.href = href;
-	}
-	if (a.class?.split(" ").includes("ph")) {
-		const caption = contents.filter((n) => typeof n === "string").join(" ");
-		if (/^KAART:/i.test(caption.trim())) {
-			const address = cms.site?.adres || "Rijneveld 83A, 2771 XW Boskoop";
-			return /* @__PURE__ */ jsxs("div", {
-				className: "fw-location-map",
-				style: props.style,
-				children: [/* @__PURE__ */ jsx("iframe", {
-					title: "Locatie FerroWorks in Boskoop",
-					src: `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
-					loading: "lazy",
-					referrerPolicy: "no-referrer-when-downgrade"
-				}), /* @__PURE__ */ jsxs("a", {
-					href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
-					target: "_blank",
-					rel: "noopener noreferrer",
-					children: [address, " — Route bekijken ↗"]
-				})]
-			});
-		}
-		const isHero = tag === "section";
-		const photo = /michel/i.test(caption) ? michel_default : /richard|team|eigenaar/i.test(caption) ? about_us3_default : /detail|lasnaad|verbinding/i.test(caption) ? about_us1_default : /tekening|model/i.test(caption) ? about_us2_default : about_us1_default;
-		props.style = {
-			...props.style,
-			backgroundImage: "none",
-			backgroundColor: "#242527",
-			position: props.style?.position || "relative",
-			overflow: "hidden"
-		};
-		props.className = "fw-photo-slot";
-		return createElement(tag, props, /* @__PURE__ */ jsx("img", {
-			className: "fw-slot-image",
-			src: isHero ? cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg" : photo,
-			alt: isHero ? "" : "FerroWorks — staal, RVS en aluminium",
-			loading: isHero ? "eager" : "lazy"
-		}), isHero && /* @__PURE__ */ jsx("div", { className: "fw-hero-shade" }), contents.filter((n) => typeof n !== "string" && !/FOTO:/.test(text(n))).map((n, i) => /* @__PURE__ */ jsx(Template, {
-			node: n,
-			page,
-			path: `${path}.${i}`
-		}, i)));
-	}
-	if (typeof contents?.[0] === "string" && /^FOTO:/.test(contents[0].trim())) return null;
-	return createElement(tag, props, ...contents.map((n, i) => /* @__PURE__ */ jsx(Template, {
-		node: n,
-		page,
-		path: `${path}.${i}`
-	}, i)));
-}
-function Header() {
-	const { cms } = useCms();
-	const { localizePath } = useLanguage();
 	const { pathname } = useLocation();
-	const [open, setOpen] = useState(false);
-	return /* @__PURE__ */ jsx("header", {
-		className: "fw-header",
-		children: /* @__PURE__ */ jsxs("div", {
-			className: "fw-container fw-nav",
-			children: [
-				/* @__PURE__ */ jsx(Link, {
-					to: localizePath("/"),
-					className: "fw-brand",
-					"aria-label": "FerroWorks home",
-					children: /* @__PURE__ */ jsx("img", {
-						className: "fw-brand-image",
-						src: ferroworks_logo_default,
-						alt: "FerroWorks",
-						width: "651",
-						height: "316"
-					})
-				}),
-				/* @__PURE__ */ jsx("button", {
-					className: "fw-menu",
-					"aria-expanded": open,
-					"aria-controls": "fw-navigation",
-					onClick: () => setOpen(!open),
-					children: open ? "Sluiten ×" : "Menu ☰"
-				}),
-				/* @__PURE__ */ jsx("nav", {
-					id: "fw-navigation",
-					className: open ? "is-open" : "",
-					"aria-label": "Hoofdnavigatie",
-					children: routeNames.slice(0, 6).map(([label, url]) => /* @__PURE__ */ jsx(Link, {
-						to: localizePath(url),
-						"aria-current": pathname === localizePath(url) ? "page" : void 0,
-						onClick: () => setOpen(false),
-						children: label.charAt(0).toUpperCase() + label.slice(1)
-					}, url))
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "fw-nav-contact",
-					children: [/* @__PURE__ */ jsx("a", {
-						href: `tel:${(cms.site?.tel || "+31620875037").replace(/[^+\d]/g, "")}`,
-						children: cms.site?.tel || "06 20 87 50 37"
-					}), /* @__PURE__ */ jsx(Link, {
-						to: localizePath("/contact"),
-						className: "btn",
-						children: "Neem contact op"
-					})]
-				})
-			]
-		})
-	});
-}
-function Footer() {
-	const { cms } = useCms();
 	const { localizePath } = useLanguage();
-	const site = cms.site || {};
-	return /* @__PURE__ */ jsxs("footer", {
-		className: "fw-footer",
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "fw-container fw-footer-grid",
-			children: [
-				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Link, {
-					to: localizePath("/"),
-					className: "fw-brand",
-					"aria-label": "FerroWorks home",
-					children: /* @__PURE__ */ jsx("img", {
-						className: "fw-brand-image",
-						src: ferroworks_logo_default,
-						alt: "FerroWorks",
-						width: "651",
-						height: "316"
-					})
-				}), /* @__PURE__ */ jsxs("p", { children: [
-					"Staalbouw & metaalmaatwerk.",
-					/* @__PURE__ */ jsx("br", {}),
-					"Van tekening tot montage."
-				] })] }),
-				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "FerroWorks" }), routeNames.slice(0, 6).map(([label, url]) => /* @__PURE__ */ jsx(Link, {
-					to: localizePath(url),
-					children: label.charAt(0).toUpperCase() + label.slice(1)
-				}, url))] }),
-				/* @__PURE__ */ jsxs("div", { children: [
-					/* @__PURE__ */ jsx("h3", { children: "Contact" }),
-					/* @__PURE__ */ jsx("p", { children: site.adres || "Rijneveld 83a, 2771 XW Boskoop" }),
-					/* @__PURE__ */ jsx("a", {
-						href: `tel:${(site.tel || "+31620875037").replace(/[^+\d]/g, "")}`,
-						children: site.tel || "06 20 87 50 37"
-					}),
-					/* @__PURE__ */ jsx("a", {
-						href: `mailto:${site.email || "info@ferro.works"}`,
-						children: site.email || "info@ferro.works"
-					})
-				] })
-			]
-		}), /* @__PURE__ */ jsxs("div", {
-			className: "fw-container fw-footer-bottom",
-			children: [/* @__PURE__ */ jsxs("span", { children: [
-				"© ",
-				(/* @__PURE__ */ new Date()).getFullYear(),
-				" FerroWorks"
-			] }), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Link, {
-				to: localizePath("/privacy-policy"),
-				children: "Privacyverklaring"
-			}), /* @__PURE__ */ jsx(Link, {
-				to: localizePath("/algemene-voorwaarden"),
-				children: "Algemene voorwaarden"
-			})] })]
+	const page = (cms.productPages || []).find((item) => item.path === pathname);
+	if (published(page) && page.faqTitle && Array.isArray(page.body)) return /* @__PURE__ */ jsx(ProductArticle, {
+		page,
+		site: cms.site
+	});
+	if (!published(page)) return /* @__PURE__ */ jsxs("div", {
+		className: "product-page product-page-missing",
+		children: [/* @__PURE__ */ jsx("h1", { children: "Pagina niet gevonden" }), /* @__PURE__ */ jsx(Link, {
+			to: localizePath("/sectoren"),
+			children: "Terug naar overzicht →"
 		})]
 	});
-}
-function ContactForm({ style }) {
-	const [status, setStatus] = useState("");
-	const [error, setError] = useState("");
-	const [file, setFile] = useState("");
-	async function submit(e) {
-		e.preventDefault();
-		if (status === "sending") return;
-		const form = e.currentTarget;
-		const data = new FormData(form);
-		const attachment = data.get("attachment");
-		if (attachment?.size > 10 * 1024 * 1024) {
-			setError("De bijlage mag maximaal 10 MB zijn.");
-			return;
-		}
-		if (!attachment?.size) data.delete("attachment");
-		const kind = data.get("onderwerp");
-		data.delete("onderwerp");
-		if (kind) data.set("bericht", `Onderwerp: ${kind}\n\n${data.get("bericht")}`);
-		setStatus("sending");
-		setError("");
-		try {
-			await api.submitContact(data);
-			setStatus("success");
-			form.reset();
-			setFile("");
-		} catch (err) {
-			setStatus("");
-			setError(err.message || "Versturen mislukt. Probeer het opnieuw.");
-		}
-	}
-	return /* @__PURE__ */ jsxs("form", {
-		className: "fw-contact-form",
-		style,
-		onSubmit: submit,
-		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "lbl",
-				children: "Vertel ons over je project"
-			}),
-			/* @__PURE__ */ jsx("h2", {
-				className: "h2",
-				children: "Waar kunnen we mee helpen?"
-			}),
-			/* @__PURE__ */ jsx("p", { children: "Stuur je tekening of vraag. We denken graag met je mee." }),
-			/* @__PURE__ */ jsx("div", {
-				className: "fw-form-grid",
-				children: [
-					[
-						"naam",
-						"Naam",
-						"text",
-						true,
-						"name"
-					],
-					[
-						"bedrijf",
-						"Bedrijf",
-						"text",
-						false,
-						"organization"
-					],
-					[
-						"email",
-						"E-mailadres",
-						"email",
-						true,
-						"email"
-					],
-					[
-						"telefoon",
-						"Telefoon",
-						"tel",
-						false,
-						"tel"
-					]
-				].map(([name, label, type, required, autoComplete]) => /* @__PURE__ */ jsxs("label", { children: [
-					label,
-					required && " *",
-					/* @__PURE__ */ jsx("input", {
-						name,
-						type,
-						required,
-						autoComplete
-					})
-				] }, name))
-			}),
-			/* @__PURE__ */ jsxs("label", { children: ["Waar gaat je vraag over?", /* @__PURE__ */ jsxs("select", {
-				name: "onderwerp",
-				children: [/* @__PURE__ */ jsx("option", {
-					value: "",
-					children: "Kies…"
-				}), [
-					"Balkon",
-					"Hekwerk / balustrade",
-					"Trap",
-					"Constructiewerk",
-					"Reparatie & onderhoud",
-					"Anders"
-				].map((s) => /* @__PURE__ */ jsx("option", { children: s }, s))]
-			})] }),
-			/* @__PURE__ */ jsxs("label", { children: ["Je bericht *", /* @__PURE__ */ jsx("textarea", {
-				name: "bericht",
-				rows: 5,
-				required: true
-			})] }),
-			/* @__PURE__ */ jsxs("label", {
-				className: "fw-upload",
-				children: [
-					"Tekening of foto toevoegen",
-					/* @__PURE__ */ jsx("input", {
-						name: "attachment",
-						type: "file",
-						accept: ".pdf,.dwg,.dxf,.jpg,.jpeg,.png",
-						onChange: (e) => setFile(e.target.files[0]?.name || "")
-					}),
-					/* @__PURE__ */ jsx("small", { children: file || "PDF, DWG, DXF, JPG of PNG · maximaal 10 MB" })
-				]
-			}),
-			/* @__PURE__ */ jsx("button", {
-				className: "btn",
-				disabled: status === "sending",
-				type: "submit",
-				children: status === "sending" ? "Bezig met versturen…" : "Verstuur bericht →"
-			}),
-			error && /* @__PURE__ */ jsx("p", {
-				role: "alert",
-				className: "fw-error",
-				children: error
-			}),
-			status === "success" && /* @__PURE__ */ jsx("p", {
-				role: "status",
-				className: "fw-success",
-				children: "Bedankt! Je bericht is ontvangen. We nemen contact met je op."
-			})
-		]
-	});
-}
-function Cta() {
-	return /* @__PURE__ */ jsx(Template, { node: children(templates_default.home).find((n) => n.section === "CONTACT") });
-}
-function Services({ compact = false }) {
-	const { cms } = useCms();
-	const { localizePath } = useLanguage();
-	const allServices = cms.diensten || [];
-	const ordered = [
-		"engineering",
-		"productie",
-		"montage",
-		"reparatie"
-	].map((id) => allServices.find((s) => (s.slug || s.id) === id)).filter(Boolean);
-	const services = compact && ordered.length === 4 ? ordered : allServices;
-	if (compact) return /* @__PURE__ */ jsx("div", {
-		className: "fw-service-tiles",
-		children: services.slice(0, 4).map((service, i) => /* @__PURE__ */ jsxs(Link, {
-			className: "tile",
-			to: localizePath(`/diensten/${service.slug || service.id}`),
-			children: [/* @__PURE__ */ jsx(Photo, {
-				src: service.image || [
-					PROJECT_IMAGES[0],
-					"/assets/about-us1-Fdlmxb8O.jpeg",
-					PROJECT_IMAGES[1],
-					"/assets/hero-background-a4nmQpHQ.jpeg"
-				][i],
-				alt: service.title
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "bar",
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "fw-service-number",
-						children: String(i + 1).padStart(2, "0")
-					}),
-					/* @__PURE__ */ jsx("h3", { children: service.title }),
-					/* @__PURE__ */ jsx("p", { children: stripHtml(service.subtitle || service.excerpt || "") })
-				]
-			})]
-		}, service.id || i))
-	});
-	return /* @__PURE__ */ jsx("section", {
-		className: "fw-container",
-		children: services.map((service, i) => /* @__PURE__ */ jsxs("article", {
-			className: `fw-service-row ${i % 2 ? "reverse" : ""}`,
-			children: [/* @__PURE__ */ jsx(Photo, {
-				src: service.image || [
-					PROJECT_IMAGES[0],
-					"/assets/about-us1-Fdlmxb8O.jpeg",
-					PROJECT_IMAGES[1],
-					"/assets/hero-background-a4nmQpHQ.jpeg"
-				][i % 4],
-				alt: service.title
-			}), /* @__PURE__ */ jsxs("div", { children: [
-				/* @__PURE__ */ jsx("span", {
-					className: "fw-service-number",
-					children: String(i + 1).padStart(2, "0")
-				}),
-				/* @__PURE__ */ jsx("h2", { children: service.title }),
-				/* @__PURE__ */ jsx("p", { children: stripHtml(service.excerpt || service.subtitle || "") }),
-				service.checklist && /* @__PURE__ */ jsx("ul", { children: service.checklist.split("\n").map((t) => /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx("span", {
-					"aria-hidden": "true",
-					children: "✓"
-				}), t] }, t)) }),
-				/* @__PURE__ */ jsx(Link, {
-					className: "fw-read",
-					to: localizePath(`/diensten/${service.slug || service.id}`),
-					children: "Meer over deze dienst →"
-				})
-			] })]
-		}, service.id || i))
-	});
-}
-function DesignSupplement({ sectors = false }) {
-	const { cms } = useCms();
-	const { pathname } = useLocation();
-	const { localizePath } = useLanguage();
-	const canonical = pathname.replace("/en/terms-and-conditions", "/algemene-voorwaarden").replace("/en/privacy-policy", "/privacy-policy");
-	const config = (cms.pages || []).find((p) => p.path === canonical) || {};
-	const title = sectors ? "Actief in jouw sector." : config.heroTitle || config.name || "Pagina niet gevonden";
-	return /* @__PURE__ */ jsxs(Fragment, { children: [
-		/* @__PURE__ */ jsx("section", {
-			className: "fw-supplement-hero",
-			children: /* @__PURE__ */ jsxs("div", {
-				className: "fw-container",
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "lbl",
-						children: "FerroWorks · Boskoop"
-					}),
-					/* @__PURE__ */ jsx("h1", { children: title }),
-					/* @__PURE__ */ jsx("p", { children: sectors ? "Staal, RVS en aluminium op maat. Van ontwerp en engineering tot montage op locatie." : config.heroSubtitle || config.metaDescription })
-				]
-			})
-		}),
-		/* @__PURE__ */ jsx("section", {
-			className: "fw-container fw-section",
-			children: sectors ? /* @__PURE__ */ jsx("div", {
-				className: "fw-service-grid",
-				children: (cms.sectoren || []).map((sector, i) => /* @__PURE__ */ jsxs("article", {
-					className: "fw-card",
-					children: [/* @__PURE__ */ jsx(Photo, {
-						src: sector.image || PROJECT_IMAGES[i % PROJECT_IMAGES.length],
-						alt: sector.naam || sector.title
-					}), /* @__PURE__ */ jsxs("div", {
-						className: "fw-card-body",
-						children: [
-							/* @__PURE__ */ jsx("div", {
-								className: "lbl",
-								children: sector.nr || String(i + 1).padStart(2, "0")
-							}),
-							/* @__PURE__ */ jsx("h2", { children: sector.naam || sector.title }),
-							/* @__PURE__ */ jsx("p", { children: stripHtml(sector.intro || sector.omschrijving || sector.tagline || sector.desc || "") }),
-							sector.items && /* @__PURE__ */ jsx("ul", { children: sector.items.split("\n").map((t) => /* @__PURE__ */ jsx("li", { children: t }, t)) }),
-							/* @__PURE__ */ jsx(Link, {
-								className: "fw-read",
-								to: localizePath("/contact"),
-								children: "Bespreek je project →"
-							})
-						]
-					})]
-				}, sector.id || i))
-			}) : /* @__PURE__ */ jsxs("article", {
-				className: "fw-legal",
-				children: [/* @__PURE__ */ jsx(RichTextContent, { content: config.body || "Neem contact op voor meer informatie." }), config.pdfUrl && /* @__PURE__ */ jsxs("a", {
-					className: "btn",
-					href: config.pdfUrl,
-					target: "_blank",
-					rel: "noopener noreferrer",
-					children: [config.pdfLabel || "Bekijk document", " ↗"]
-				})]
-			})
-		}),
-		/* @__PURE__ */ jsx(Cta, {})
-	] });
-}
-//#endregion
-//#region src/redesign/ContentDetail.jsx
-var bullets = (value) => Array.isArray(value) ? value : String(value || "").split("\n").filter(Boolean);
-function Body({ value }) {
-	if (!Array.isArray(value)) return /<[a-z][\s\S]*>/i.test(value || "") ? /* @__PURE__ */ jsx(RichTextContent, { content: value || "" }) : String(value || "").split(/\n\s*\n/).filter(Boolean).map((paragraph, i) => /* @__PURE__ */ jsx("p", { children: paragraph }, i));
-	return value.map((block, i) => {
-		if (typeof block === "string") return /* @__PURE__ */ jsx("p", { children: block }, i);
-		const title = block.heading || block.title;
-		if (block.type === "h2") return /* @__PURE__ */ jsx("h2", { children: block.text }, i);
-		if (block.type === "quote" || block.quote) return /* @__PURE__ */ jsx("blockquote", { children: block.quote || block.text }, i);
-		if (block.type === "list") return /* @__PURE__ */ jsx("ul", { children: bullets(block.items).map((s, j) => /* @__PURE__ */ jsx("li", { children: s }, j)) }, i);
-		return /* @__PURE__ */ jsxs("section", { children: [
-			title && /* @__PURE__ */ jsx("h2", { children: title }),
-			/* @__PURE__ */ jsx(RichTextContent, { content: block.text || block.content || "" }),
-			block.bullets && /* @__PURE__ */ jsx("ul", { children: bullets(block.bullets).map((s, j) => /* @__PURE__ */ jsx("li", { children: s }, j)) })
-		] }, i);
-	});
-}
-function ContentDetail({ type = "service" }) {
-	const { cms } = useCms();
-	const { slug } = useParams();
-	const { localizePath } = useLanguage();
-	const service = type === "service";
-	const records = service ? cms.diensten || [] : cms.blogPosts?.length ? cms.blogPosts : cms.blog || [];
-	const item = records.find((p) => String(p.slug || p.id) === slug && (service || !["concept", "draft"].includes(String(p.status).toLowerCase())));
-	const overview = service ? "/diensten" : "/blog";
-	const overviewLabel = service ? "Diensten" : "Blog";
-	const site = cms.site || {};
-	const related = records.filter((p) => p !== item && !["concept", "draft"].includes(String(p.status).toLowerCase())).slice(0, 3);
-	if (!item) return /* @__PURE__ */ jsxs("div", {
-		className: "cd-shell cd-missing",
-		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "lbl",
-				children: "FerroWorks"
-			}),
-			/* @__PURE__ */ jsx("h1", { children: "Pagina niet gevonden" }),
-			/* @__PURE__ */ jsxs(Link, {
-				className: "btn",
-				to: localizePath(overview),
-				children: [
-					"Terug naar ",
-					overviewLabel.toLowerCase(),
-					" →"
-				]
-			})
-		]
-	});
-	const checklist = bullets(item.checklist);
-	const lead = item.subtitle || item.excerpt || item.desc || "";
-	const image = item.image || "/assets/hero-background-a4nmQpHQ.jpeg";
-	return /* @__PURE__ */ jsxs("div", {
-		className: `content-detail ${service ? "is-service" : "is-article"}`,
-		children: [
-			/* @__PURE__ */ jsx("div", {
-				className: "cd-shell",
-				children: /* @__PURE__ */ jsxs("nav", {
-					className: "cd-breadcrumb",
+	const projects = (cms.projecten || []).filter((item, index) => (page.projects || []).includes(item.slug || item.id || String(item.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")));
+	return /* @__PURE__ */ jsx("article", {
+		className: "product-page",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "product-page-inner",
+			children: [
+				/* @__PURE__ */ jsxs("nav", {
 					"aria-label": "Broodkruimel",
 					children: [
 						/* @__PURE__ */ jsx(Link, {
 							to: localizePath("/"),
 							children: "Home"
 						}),
-						/* @__PURE__ */ jsx("span", { children: "/" }),
+						/* @__PURE__ */ jsx("span", { children: " / " }),
 						/* @__PURE__ */ jsx(Link, {
-							to: localizePath(overview),
-							children: overviewLabel
+							to: localizePath(pathname.startsWith("/sectoren") ? "/sectoren" : "/diensten"),
+							children: pathname.startsWith("/sectoren") ? "Sectoren" : "Diensten"
 						}),
-						/* @__PURE__ */ jsx("span", { children: "/" }),
-						/* @__PURE__ */ jsx("span", { children: item.title })
+						/* @__PURE__ */ jsxs("span", { children: [" / ", page.title] })
 					]
-				})
-			}),
-			/* @__PURE__ */ jsx("header", {
-				className: "cd-hero",
-				children: /* @__PURE__ */ jsxs("div", {
-					className: "cd-shell cd-hero-grid",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "cd-hero-copy",
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "lbl",
+					children: "FerroWorks · Maatwerk in metaal"
+				}),
+				/* @__PURE__ */ jsx("h1", { children: page.title }),
+				/* @__PURE__ */ jsx("p", {
+					className: "product-page-lead",
+					children: stripHtml(page.intro)
+				}),
+				/* @__PURE__ */ jsx("img", {
+					className: "product-page-hero",
+					src: page.image,
+					alt: page.title,
+					width: "1200",
+					height: "650"
+				}),
+				/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Wat we maken" }), /* @__PURE__ */ jsx("ul", { children: (page.makes || []).map((item) => /* @__PURE__ */ jsx("li", { children: item === "Reparaties" ? /* @__PURE__ */ jsxs(Link, {
+					to: localizePath("/diensten/reparatie"),
+					children: [item, " →"]
+				}) : item }, item)) })] }),
+				projects.length > 0 && /* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Projecten" }), /* @__PURE__ */ jsx("div", {
+					className: "product-page-projects",
+					children: projects.map((project) => /* @__PURE__ */ jsxs(Link, {
+						to: localizePath("/projecten/" + (project.slug || project.id || String(project.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""))),
 						children: [
-							/* @__PURE__ */ jsx("div", {
-								className: "lbl",
-								children: service ? `Onze expertise${item.nr ? ` · ${item.nr}` : ""}` : item.category || "Kennis & praktijk"
+							project.image && /* @__PURE__ */ jsx("img", {
+								src: project.image,
+								alt: "",
+								loading: "lazy"
 							}),
-							/* @__PURE__ */ jsx("h1", { children: item.title }),
-							/* @__PURE__ */ jsx("p", { children: stripHtml(lead) }),
-							service ? /* @__PURE__ */ jsxs(Link, {
-								className: "btn",
-								to: localizePath("/contact"),
-								children: ["Bespreek je project ", /* @__PURE__ */ jsx("span", {
-									"aria-hidden": "true",
-									children: "↗"
-								})]
-							}) : /* @__PURE__ */ jsx("div", {
-								className: "cd-meta",
-								children: [item.date, item.readTime].filter(Boolean).join(" · ")
-							})
+							/* @__PURE__ */ jsx("strong", { children: project.title }),
+							/* @__PURE__ */ jsx("span", { children: "Bekijk project →" })
 						]
-					}), /* @__PURE__ */ jsxs("figure", {
-						className: "cd-hero-image",
-						children: [/* @__PURE__ */ jsx("img", {
-							src: image,
-							alt: item.title,
-							width: "960",
-							height: "760",
-							fetchPriority: "high"
-						}), /* @__PURE__ */ jsxs("figcaption", { children: [/* @__PURE__ */ jsx("span", { children: "FERROWORKS" }), /* @__PURE__ */ jsx("span", { children: service ? "Van tekening tot montage" : item.category || "Kennis & praktijk" })] })]
-					})]
-				})
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "cd-shell cd-layout",
-				children: [/* @__PURE__ */ jsxs("article", {
-					className: "cd-article",
+					}, project.slug || project.title))
+				})] }),
+				/* @__PURE__ */ jsxs("section", { children: [/* @__PURE__ */ jsx("h2", { children: "Veelgestelde vragen" }), (page.faqs || []).map((item) => /* @__PURE__ */ jsxs("details", { children: [/* @__PURE__ */ jsx("summary", { children: item.q }), /* @__PURE__ */ jsx("p", { children: item.a })] }, item.q))] }),
+				/* @__PURE__ */ jsxs("section", {
+					className: "product-page-quote",
 					children: [
-						/* @__PURE__ */ jsx("div", {
-							className: "lbl",
-							children: service ? "Over deze dienst" : "Het artikel"
-						}),
-						/* @__PURE__ */ jsx("h2", { children: service ? item.subtitle || item.title : item.title }),
-						/* @__PURE__ */ jsx(Body, { value: item.body || item.sections || item.description || item.excerpt || item.desc }),
-						checklist.length > 0 && /* @__PURE__ */ jsxs("section", {
-							className: "cd-scope",
-							children: [/* @__PURE__ */ jsx("h2", { children: "Wat we voor je doen" }), /* @__PURE__ */ jsx("ul", { children: checklist.map((line, i) => /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx("span", {
-								"aria-hidden": "true",
-								children: "✓"
-							}), line] }, i)) })]
+						/* @__PURE__ */ jsx("h2", { children: "Bespreek je project" }),
+						/* @__PURE__ */ jsx("p", { children: "Stuur je tekening, foto of vraag. We denken graag met je mee." }),
+						/* @__PURE__ */ jsx(Link, {
+							className: "btn",
+							to: localizePath("/contact"),
+							children: "Vraag een offerte aan →"
 						})
 					]
-				}), /* @__PURE__ */ jsxs("aside", {
-					className: "cd-sidebar",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "cd-contact",
-						children: [
-							/* @__PURE__ */ jsx("div", {
-								className: "lbl",
-								children: "Direct contact"
-							}),
-							/* @__PURE__ */ jsxs("h2", { children: [
-								"Jouw project.",
-								/* @__PURE__ */ jsx("br", {}),
-								"Onze expertise."
-							] }),
-							/* @__PURE__ */ jsxs("p", { children: [
-								"Een vraag over ",
-								service ? "deze dienst" : "dit onderwerp",
-								"? Bespreek het met ons."
-							] }),
-							/* @__PURE__ */ jsx(Link, {
-								className: "btn",
-								to: localizePath("/contact"),
-								children: "Neem contact op →"
-							}),
-							site.tel && /* @__PURE__ */ jsx("a", {
-								className: "cd-phone",
-								href: `tel:${site.tel.replace(/[^+\d]/g, "")}`,
-								children: site.tel
-							}),
-							site.email && /* @__PURE__ */ jsx("a", {
-								className: "cd-email",
-								href: `mailto:${site.email}`,
-								children: site.email
-							})
-						]
-					}), /* @__PURE__ */ jsxs("nav", {
-						className: "cd-side-nav",
-						"aria-label": overviewLabel,
-						children: [/* @__PURE__ */ jsx("h3", { children: service ? "Onze diensten" : "Meer artikelen" }), records.filter((p) => !["concept", "draft"].includes(String(p.status).toLowerCase())).map((p, i) => /* @__PURE__ */ jsxs(Link, {
-							"aria-current": p === item ? "page" : void 0,
-							to: localizePath(`${overview}/${p.slug || p.id}`),
-							children: [/* @__PURE__ */ jsx("span", { children: p.title }), /* @__PURE__ */ jsx("span", {
-								"aria-hidden": "true",
-								children: "↗"
-							})]
-						}, p.slug || p.id || i))]
-					})]
-				})]
-			}),
-			related.length > 0 && /* @__PURE__ */ jsx("section", {
-				className: "cd-related",
-				children: /* @__PURE__ */ jsxs("div", {
-					className: "cd-shell",
-					children: [/* @__PURE__ */ jsxs("div", {
-						className: "cd-related-heading",
-						children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
-							className: "lbl",
-							children: "Verder ontdekken"
-						}), /* @__PURE__ */ jsx("h2", { children: service ? "Ook voor jouw project" : "Lees ook" })] }), /* @__PURE__ */ jsxs(Link, {
-							to: localizePath(overview),
-							children: [
-								"Alle ",
-								overviewLabel.toLowerCase(),
-								" ↗"
-							]
-						})]
-					}), /* @__PURE__ */ jsx("div", {
-						className: "cd-related-grid",
-						children: related.map((p, i) => /* @__PURE__ */ jsxs(Link, {
-							className: "cd-related-card",
-							to: localizePath(`${overview}/${p.slug || p.id}`),
-							children: [
-								/* @__PURE__ */ jsx("span", {
-									className: "cd-card-number",
-									children: service ? p.nr || String(i + 1).padStart(2, "0") : p.category || "Artikel"
-								}),
-								/* @__PURE__ */ jsx("h3", { children: p.title }),
-								/* @__PURE__ */ jsx("p", { children: stripHtml(p.subtitle || p.excerpt || p.desc || "") }),
-								/* @__PURE__ */ jsxs("span", {
-									className: "cd-card-link",
-									children: [
-										service ? "Bekijk dienst" : "Lees artikel",
-										" ",
-										/* @__PURE__ */ jsx("span", {
-											"aria-hidden": "true",
-											children: "↗"
-										})
-									]
-								})
-							]
-						}, p.slug || p.id || i))
-					})]
 				})
-			})
-		]
+			]
+		})
 	});
 }
 //#endregion
@@ -904,6 +220,15 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
 	let image = "";
 	let schemaType = "WebPage";
 	let ogType = "website";
+	const productPage = (cms.productPages || []).find((item) => item.path === canonicalPath);
+	if (productPage) return {
+		title: productPage.seoTitle || `${productPage.title} | ${site.naam || "FerroWorks"}`,
+		description: productPage.seoDescription || productPage.intro || "",
+		image: productPage.image || "",
+		schemaType: canonicalPath.startsWith("/diensten/") ? "Service" : "WebPage",
+		ogType: "website",
+		indexed: productPage.status === "Gepubliceerd" && Boolean(productPage.image)
+	};
 	if (canonicalPath === "/over-ons") {
 		title = pageConfig?.metaTitle || `Over Ons | ${site.naam || "FerroWorks"}`;
 		description = pageConfig?.metaDescription || cms.overOns?.verhaal?.tekst1 || description;
@@ -934,7 +259,7 @@ function getPageContent(cms, canonicalPath, actualPath, site) {
 	} else if (canonicalPath === "/blog") title = pageConfig?.metaTitle || `Blog | ${site.naam || "FerroWorks"}`;
 	else if (canonicalPath.startsWith("/blog/")) {
 		const slug = canonicalPath.split("/").pop();
-		const post = (cms.blogPosts || []).find((item) => item.slug === slug || String(item.id) === slug);
+		const post = (cms.blog || []).find((item) => item.slug === slug || String(item.id) === slug);
 		title = post?.seoTitle || `${post?.title || "Artikel"} | ${site.naam || "FerroWorks"}`;
 		description = post?.seoDescription || post?.excerpt || description;
 		image = post?.image || "";
@@ -977,6 +302,7 @@ function RouteSeo() {
 		const socialDescription = override.ogDescription || description;
 		const organizationName = global.organizationName || site.naam || "FerroWorks";
 		const structuredData = [];
+		const blogPost = canonicalPath.startsWith("/blog/") ? (cms.blog || []).find((item) => item.slug === canonicalPath.split("/").pop()) : null;
 		const dutchAreas = [
 			"Boskoop",
 			"Alphen aan den Rijn",
@@ -1100,10 +426,27 @@ function RouteSeo() {
 				publisher: schemaType === "Article" ? {
 					"@type": "Organization",
 					name: organizationName
-				} : void 0
+				} : void 0,
+				author: schemaType === "Article" ? {
+					"@type": "Person",
+					name: blogPost?.author || "Michel Bedijn"
+				} : void 0,
+				datePublished: schemaType === "Article" ? blogPost?.publishedAt || blogPost?.date : void 0
 			};
 			structuredData.push(pageSchema);
 		}
+		if (blogPost?.faq?.length) structuredData.push({
+			"@context": "https://schema.org",
+			"@type": "FAQPage",
+			mainEntity: blogPost.faq.map((entry) => ({
+				"@type": "Question",
+				name: entry.q,
+				acceptedAnswer: {
+					"@type": "Answer",
+					text: entry.a
+				}
+			}))
+		});
 		if (path !== "/") structuredData.push({
 			"@context": "https://schema.org",
 			"@type": "BreadcrumbList",
@@ -1307,7 +650,7 @@ function ThemeStyles() {
 }
 //#endregion
 //#region src/App.jsx
-var AdminPage = lazy(() => import("./assets/admin-NJ1rNQq5.js").then((n) => n.t));
+var AdminPage = lazy(() => import("./assets/admin-zDxiFoOf.js").then((n) => n.t));
 function AdminRoute() {
 	return /* @__PURE__ */ jsx(Suspense, {
 		fallback: /* @__PURE__ */ jsx("div", {
@@ -1344,7 +687,7 @@ function PublicLayout() {
 		to: localizePath(getCanonicalPathname(location.pathname), "nl"),
 		replace: true
 	});
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(RouteSeo, {}), /* @__PURE__ */ jsx(ReferenceLayout, {})] });
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(RouteSeo, {}), /* @__PURE__ */ jsx(ReferenceLayout, {})] });
 }
 var loadingStyles = `
   @keyframes fw-bar-sweep {
@@ -1366,7 +709,7 @@ var loadingStyles = `
   }
 `;
 function PageLoadingSkeleton() {
-	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("style", { children: loadingStyles }), /* @__PURE__ */ jsxs("div", {
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("style", { children: loadingStyles }), /* @__PURE__ */ jsxs("div", {
 		style: {
 			minHeight: "100vh",
 			display: "flex",
@@ -1474,6 +817,22 @@ function AppContent() {
 				element: /* @__PURE__ */ jsx(ExactReferencePage, { page: "diensten" })
 			}),
 			/* @__PURE__ */ jsx(Route, {
+				path: "/diensten/balkons",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "/diensten/trappen",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "/diensten/hekwerken",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "/diensten/staalconstructies",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
+			}),
+			/* @__PURE__ */ jsx(Route, {
 				path: "/diensten/:slug",
 				element: /* @__PURE__ */ jsx(ContentDetail, { type: "service" })
 			}),
@@ -1496,6 +855,14 @@ function AppContent() {
 			/* @__PURE__ */ jsx(Route, {
 				path: "/sectoren",
 				element: /* @__PURE__ */ jsx(DesignSupplement, { sectors: true })
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "/sectoren/industrie",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "/sectoren/scheepsbouw",
+				element: /* @__PURE__ */ jsx(ProductPage, {})
 			}),
 			/* @__PURE__ */ jsx(Route, {
 				path: "/en/sectors",
@@ -1568,7 +935,7 @@ function AppContent() {
 	})] });
 }
 function App({ initialCms, router, RouterComponent = router || BrowserRouter, routerProps = {} }) {
-	return createElement(RouterComponent, routerProps, /* @__PURE__ */ jsx(Fragment, { children: /* @__PURE__ */ jsx(LanguageProvider, { children: /* @__PURE__ */ jsxs(CmsProvider, {
+	return createElement(RouterComponent, routerProps, /* @__PURE__ */ jsx(Fragment$1, { children: /* @__PURE__ */ jsx(LanguageProvider, { children: /* @__PURE__ */ jsxs(CmsProvider, {
 		initialCms,
 		children: [/* @__PURE__ */ jsx(ThemeStyles, {}), /* @__PURE__ */ jsx(AppContent, {})]
 	}) }) }));

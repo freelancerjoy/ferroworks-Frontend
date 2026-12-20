@@ -18,7 +18,8 @@ const photo = (node,url,alt) => { if(node && url) {node.mediaURL=url;node.mediaA
 const link = (node,url) => {if(node && url)node.attrs.href=url}
 const slug = (item,i=0) => String(item.slug || item.id || item.title || `project-${i+1}`).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
 const projectURL = (item,i) => `/projecten/${slug(item,i)}`
-export const publicPosts = cms => (cms.blogPosts || cms.blog || []).filter(p => p.isPublished !== false && !['concept','draft'].includes(String(p.status).toLowerCase()))
+const projectCategory = item => /^hekwerk(en)?$/i.test(String(item.category || '')) ? 'Hekwerken' : item.category || 'Maatwerk'
+export const publicPosts = cms => (cms.blog || []).filter(p => p.isPublished !== false && !['concept','draft'].includes(String(p.status).toLowerCase()))
 function repeat(parent,prototype,items,bind) {
  if(!parent || !prototype || !Array.isArray(items))return
  parent.children=items.map((item,i) => {const node=clone(prototype);bind(node,item,i);return node})
@@ -29,7 +30,7 @@ function bindCard(node,item,i,type='project') {
  if(title?.children.some(n => typeof n!=='string' && n.tag==='a'))put(tag(title,'a')[0],item.title);else put(title,item.title)
  put(tag(node,'p')[0],item.excerpt || item.desc || item.description || '')
  const ph=cls(node,'ph')[0];photo(ph,item.image,item.title)
- const badge=ph && tag(ph,'span')[0];put(badge,item.category || '')
+ const badge=ph && tag(ph,'span')[0];put(badge,type==='project'?projectCategory(item):item.category || '')
  const mono=cls(node,'mono')[0];put(mono,type==='project'?(item.regio || item.region || ''):[item.category,item.date].filter(Boolean).join(' · '))
  if(node.tag==='a')link(node,url)
  tag(node,'a').forEach(a => link(a,url))
@@ -91,7 +92,7 @@ function bindProjectDetail(source,cms,currentSlug) {
  const gallery=nodes(sections[2])[0];repeat(gallery,nodes(gallery)[0],images,(n,img)=>photo(n,img.url,img.alt || project.title))
  const related=nodes(sections[3]).find(n=>n.attrs.style?.includes('grid-template-columns'));repeat(related,nodes(related)[0],projects.filter((p,i)=>slug(p,i)!==currentSlug).slice(0,3),(n,p,i)=>bindCard(n,p,i))
 }
-function bindCta(source,cms,page) {
+function bindCta(source,cms) {
  const cta=nodes(source).find(n=>n.section==='CONTACT');if(!cta)return
  const about=cms.overOns || {}
  const heading=tag(cta,'h2')[0];const headingText=about.ctaTitle
@@ -100,12 +101,12 @@ function bindCta(source,cms,page) {
  const buttons=cls(cta,'btn');label(buttons[0],about.ctaButton);link(buttons[0],about.ctaLink)
  photo(cls(cta,'ph')[0],about.ctaImage || cms.ctaSection?.image || michelCtaPhoto,'Michel')
 }
-export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlug}={}) {
+export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlug,language='nl'}={}) {
  const source=clone(templates[page] || templates.home);const sections=nodes(source).filter(n=>n.tag==='section');const site=cms.site || {}
  // Global content replacements keep every reference wrapper and inline style intact.
  function global(node) {
   if(typeof node==='string')return node
-  if(node.tag==='a' && node.attrs.href?.startsWith('tel:')){node.attrs.href=`tel:${String(site.tel || '+31620875037').replace(/[^+\d]/g,'')}`;if(nodes(node).length===0)put(node,site.tel)}
+  if(node.tag==='a' && node.attrs.href?.startsWith('tel:')){node.attrs.href='tel:+31620875037';if(nodes(node).length===0)put(node,site.tel)}
   if(node.tag==='a' && node.attrs.href?.startsWith('mailto:')){node.attrs.href=`mailto:${site.email || 'info@ferro.works'}`;if(nodes(node).length===0)put(node,site.email)}
   if(['span','p'].includes(node.tag) && /^Rijneveld/.test(txt(node).trim()) && site.adres){put(node,site.adres);return node}
   node.children=node.children.map(child=>{
@@ -133,7 +134,7 @@ export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlu
   const story=cms.uwProject || {};put(tag(sections[1],'h2')[0],[story.titleAccent,story.titleMain].filter(Boolean).join(' ') || undefined);const ps=tag(sections[1],'p');rich(ps[0],story.text1);rich(ps[1],story.text2);photo(cls(sections[1],'ph')[0],story.image1 || cms.overOns?.verhaal?.image1 || aboutFallback)
   const projects=cms.projecten
   if(Array.isArray(projects)) {
-   const section=sections[2];const categories=['Alles',...new Set(projects.map(p=>p.category || 'Maatwerk'))];const selected=projects.filter(p=>category==='Alles'||(p.category || 'Maatwerk')===category);const project=selected[slide%Math.max(1,selected.length)]
+   const section=sections[2];const categories=['Alles',...new Set(projects.map(projectCategory))];const selected=projects.filter(p=>category==='Alles'||projectCategory(p)===category);const project=selected[slide%Math.max(1,selected.length)]
    const grid=nodes(section).find(n=>n.attrs.style?.includes('margin: -8px'));filters(grid,categories,category)
    const controls=tag(section,'button').filter(b=>b.attrs['aria-label']);controls.forEach((n,i)=>n.action={type:'slide',value:i?1:-1,count:selected.length})
    put(tag(section,'span').find(n=>n.attrs.class==='mono'),`${selected.length?slide%selected.length+1:0} / ${selected.length}`)
@@ -148,21 +149,38 @@ export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlu
  if(page==='home'||page==='diensten')bindServices(source,cms,page)
  if(page==='over-ons')bindAbout(source,cms)
  if(page==='projecten' && Array.isArray(cms.projecten)) {
-  const section=sections[0];const grid=nodes(section).find(n=>nodes(n).some(c=>c.tag==='article'));const categories=['Alles',...new Set(cms.projecten.map(p=>p.category || 'Maatwerk'))];filters(nodes(section).find(n=>nodes(n).some(c=>c.tag==='a'&&txt(c)==='Alles')),categories,category)
-  repeat(grid,nodes(grid)[0],cms.projecten.filter(p=>category==='Alles'||(p.category || 'Maatwerk')===category),(n,p,i)=>bindCard(n,p,i))
+  const section=sections[0];const grid=nodes(section).find(n=>nodes(n).some(c=>c.tag==='article'));const categories=['Alles',...new Set(cms.projecten.map(projectCategory))];filters(nodes(section).find(n=>nodes(n).some(c=>c.tag==='a'&&txt(c)==='Alles')),categories,category)
+  repeat(grid,nodes(grid)[0],cms.projecten.filter(p=>category==='Alles'||projectCategory(p)===category),(n,p,i)=>bindCard(n,p,i))
  }
  if(page==='blog') {
+  all(source,n=>n.tag==='p' && /voorbeelden/i.test(txt(n))).forEach(n=>put(n,''))
   const posts=publicPosts(cms);const categories=['Alles',...new Set(posts.map(p=>p.category || 'Kennis'))];filters(nodes(sections[1])[0],categories,category);const filtered=posts.filter(p=>category==='Alles'||(p.category || 'Kennis')===category)
   const featured=nodes(sections[1]).find(n=>n.tag==='a');const grid=nodes(sections[2])[0]
   if(filtered[0])bindCard(featured,filtered[0],0,'blog');else if(featured)sections[1].children=sections[1].children.filter(n=>n!==featured)
   repeat(grid,nodes(grid)[0],filtered.slice(1),(n,p,i)=>bindCard(n,p,i+1,'blog'))
  }
  if(page==='project-voorbeeld')bindProjectDetail(source,cms,currentSlug)
+ if(page==='kwaliteit') {
+  const quality=(cms.pages || []).find(item=>item.key==='quality' || item.path==='/kwaliteit') || {}
+  for(const [pattern,field] of [[/EN 1090-certificaat/i,'certificateEn1090'],[/VCA-certificaat/i,'certificateVca'],[/Voorbeeld opleverdossier/i,'exampleDossier']]) {
+   const node=tag(source,'a').find(item=>pattern.test(txt(item)))
+   if(!node)continue
+   if(quality[field])link(node,quality[field])
+   else {node.tag='span';delete node.attrs.href;put(node,txt(node).replace(/Download\s*[↓↗→]?/i,'PDF volgt'))}
+  }
+ }
  const key={'over-ons':'about',diensten:'services',projecten:'projects',blog:'blog',contact:'contactPage',kwaliteit:'quality'}[page]
  const config=(cms.pages || []).find(p=>p.key===key || p.path===`/${page}`)
  if(config && page!=='project-voorbeeld') {if(config.heroTitle)put(tag(sections[0],'h1')[0],config.heroTitle);if(config.heroSubtitle)put(tag(sections[0],'p')[0],config.heroSubtitle);photo(cls(sections[0],'ph')[0],config.heroImage)}
  if(page==='contact'){const contact=cms.contact || {};put(tag(sections[0],'h1')[0],config?.heroTitle || [contact.hero?.title1,contact.hero?.title2].filter(Boolean).join(' ') || undefined);put(tag(sections[0],'p')[0],config?.heroSubtitle || contact.hero?.subtitle);const openLink=tag(sections[1],'a').find(n=>txt(n).trim().startsWith('Open'));if(openLink)put(nodes(openLink).at(-1),contact.openingstijden);const map=sections.flatMap(section=>cls(section,'ph')).find(n=>txt(n).includes('KAART'));if(map){map.children=[{tag:'iframe',attrs:{title:'FerroWorks locatie op Google Maps',src:contact.mapEmbed || 'https://maps.google.com/maps?cid=14868719407007312591&output=embed',loading:'lazy',referrerpolicy:'no-referrer-when-downgrade',style:'width:100%;height:100%;border:0'},children:[]}];map.attrs.style='height:380px;padding:0;overflow:hidden';}}
- bindCta(source,cms,page)
+ bindCta(source,cms)
+ // Keep the persisted path even when presentation filters remove siblings.
+ function indexFields(node, path) {
+  if (typeof node === 'string') return
+  node.editorPath = path
+  node.children.forEach((child, index) => indexFields(child, path ? path + '.' + index : String(index)))
+ }
+ if (page === 'home' || page === 'over-ons') indexFields(source, '')
  if(page==='home'||page==='over-ons')for(const [key,value] of Object.entries((page==='home'?cms.hero:cms.overOns)?.referenceContent || {})){
   const [path,type]=key.split(':');let node=source
   for(const index of path.split('.'))node=node?.children?.[Number(index)]
@@ -172,6 +190,27 @@ export function bindReference(page,cms,{category='Alles',slide=0,slug:currentSlu
   else if(type==='richContent')node.richContent=value
   else if(type==='mediaURL')node.mediaURL=value
   else if(type==='src'||type==='href')node.attrs[type]=value
+ }
+ // Apply presentation changes after CMS overrides to preserve saved editor paths.
+ if(page==='home') {
+  const storyPhoto=cls(sections[1],'ph')[0]
+  if(storyPhoto)storyPhoto.children=storyPhoto.children.filter(n=>typeof n==='string'||!nodes(n).some(c=>txt(c).trim()==='± 1 MM'))
+  const projectSection=sections.find(n=>n.section==='UITGELICHT PROJECT')
+  const panel=nodes(projectSection).at(-1);const copy=nodes(panel)[0]
+  if(copy)copy.children=copy.children.filter(n=>typeof n==='string'||!n.attrs.style?.includes('grid-template-columns'))
+  tag(copy,'a').forEach(a=>tag(a,'span').forEach(span=>{span.attrs.style='color: #fff'}))
+  const faqSection=sections.find(n=>n.section==='FAQ')
+  tag(faqSection,'details').forEach(n=>{delete n.attrs.open})
+ }
+ if(page==='over-ons') {
+  source.children=source.children.filter(n=>n!==sections[3])
+ }
+ if(page==='diensten') {
+  nodes(sections[1]).forEach((row,i)=>{
+   const service=cms.diensten?.[i];if(!service)return
+   const content=nodes(row).find(n=>!(n.attrs.class || '').split(' ').includes('ph'))
+   content?.children.push({tag:'a',attrs:{class:'btn reference-service-link',href:`/diensten/${service.slug || service.id}`,'aria-label':`${language==='en'?'View service':'Bekijk de dienst'}: ${stripHtml(service.title || '')}`,style:'align-self: flex-start; margin-top: 24px'},children:[language==='en'?'View service ':'Bekijk de dienst ',{tag:'span',attrs:{'aria-hidden':'true'},children:['→']}]})
+  })
  }
  return source
 }

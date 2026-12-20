@@ -1,6 +1,6 @@
-import { createContext, createElement, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, createContext, createElement, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { createPortal } from "react-dom";
 //#region \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
@@ -501,25 +501,38 @@ function localizeCmsContent(cms, locale = "nl") {
 	return mergeLocalizedValue(mergeLocalizedValue(cms, systemOverlay), userOverlay);
 }
 //#endregion
+//#region src/api/base.js
+var configuredApiBase = "https://feroworks-server.vercel.app/api".replace(/\/+$/, "");
+var API_BASE = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.location.port === "4000" ? "" : configuredApiBase;
+//#endregion
 //#region src/api/client.js
-var configuredApiBase = "".replace(/\/+$/, "");
-var API_BASE$1 = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.location.port === "4000" ? "" : configuredApiBase;
 function apiUrl(path) {
-	if (!API_BASE$1) return path;
-	if (API_BASE$1.endsWith("/api") && path.startsWith("/api/")) return `${API_BASE$1}${path.slice(4)}`;
-	return `${API_BASE$1}${path}`;
+	if (!API_BASE) return path;
+	if (API_BASE.endsWith("/api") && path.startsWith("/api/")) return `${API_BASE}${path.slice(4)}`;
+	return `${API_BASE}${path}`;
 }
 async function request(path, options = {}) {
-	const response = await fetch(apiUrl(path), {
+	const viaCpanel = typeof window !== "undefined" && [
+		"ferro.works",
+		"www.ferro.works",
+		"ferroworks.nl",
+		"www.ferroworks.nl"
+	].includes(window.location.hostname) && /^\/api\/(auth|admin)\//.test(path);
+	const url = viaCpanel ? "/cms-api.php?route=" + encodeURIComponent(path) : apiUrl(path);
+	const response = await fetch(url, {
+		...options,
 		credentials: "include",
 		headers: {
 			...options.body instanceof FormData ? {} : { "Content-Type": "application/json" },
+			...viaCpanel ? { "X-CMS-Request": "1" } : {},
 			...options.headers || {}
-		},
-		...options
+		}
 	});
 	const payload = await response.json().catch(() => null);
-	if (!response.ok || !payload?.ok) throw new Error(payload?.error?.message || "Request failed.");
+	if (!response.ok || !payload?.ok) {
+		if (response.status === 401 && path.startsWith("/api/admin/")) throw new Error("Je sessie is verlopen. Log opnieuw in en probeer het nogmaals.");
+		throw new Error(payload?.error?.message || `Request failed (HTTP ${response.status}).`);
+	}
 	return payload.data;
 }
 async function prepareImageUpload(file) {
@@ -1203,39 +1216,52 @@ var DEFAULT_CMS = {
 	},
 	projecten: [
 		{
-			title: "Hekwerk Amsterdam De Pijp rvs balustrade op maat",
-			desc: "Maatwerk RVS balustrade en hekwerk vervaardigd voor een residentieel project in Amsterdam De Pijp, inclusief poedercoating en montage op locatie.",
-			category: "Bouw & Utiliteit",
-			regio: "Amsterdam",
-			image: null
+			"slug": "hekwerk-amsterdam-de-pijp",
+			"title": "Hekwerk Amsterdam De Pijp | RVS balustrade op maat",
+			"desc": "Gerealiseerde metaalprojecten, constructies en maatwerk uit de werkplaats van FerroWorks in Boskoop — geleverd door heel Zuid-Holland en de Randstad.",
+			"category": "Hekwerken",
+			"regio": "Amsterdam",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1789381057/feroworks/1789381054222-7fba50c4-1788288385664-0a683fd0-chatgpt-image-1-sep-2026-10-26-02.png"
 		},
 		{
-			title: "MEETBUIZEN T.B.V. VLOEISTOFTANK",
-			desc: "Voor deze klant hebben we maatwerk meetbuizen ten behoeve van een vloeistoftank geproduceerd inclusief materiaalkeuze en toleranties.",
-			category: "Industrie",
-			regio: "Boskoop e.o.",
-			image: null
+			"slug": "stalen-balkonconstructie-zoeterwoude-dorp",
+			"title": "Stalen balkonconstructie Zoeterwoude-Dorp",
+			"desc": "Voor een woning in Zoeterwoude-Dorp realiseerde FerroWorks een stalen balkonconstructie op maat. Van engineering en productie tot montage: een duurzame oplossing waarmee extra buitenruimte aan de woning is gecreëerd.",
+			"category": "Balkon",
+			"regio": "Zoeterwoude",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg"
 		},
 		{
-			title: "STAALCONSTRUCTIE OFFSHORE PLATFORM",
-			desc: "Complexe staalconstructie vervaardigd voor een offshore platform, volledig Lloyd's-gecertificeerd en C5-M gecoat.",
-			category: "Maritiem",
-			regio: "Den Haag",
-			image: null
+			"slug": "stalen-buitentrap-schiedam",
+			"title": "Stalen buitentrap Schiedam | Trap op maat",
+			"desc": "Voor een woning in Schiedam realiseerde FerroWorks deze stalen buitentrap op maat met houten treden. De trap vormt de eerste fase van een groter project waarbij later ook een balkonconstructie en stalen hekwerken worden geplaatst.",
+			"category": "Trappen",
+			"regio": "Schiedam",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285239/feroworks/1788285239194-e16a0ba3-img-9962.jpg"
 		},
 		{
-			title: "PIJPLEIDINGWERK PETROCHEMIE",
-			desc: "Maatwerkpiping en koppelstukken geleverd voor een raffinaderij in de petrochemische sector conform strenge normen.",
-			category: "Industrie",
-			regio: "Rotterdam",
-			image: null
+			"slug": "rvs-buitentrap-den-haag-binnentuin",
+			"title": "RVS buitentrap binnentuin Den Haag",
+			"desc": "Voor Donker Groep Hazerswoude realiseerde FerroWorks in Den Haag een maatwerkoplossing voor een RVS buitentrap in een binnentuin. De bestaande trap is voorzien van op maat gemaakte RVS traanplaat voor een duurzame en praktische afwerking.",
+			"category": "Trappen",
+			"regio": "Den Haag",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285369/feroworks/1788285369481-1b8b7eda-img-9229.jpg"
 		},
 		{
-			title: "TANKBOUW INDUSTRIEEL COMPLEX",
-			desc: "Walsdelen, daksecties en mangaten geproduceerd voor een groot industrieel tankbouwproject.",
-			category: "Industrie",
-			regio: "Zuid-Holland",
-			image: null
+			"slug": "franse-balkons-woubrugge",
+			"title": "Franse balkons Woubrugge | Stalen hekwerken op maat",
+			"desc": "Voor een woonhuis in Woubrugge realiseerde FerroWorks meerdere Franse balkons op maat. De stalen balkonhekwerken zijn afgestemd op de gevel en zorgen voor een veilige afscherming van de openslaande deuren.",
+			"category": "Hekwerk",
+			"regio": "Woubrugge",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285570/feroworks/1788285570229-82d54d56-img-7599.jpg"
+		},
+		{
+			"slug": "balkonhekwerk-amsterdam-oud-west",
+			"title": "Balkonhekwerk Amsterdam Oud-West | Balkonrenovatie",
+			"desc": "In Amsterdam Oud-West leverde en monteerde FerroWorks nieuwe stalen balkonhekwerken als onderdeel van een renovatieproject. De hekwerken zijn uitgevoerd in RAL 9001 en sluiten aan op de bestaande architectuur van het pand.",
+			"category": "Hekwerken",
+			"regio": "Amsterdam",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg"
 		}
 	],
 	faqSection: {
@@ -1521,15 +1547,197 @@ var DEFAULT_CMS = {
 			image: null
 		}
 	],
+	productPages: [
+		{
+			"path": "/diensten/balkons",
+			"title": "Balkons op maat",
+			"intro": "FerroWorks maakt stalen balkonconstructies en balkonhekwerken op maat, van technische uitwerking tot montage.",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg",
+			"makes": [
+				"Stalen balkonconstructies",
+				"Uitbreiding van bestaande balkons",
+				"Balkonhekwerken en balustrades"
+			],
+			"projects": ["stalen-balkonconstructie-zoeterwoude-dorp"],
+			"faqs": [
+				{
+					"q": "Kunnen jullie een bestaand balkon uitbreiden?",
+					"a": "Dat hangt af van de bestaande constructie en de verankering. We bekijken de situatie en werken een passende oplossing uit."
+				},
+				{
+					"q": "Maken jullie ook het hekwerk?",
+					"a": "Ja, een balkon kan inclusief passend hekwerk worden uitgewerkt."
+				},
+				{
+					"q": "Hoe vraag ik een offerte aan?",
+					"a": "Stuur een tekening, foto of beschrijving via de contactpagina. We bespreken daarna de mogelijkheden."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Balkons op maat | FerroWorks",
+			"seoDescription": "FerroWorks maakt stalen balkonconstructies en balkonhekwerken op maat, van technische uitwerking tot montage."
+		},
+		{
+			"path": "/diensten/trappen",
+			"title": "Trappen op maat",
+			"intro": "Stalen en RVS trappen op maat voor woningen, bedrijfspanden en buitenruimtes.",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285239/feroworks/1788285239194-e16a0ba3-img-9962.jpg",
+			"makes": [
+				"Stalen buitentrappen",
+				"RVS trappen en treden",
+				"Leuningen en balustrades"
+			],
+			"projects": ["stalen-buitentrap-schiedam", "rvs-buitentrap-den-haag-binnentuin"],
+			"faqs": [
+				{
+					"q": "Maken jullie trappen voor buiten?",
+					"a": "Ja, we maken trappen voor buitengebruik met een materiaal en afwerking die passen bij de locatie."
+				},
+				{
+					"q": "Kan een trap op een bestaande situatie worden aangesloten?",
+					"a": "We meten de situatie in en stemmen de aansluiting af op de bestaande constructie."
+				},
+				{
+					"q": "Welke gegevens zijn nodig voor een offerte?",
+					"a": "Afmetingen, foto?s en een tekening helpen om de trap en montage te beoordelen."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Trappen op maat | FerroWorks",
+			"seoDescription": "Stalen en RVS trappen op maat voor woningen, bedrijfspanden en buitenruimtes."
+		},
+		{
+			"path": "/diensten/hekwerken",
+			"title": "Hekwerken op maat",
+			"intro": "Hekwerken en balustrades in staal of RVS, passend bij gebouw, gebruik en gewenste uitstraling.",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg",
+			"makes": [
+				"Balkonhekwerken",
+				"Franse balkons",
+				"RVS balustrades",
+				"Leuningen en maatwerk hekwerken"
+			],
+			"projects": [
+				"hekwerk-amsterdam-de-pijp",
+				"balkonhekwerk-amsterdam-oud-west",
+				"franse-balkons-woubrugge"
+			],
+			"faqs": [
+				{
+					"q": "Maken jullie hekwerken op maat?",
+					"a": "Ja, we stemmen maatvoering, materiaal en afwerking af op de situatie."
+				},
+				{
+					"q": "Kunnen jullie bestaande hekwerken vervangen?",
+					"a": "Dat is vaak mogelijk. We bekijken de bevestiging en de bestaande constructie eerst."
+				},
+				{
+					"q": "Kunnen jullie ook monteren?",
+					"a": "Ja, productie en montage kunnen onderdeel zijn van dezelfde opdracht."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Hekwerken op maat | FerroWorks",
+			"seoDescription": "Hekwerken en balustrades in staal of RVS, passend bij gebouw, gebruik en gewenste uitstraling."
+		},
+		{
+			"path": "/diensten/staalconstructies",
+			"title": "Staalconstructies",
+			"intro": "FerroWorks maakt stalen draagconstructies en constructiewerk op maat voor bouwprojecten. We denken mee over maakbaarheid, produceren in eigen werkplaats en stemmen de montage af op de situatie ter plaatse.",
+			"image": "/blog-images/maatwerk-staal-industrie.webp",
+			"makes": [
+				"Draagconstructies",
+				"Hulpstaal",
+				"Constructiewerk op maat"
+			],
+			"projects": [],
+			"faqs": [
+				{
+					"q": "Welke informatie is nodig voor een offerte?",
+					"a": "Een tekening of beschrijving van het project is een goed startpunt."
+				},
+				{
+					"q": "Kunnen jullie meedenken over de uitvoering?",
+					"a": "Ja, we bespreken de maakbaarheid en montage in het voortraject."
+				},
+				{
+					"q": "Is montage mogelijk?",
+					"a": "Neem contact op om de mogelijkheden voor het project te bespreken."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Staalconstructies | FerroWorks",
+			"seoDescription": "Stalen draagconstructies en constructiewerk op maat voor bouwprojecten. Engineering, productie en montage door FerroWorks."
+		},
+		{
+			"path": "/sectoren/industrie",
+			"title": "Industrie",
+			"intro": "Voor industriële toepassingen maakt FerroWorks staal-, RVS- en aluminiumonderdelen op maat. We stemmen materiaal, toleranties, afwerking en planning af op het gebruik van het onderdeel.",
+			"image": "/blog-images/prijs-rvs-laswerk.webp",
+			"makes": [
+				"TIG-laswerk",
+				"Machineframes",
+				"Seriewerk",
+				"Reparaties"
+			],
+			"projects": [],
+			"faqs": [
+				{
+					"q": "Welk laswerk voeren jullie uit?",
+					"a": "Vertel ons welke materialen en verbindingen nodig zijn; we bespreken de technische mogelijkheden."
+				},
+				{
+					"q": "Kunnen jullie seriewerk maken?",
+					"a": "We beoordelen aantallen, toleranties en planning per aanvraag."
+				},
+				{
+					"q": "Doen jullie reparaties op locatie?",
+					"a": "Bekijk onze reparatiedienst of neem contact op voor de situatie ter plaatse."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Industrie | FerroWorks",
+			"seoDescription": "RVS-, aluminium- en staalmaatwerk voor industriële toepassingen. Van tekening tot productie en montage."
+		},
+		{
+			"path": "/sectoren/scheepsbouw",
+			"title": "Scheepsbouw",
+			"intro": "FerroWorks maakt aluminium en RVS onderdelen op maat voor jacht- en scheepsbouw. We bespreken de tekening, de toepassing aan boord en de gewenste afwerking voordat de productie begint.",
+			"image": "/blog-images/aluminium-maatwerk-jachtbouw.webp",
+			"makes": [
+				"Aluminium decking",
+				"Railingwerk",
+				"Storage-uitrusting"
+			],
+			"projects": [],
+			"faqs": [
+				{
+					"q": "Werken jullie met aluminium?",
+					"a": "Ja, neem contact op met de specificaties zodat we de toepassing kunnen beoordelen."
+				},
+				{
+					"q": "Is maatwerk mogelijk?",
+					"a": "We stemmen afmetingen, materiaal en afwerking af op het project."
+				},
+				{
+					"q": "Hoe vraag ik een offerte aan?",
+					"a": "Stuur een tekening of omschrijving via de contactpagina."
+				}
+			],
+			"status": "Gepubliceerd",
+			"seoTitle": "Scheepsbouw | FerroWorks",
+			"seoDescription": "Aluminium en RVS maatwerk voor jacht- en scheepsbouw. Onderdelen op maat van tekening tot afwerking."
+		}
+	],
 	sectoren: [
 		{
 			id: "bouw",
 			nr: "01",
-			naam: "Bouw & Utiliteit",
+			naam: "Utiliteit en woningbouw",
 			tagline: "Staalconstructies, hekwerken en prefab balkons voor de bouwsector",
 			description: "Staalconstructies, standaard hekwerken en prefab balkons voor bouw- en utiliteitsprojecten.",
 			intro: "In de bouw- en utiliteitssector levert FerroWorks staalconstructies die voldoen aan de strengste normen. Van draagframes tot prefab balkons — alles CE-gecertificeerd conform EN-1090.",
-			items: "Staalconstructies en draagframes\nStandaard hekwerken\nPrefab balkons en bordessen\nTrappen, leuningen en vluchttrapstructuren\nGevelelementen en kozijnstaal\nCE-gecertificeerd conform EN-1090",
+			items: "Staalconstructies en draagframes\nStandaard hekwerken\nPrefab balkons en bordessen\nTrappen, leuningen en vluchttrapstructuren\nGevelelementen en kozijnstaal\nCE-gecertificeerd conform EN-1090\nDesign trappen in staal en RVS\nBalustrades en leuningwerken\nSierwerk, poorten en toegangspartijen",
 			image: null
 		},
 		{
@@ -1543,19 +1751,9 @@ var DEFAULT_CMS = {
 			image: null
 		},
 		{
-			id: "architectuur",
-			nr: "03",
-			naam: "Architectuur & Design",
-			tagline: "Design trappen, sierwerk en exterieur maatwerk voor architecten",
-			description: "Design trappen en interieur- en exterieur maatwerk voor architectuur- en designprojecten.",
-			intro: "Architecten en designers kiezen FerroWorks voor maatwerk metaalwerk dat esthetiek en vakmanschap combineert. Van design trappen tot unieke gevelpanelen.",
-			items: "Design trappen in staal en RVS\nInterieur- en exterieur maatwerk\nBalustrades en leuningwerken\nSierwerk, poorten en toegangspartijen\nGevelpanelen en bekleding\nCoating en poedercoating in elke RAL-kleur",
-			image: null
-		},
-		{
 			id: "maritiem",
 			nr: "04",
-			naam: "Maritiem",
+			naam: "Scheepsbouw",
 			tagline: "Jachtbouw, offshore constructies en maritieme coating",
 			description: "Maatwerk staal- en aluminium constructies voor jachtbouw en maritieme toepassingen.",
 			intro: "Maritieme omstandigheden vereisen het beste materiaal en de beste coating. FerroWorks levert voor jachtbouw, offshore en havenÂ­infrastructuur.",
@@ -1564,6 +1762,1316 @@ var DEFAULT_CMS = {
 		}
 	],
 	blog: [
+		...[
+			{
+				"id": "balkon-vervangen-uitbreiden-aannemer",
+				"slug": "balkon-vervangen-uitbreiden-aannemer",
+				"title": "Balkon vervangen of uitbreiden: wat moet je als aannemer vooraf weten?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "3 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Balkon vervangen of uitbreiden: dit moet je vooraf weten | FerroWorks",
+				"seoDescription": "Een stalen balkon vervangen of uitbreiden? Lees waar het aan vast kan, wat eigendom en vergunning betekenen en hoe je verrassingen voorkomt.",
+				"linkInstructions": "“stalen balkons” → /diensten/balkons · “Schiedam” → its project page · “Zoeterwoude-Dorp” → /projecten/stalen-balkonconstructie-zoeterwoude-dorp · “ophangen, uitkragen of op kolommen” → /blog/balkon-ophangen-uitkragen- kolommen · related blogs: /blog/balkon-ophangen-uitkragen-kolommen, /blog/stalen- balustrades-appartementen",
+				"links": [
+					{
+						"text": "stalen balkons",
+						"url": "/diensten/balkons"
+					},
+					{
+						"text": "Zoeterwoude-Dorp",
+						"url": "/projecten/stalen-balkonconstructie-zoeterwoude-dorp"
+					},
+					{
+						"text": "ophangen, uitkragen of op kolommen",
+						"url": "/blog/balkon-ophangen-uitkragen-kolommen"
+					}
+				],
+				"related": ["/blog/balkon-ophangen-uitkragen-kolommen", "/blog/stalen-balustrades-appartementen"],
+				"photoDescription": "appartementengebouw met stalen balkons",
+				"image": "/blog-images/balkon-vervangen-uitbreiden-aannemer.webp",
+				"photo2": "/blog-images/balkon-vervangen-uitbreiden-aannemer.webp",
+				"imageAlt": "appartementengebouw met stalen balkons",
+				"excerpt": "Voor een nieuw of groter balkon moet je vier dingen weten: waar het aan vast kan, van wie de delen zijn waar je op steunt, of er een vergunning nodig is en hoe het balkon op zijn plek komt. Zoek dat uit voordat je een prijs afgeeft. Dan voorkom je verrassingen tijdens de uitvoering, en meerwerk dat je niet meer kunt doorrekenen.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Renoveren of meteen uitbreiden?"
+					},
+					{
+						"type": "p",
+						"text": "Moet een balkon toch helemaal gerenoveerd worden, reken dan ook een uitbreiding door. Dat deden wij bij projecten in Schiedam en Zoeterwoude-Dorp. Uitbreiden bleek daar maar een fractie meer te kosten dan alleen renoveren. De opdrachtgever kreeg voor een klein verschil een groter balkon, en dat is een sterk verhaal in je offerte."
+					},
+					{
+						"type": "p",
+						"text": "Of dat bij jouw project ook zo uitpakt, hangt af van de constructie, de gewenste maat en de vergunning. Vraag daarom beide opties tegelijk aan. Dan kun je ze eerlijk naast elkaar leggen en de opdrachtgever een echte keuze geven."
+					},
+					{
+						"type": "h2",
+						"text": "Waar kan het balkon aan vast?"
+					},
+					{
+						"type": "p",
+						"text": "Begin bij het gebouw, niet bij het balkon. Een betonvloer, een houten balklaag en een gemetselde gevel vragen elk om een andere oplossing. Oude tekeningen helpen, maar laten niet altijd zien hoe het echt gebouwd is. Het komt regelmatig voor dat een vloer anders ligt of een gevel anders is opgebouwd dan op papier."
+					},
+					{
+						"type": "p",
+						"text": "Maak daarom waar nodig een klein stuk open voordat de constructie wordt uitgewerkt. De constructeur bepaalt daarna of de bestaande constructie de krachten aankan en welke manier van dragen past. Daarover lees je meer in onze blog over ophangen, uitkragen of op kolommen."
+					},
+					{
+						"type": "h2",
+						"text": "Van wie is het deel waar je op steunt?"
+					},
+					{
+						"type": "p",
+						"text": "Een uitbouw onder het balkon of de tuin van de onderburen lijkt soms een logische plek voor een kolom of steunpunt. Hoort dat deel bij een andere woning, dan kun je het niet zomaar gebruiken. Controleer daarom vooraf wat van de opdrachtgever is, wat van de buren en wat gemeenschappelijk. Bij een appartement heb je bijna altijd ook met de VvE te maken, en die moet vaak eerst instemmen."
+					},
+					{
+						"type": "p",
+						"text": "Praat ook vroeg met de buren. Een ontwerp dat technisch klopt maar waar de onderburen niet mee akkoord gaan, moet later worden omgegooid. Dat kost tijd en geld."
+					},
+					{
+						"type": "h2",
+						"text": "Heb je een vergunning nodig?"
+					},
+					{
+						"type": "p",
+						"text": "Vaak wel, omdat een balkon het aanzicht van het gebouw verandert. Doe de vergunningcheck in het Omgevingsloket en vraag bij twijfel de gemeente. Houd er rekening mee dat de gemeente om extra constructieve stukken kan vragen, zoals een berekening van de aansluiting op de bestaande vloer. Start de productie pas als duidelijk is wat er is goedgekeurd. Een balkon dat al gemaakt is en dan anders moet, is het duurste scenario."
+					},
+					{
+						"type": "h2",
+						"text": "Hoe komt het balkon op zijn plek?"
+					},
+					{
+						"type": "p",
+						"text": "Een balkon aan de achtergevel kan op tekening hetzelfde zijn als een balkon aan de straatkant. In de uitvoering is het een ander verhaal. Kijk daarom vooraf naar de toegang, de ruimte voor een kraan, de steigers en wat er eventueel door de woning moet. Soms is het slimmer om een balkon in delen te maken en op de bouw met bouten te verbinden. Dat scheelt een kraan en houdt de planning in de hand."
+					},
+					{
+						"type": "h2",
+						"text": "Wat stuur je mee met je aanvraag?"
+					},
+					{
+						"type": "p",
+						"text": "Voor een goede prijs heeft de staalbouwer het adres en de verdieping nodig, foto’s van de gevel, de onderkant en de omgeving, en de gewenste breedte en diepte. Stuur bestaande tekeningen mee als die er zijn, en geef aan wat je weet over de vloer en de gevel. Vermeld van wie de delen eronder en ernaast zijn, hoe het staat met de vergunning en de constructieberekening, en welk hekwerk, welke vloer en welke kleur de opdrachtgever wil. Geef ook aan hoe de plek bereikbaar is voor de montage."
+					},
+					{
+						"type": "p",
+						"text": "Is nog niet alles bekend? Begin dan met foto’s en globale maten. Geef wel aan wat nog onzeker is, zodat dat duidelijk in de offerte staat en niet later als meerwerk terugkomt."
+					}
+				],
+				"faq": [
+					{
+						"q": "Kan een bestaand balkon groter worden gemaakt?",
+						"a": "Vaak wel. Of het kan, hangt af van wat de gevel en de vloer kunnen dragen en wat de gemeente toestaat. Bij een renovatie is het vaak maar een klein verschil in prijs."
+					},
+					{
+						"q": "Hoe lang duurt het om een stalen balkon te maken?",
+						"a": "Dat hangt af van de vergunning, het tekenwerk en het aantal balkons. De productie en montage zelf gaan snel, omdat het balkon in de werkplaats wordt gemaakt en op de bouw alleen nog wordt geplaatst."
+					},
+					{
+						"q": "Wie regelt de constructieve berekening?",
+						"a": "De constructeur van het project. Wij leveren de werktekeningen en stemmen de details met hem af."
+					}
+				],
+				"cta": {
+					"title": "Laat ons meekijken",
+					"text": "FerroWorks maakt stalen balkons voor aannemers, van inmeten en werktekening tot productie en montage. Stuur je foto’s of tekening, dan kijken wij mee welke oplossing past.",
+					"button": "Stuur je foto’s of tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "balkon-ophangen-uitkragen-kolommen",
+				"slug": "balkon-ophangen-uitkragen-kolommen",
+				"title": "Balkon ophangen, uitkragen of op kolommen: wat past bij welk gebouw?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "3 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Balkon ophangen, uitkragen of op kolommen? | FerroWorks",
+				"seoDescription": "Drie manieren om een stalen balkon te dragen. Lees wanneer je uitkragen, ophangen of kolommen kiest en wat dat betekent voor je project.",
+				"linkInstructions": "“stalen balkons” → /diensten/balkons · “Amsterdam” → its project page, if there is one · “balkon vervangen of uitbreiden” → /blog/balkon-vervangen-uitbreiden- aannemer · related blogs: /blog/balkon-vervangen-uitbreiden-aannemer, /blog/stalen- balustrades-appartementen",
+				"links": [{
+					"text": "stalen balkons",
+					"url": "/diensten/balkons"
+				}, {
+					"text": "balkon vervangen of uitbreiden",
+					"url": "/blog/balkon-vervangen-uitbreiden-aannemer"
+				}],
+				"related": ["/blog/balkon-vervangen-uitbreiden-aannemer", "/blog/stalen-balustrades-appartementen"],
+				"photoDescription": "gevel met stalen balkons, van onderaf",
+				"image": "/blog-images/balkon-ophangen-uitkragen-kolommen.webp",
+				"photo2": "/blog-images/balkon-ophangen-uitkragen-kolommen.webp",
+				"imageAlt": "gevel met stalen balkons, van onderaf",
+				"excerpt": "Een stalen balkon kan vrij uitkragen, aan trekstangen hangen of op kolommen staan. Welke oplossing past, hangt vooral af van wat de gevel en de vloer kunnen dragen, en of de ruimte onder het balkon vrij moet blijven. De keuze bepaalt niet alleen hoe het balkon eruitziet, maar ook de prijs, de planning en wie er toestemming moet geven.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "De drie opties naast elkaar"
+					},
+					{
+						"type": "p",
+						"text": "Type Past goed als Let op"
+					},
+					{
+						"type": "p",
+						"text": "Uitkragend de vloer sterk genoeg is en je niets onder of boven het balkon wilt grote krachten op de aansluiting, zeker bij een diep balkon"
+					},
+					{
+						"type": "p",
+						"text": "Opgehangen de ruimte onder het balkon vrij moet blijven er is een sterk punt boven het balkon nodig en de stangen blijven in zicht"
+					},
+					{
+						"type": "p",
+						"text": "Op kolommen de gevel weinig kan dragen of het balkon diep wordt er is een fundering en ruimte op de grond nodig"
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer kies je een uitkragend balkon?"
+					},
+					{
+						"type": "p",
+						"text": "Een uitkragend balkon oogt rustig, omdat je geen kolommen of stangen ziet. Daar staat tegenover dat de aansluiting op het gebouw alle krachten opvangt. Bij een betonvloer zijn er vaak meer mogelijkheden dan bij een houten balklaag. Bij een diep balkon wordt de aansluiting al snel zwaar en dus duurder. Let ook op de koudebrug: waar het staal door de gevel naar binnen loopt, is een thermische onderbreking nodig om condens en kou binnen te voorkomen."
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer hang je een balkon op?"
+					},
+					{
+						"type": "p",
+						"text": "Trekstangen nemen een deel van de belasting over, waardoor de aansluiting bij de vloer minder zwaar wordt belast. De gevel boven het balkon moet dan wel sterk genoeg zijn. Controleer ook of de stangen niet voor een raam of deur langs lopen, want ze blijven altijd zichtbaar. Laat de opdrachtgever daarom vroeg een tekening of schets zien van hoe het eruit komt te zien."
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer zet je een balkon op kolommen?"
+					},
+					{
+						"type": "p",
+						"text": "Kolommen brengen de belasting naar de grond en ontlasten de gevel. Dat is handig bij oudere gebouwen met een zwakke gevel of bij grotere balkons. Je hebt dan wel een fundering nodig, en toestemming om de kolommen op die plek te zetten. Bij meerdere verdiepingen kunnen balkons boven elkaar dezelfde kolommen gebruiken, wat per balkon voordeliger is."
+					},
+					{
+						"type": "h2",
+						"text": "Wat doe je als kolommen niet mogen?"
+					},
+					{
+						"type": "p",
+						"text": "Bij een balkonproject in Amsterdam wilden de onderburen geen kolommen in hun tuin. Daarom kozen we voor verankering aan de gevel met staafankers. De tuin bleef vrij en het balkon had geen kolommen nodig. Voor zo’n situatie is dat een mooie oplossing, maar de gevel moet het wel aankunnen. De constructeur bepaalt welke ankers nodig zijn en hoe diep ze de gevel in moeten. Vraag de onderburen daarom vroeg naar hun wensen. Dat voorkomt dat je het ontwerp later moet omgooien. Meer over eigendom en toestemming lees je in onze blog over balkon vervangen of uitbreiden."
+					},
+					{
+						"type": "h2",
+						"text": "Kun je de opties combineren?"
+					},
+					{
+						"type": "p",
+						"text": "Ja. Een balkon kan bijvoorbeeld aan de gevel vastzitten en aan de voorkant op twee kolommen staan. Zo verdeel je de krachten over de gevel en de fundering, en hoeft geen van beide alles te dragen. Bij renovaties is zo’n combinatie vaak de oplossing die het best past bij een bestaand gebouw."
+					},
+					{
+						"type": "h2",
+						"text": "Wie maakt de keuze?"
+					},
+					{
+						"type": "p",
+						"text": "De constructeur rekent de oplossing door. De staalbouwer kijkt of die goed te maken en te monteren is. Laat die twee vroeg met elkaar praten. Een detail dat op papier klopt, kan in de werkplaats of op de steiger veel extra werk geven. Wij stemmen de details daarom altijd af met de constructeur voordat de werktekeningen definitief zijn."
+					}
+				],
+				"faq": [
+					{
+						"q": "Welke oplossing is het goedkoopst?",
+						"a": "Dat verschilt per gebouw. Een uitkragend balkon heeft geen fundering nodig, maar wel een zware aansluiting. Kolommen ontlasten de gevel, maar vragen een fundering. De constructie en de situatie bepalen wat het voordeligst is."
+					},
+					{
+						"q": "Heb je voor kolommen toestemming van de buren nodig?",
+						"a": "Als de kolommen op grond van de buren of van de VvE komen, wel. Regel dat vooraf, anders loopt het project vast."
+					},
+					{
+						"q": "Wat is een koudebrug bij een balkon?",
+						"a": "Een koudebrug ontstaat als staal van buiten doorloopt naar binnen. Daar koelt de vloer af en kan condens ontstaan. Een thermische onderbreking tussen balkon en vloer voorkomt dat."
+					}
+				],
+				"cta": {
+					"title": "Weet je nog niet welke optie past?",
+					"text": "Stuur foto’s van de gevel en de ruimte eronder, met de gewenste maten. Wij denken mee over de constructie van je stalen balkons en stemmen die af met de constructeur.",
+					"button": "Stuur je foto’s of tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "stalen-trap-inmeten",
+				"slug": "stalen-trap-inmeten",
+				"title": "Stalen trap inmeten: wanneer kan het en wat moet er klaar zijn?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "3 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Stalen trap inmeten: wanneer en wat moet klaar zijn? | FerroWorks",
+				"seoDescription": "Te vroeg inmeten geeft passingsproblemen, te laat kost planning. Lees wanneer je een stalen trap inmeet en wat er dan klaar moet zijn.",
+				"linkInstructions": "“stalen trappen” → /diensten/trappen · “balustrades” → /blog/stalen- balustrades-appartementen · related blogs: /blog/stalen-balustrades- appartementen, /blog/balkon-vervangen-uitbreiden-aannemer",
+				"links": [{
+					"text": "stalen trappen",
+					"url": "/diensten/trappen"
+				}, {
+					"text": "balustrades",
+					"url": "/blog/stalen-balustrades-appartementen"
+				}],
+				"related": ["/blog/stalen-balustrades-appartementen", "/blog/balkon-vervangen-uitbreiden-aannemer"],
+				"photoDescription": "stalen trap in een nieuwbouwproject",
+				"image": "/blog-images/stalen-trap-inmeten.webp",
+				"photo2": "/blog-images/stalen-trap-inmeten.webp",
+				"imageAlt": "stalen trap in een nieuwbouwproject",
+				"excerpt": "Meet een stalen trap in zodra de aansluitpunten vastzitten en de afgewerkte vloerhoogtes bekend zijn. De vloeren hoeven dan nog niet klaar te zijn, zolang de opbouwhoogtes definitief zijn. Te vroeg inmeten geeft een trap die net niet past. Te laat inmeten kost je weken in de planning.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waarom is de afgewerkte vloerhoogte zo belangrijk?"
+					},
+					{
+						"type": "p",
+						"text": "De totale hoogte van een trap wordt verdeeld over gelijke optreden. Komt er later 20 millimeter dekvloer of tegelwerk bij, dan krijgt de eerste of laatste trede een andere hoogte dan de rest. Dat loopt slecht, voldoet mogelijk niet meer aan de eisen en is in staal lastig te herstellen. Meet daarom altijd vanaf het peil en noteer de vloeropbouw beneden en boven. Geef het direct door als die opbouw nog verandert."
+					},
+					{
+						"type": "h2",
+						"text": "Wat moet er klaar zijn voor het inmeten?"
+					},
+					{
+						"type": "p",
+						"text": "Het trapgat moet de definitieve maat hebben en het peil moet duidelijk zijn aangegeven. De vloeropbouw onder en boven moet vaststaan. De wanden langs de trap staan bij voorkeur al, of in elk geval is bekend hoe dik de afwerking wordt. De plekken waar de trap aan vast komt moeten bereikbaar zijn, en het moet duidelijk zijn waar leidingen en installaties in de buurt lopen. Is dat allemaal bekend, dan kan er worden ingemeten, ook als de bouw nog volop bezig is."
+					},
+					{
+						"type": "h2",
+						"text": "Hoe meten wij een trap in?"
+					},
+					{
+						"type": "p",
+						"text": "Wij meten alle aansluitingen zelf in voordat de productie begint. Is de situatie ingewikkeld, dan kunnen we ook in 3D inmeten. Die maten verwerken we in de werktekening, zodat de trap maatvast op de bouw aankomt en past op de plek waar hij moet komen. De tekening krijg je ter controle voordat we gaan maken."
+					},
+					{
+						"type": "h2",
+						"text": "Wat doe je als de planning niet kan wachten?"
+					},
+					{
+						"type": "p",
+						"text": "Soms moet de productie starten voordat de bouw zover is. Spreek dan vaste maten af en leg vast wie ze bewaakt. Houd stelruimte op de plekken waar dat kan, bijvoorbeeld bij de voetplaat of de aansluiting op het bordes. Zo vang je kleine afwijkingen op zonder op de bouw te hoeven slijpen of lassen."
+					},
+					{
+						"type": "h2",
+						"text": "Wat gaat er vaak mis?"
+					},
+					{
+						"type": "p",
+						"text": "De meest voorkomende fout is dat de tekening als maat wordt gebruikt, terwijl de bouw afwijkt. Een trapgat dat 30 millimeter kleiner is dan getekend, is op de bouw een groot probleem. Ook komt het voor dat de vloeropbouw na het inmeten nog verandert, zonder dat de staalbouwer het hoort."
+					},
+					{
+						"type": "p",
+						"text": "Een klassieker is de trap die precies past, maar niet meer naar binnen kan. Dat klinkt als een grap, tot je met een trap voor een dichte gevel staat. Controleer daarom de route naar binnen tegelijk met de maten, en bespreek of de trap in delen moet worden gemaakt. Let ten slotte op de leuning: die kan botsen met een kozijn, een deur of een leiding die op de tekening nergens stond."
+					},
+					{
+						"type": "h2",
+						"text": "Hoe plan je het inmeten?"
+					},
+					{
+						"type": "p",
+						"text": "Werk terug vanaf de montagedatum. Reken tijd voor de werktekening, de controle en het akkoord, de productie, het verzinken of coaten en het transport. Plan het inmeten vóór het definitieve akkoord op de tekening, zodat de werkelijke maten erin staan. En geef wijzigingen na het inmeten direct door, niet pas als de trap al in productie is."
+					}
+				],
+				"faq": [
+					{
+						"q": "Kan een stalen trap worden ingemeten voordat de vloeren liggen?",
+						"a": "Ja, als de opbouwhoogte van de vloeren definitief is. De vloer zelf hoeft er nog niet te liggen."
+					},
+					{
+						"q": "Hoe lang duurt het van inmeten tot montage?",
+						"a": "Dat hangt af van het tekenwerk, het akkoord en de afwerking. Geef je gewenste montagedatum door, dan plannen we het inmeten zo dat die haalbaar is."
+					},
+					{
+						"q": "Wat als de maten op de bouw afwijken van de tekening?",
+						"a": "Daarom meten wij altijd zelf in. De trap wordt gemaakt op de werkelijke maten, niet op die van de tekening."
+					}
+				],
+				"cta": {
+					"title": "Een stalen trap in je planning?",
+					"text": "FerroWorks meet in, tekent, produceert en monteert stalen trappen en bordessen voor aannemers. Stuur je tekening en gewenste montagedatum, dan kijken we wanneer inmeten het beste kan. Lees ook wat je nodig hebt voor de balustrades erbij.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "stalen-balustrades-appartementen",
+				"slug": "stalen-balustrades-appartementen",
+				"title": "Stalen balustrades voor appartementen: wat heeft de staalbouwer nodig voor een prijs?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "3 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Stalen balustrades appartementen: zo vraag je een prijs aan | FerroWorks",
+				"seoDescription": "Welke gegevens heeft een staalbouwer nodig voor een goede prijs van balustrades? Uitleg over herhaling, hoogte, bevestiging en montage.",
+				"linkInstructions": "“hekwerken en balustrades” → /diensten/hekwerken · “De Pijp” → /projecten/hekwerk-amsterdam-de-pijp · “verzinken of RVS” → /blog/verzinken-of-rvs · related blogs: /blog/verzinken-of-rvs, /blog/balkon-vervangen-uitbreiden-aannemer",
+				"links": [
+					{
+						"text": "hekwerken en balustrades",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "De Pijp",
+						"url": "/projecten/hekwerk-amsterdam-de-pijp"
+					},
+					{
+						"text": "verzinken of RVS",
+						"url": "/blog/verzinken-of-rvs"
+					}
+				],
+				"related": ["/blog/verzinken-of-rvs", "/blog/balkon-vervangen-uitbreiden-aannemer"],
+				"photoDescription": "appartementengebouw met stalen balustrades",
+				"image": "/blog-images/stalen-balustrades-appartementen.webp",
+				"photo2": "/blog-images/stalen-balustrades-appartementen.webp",
+				"imageAlt": "appartementengebouw met stalen balustrades",
+				"excerpt": "Voor een goede prijs heeft een staalbouwer de lengtes, het aantal hoeken, de bevestiging, het type vulling en de afwerking nodig. Alleen het aantal meters is niet genoeg. Twee projecten met evenveel meters kunnen heel verschillend zijn om te maken en te monteren, en dus ook in prijs.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waarom zegt een meterprijs niet alles?"
+					},
+					{
+						"type": "p",
+						"text": "Honderd meter in gelijke, rechte delen maak je in serie. Honderd meter verdeeld over balkons met verschillende maten en hoeken vraagt veel meer tekenwerk, lassen en montage. Vraag je een meterprijs, stuur dan altijd een overzicht mee van de typen en aantallen. Anders vergelijk je prijzen die niet over hetzelfde gaan."
+					},
+					{
+						"type": "h2",
+						"text": "Wat bepaalt de prijs?"
+					},
+					{
+						"type": "p",
+						"text": "Herhaling is de grootste factor: hoeveel balustrades zijn precies gelijk? Daarna tellen de hoeken, want elke hoek vraagt extra werk. De vulling maakt verschil, zoals spijlen, lamellen of een ander type. De bevestiging bepaalt veel van het montagewerk: op de vloer, tegen de zijkant van de vloer of tussen wanden. De afwerking telt mee, zoals verzinkt, gepoedercoat of allebei, en in welke kleur. En tot slot de montage: kan dat vanaf een steiger, een hoogwerker of alleen vanaf het balkon zelf?"
+					},
+					{
+						"type": "h2",
+						"text": "Welke hoogte moet een balustrade hebben?"
+					},
+					{
+						"type": "p",
+						"text": "Bij nieuwbouw is een vloerafscheiding in de basis minimaal 1 meter hoog, gemeten vanaf de vloer. Ligt de vloer meer dan 13 meter boven het terrein, dan is dat minimaal 1,2 meter. Dat staat in artikel 4.21 van het Besluit bouwwerken leefomgeving. Er zijn uitzonderingen, en voor openingen in de balustrade gelden aparte regels. Bij renovatie kunnen andere eisen gelden."
+					},
+					{
+						"type": "p",
+						"text": "Meet altijd vanaf de afgewerkte vloer. Komt er nog een vlonder of tegels op het balkon, dan blijft er minder hoogte over dan op de ruwbouwtekening staat. Dat is een bekende valkuil."
+					},
+					{
+						"type": "h2",
+						"text": "Hoe houd je de prijs beheersbaar?"
+					},
+					{
+						"type": "p",
+						"text": "Kijk of je maten gelijk kunt trekken. Door een klein verschil per balkon moeten onderdelen soms apart worden getekend en gezaagd. Met een paar vaste typen kan de staalbouwer grotere series maken en gaat de montage vlotter. Bespreek dit voordat de tekeningen definitief zijn, want daarna is het lastig om nog te schuiven."
+					},
+					{
+						"type": "p",
+						"text": "Ook de materiaalkeuze telt. Voor grote series is verzinkt staal vaak voordelig. Bij kleinere hekwerken kan RVS juist goedkoper uitpakken. Lees daarover onze blog over verzinken of RVS."
+					},
+					{
+						"type": "h2",
+						"text": "Waarom telt de montageroute mee in de prijs?"
+					},
+					{
+						"type": "p",
+						"text": "De route naar het balkon bepaalt hoe groot de delen kunnen zijn en of er een kraan nodig is. Bij een balkonproject in De Pijp in Amsterdam keken we na het inmeten daarom eerst naar die route. Daarop hebben we de lengte van de hekwerken afgestemd. Ze konden in twee delen door de woning naar het balkon en zijn daar gemonteerd, zonder dure kraan."
+					},
+					{
+						"type": "p",
+						"text": "Stuur bij je aanvraag dus ook foto’s mee van de toegang, het trappenhuis en de deuren. Dan kan de staalbouwer daar bij het ontwerp en de prijs al rekening mee houden."
+					},
+					{
+						"type": "h2",
+						"text": "Wat stuur je mee met je prijsaanvraag?"
+					},
+					{
+						"type": "p",
+						"text": "Stuur gevelaanzichten en plattegronden, en een overzicht van de aantallen per type met lengtes en hoeken. Geef de hoogte en de afgewerkte vloeropbouw aan, het type vulling, het bevestigingsdetail en de ondergrond, en de afwerking en kleur. Vermeld wie de constructieve berekening verzorgt, hoe er gemonteerd kan worden en wat de gewenste planning is. Hoe completer de aanvraag, hoe scherper en betrouwbaarder de prijs."
+					}
+				],
+				"faq": [
+					{
+						"q": "Kun je een prijs per meter geven?",
+						"a": "Als indicatie wel, maar alleen met een overzicht van typen, hoeken en aantallen. Zonder die gegevens zegt een meterprijs weinig."
+					},
+					{
+						"q": "Moet een balustrade constructief worden berekend?",
+						"a": "Ja, een balustrade moet de voorgeschreven belasting kunnen opnemen. Meestal rekent de constructeur van het project dit door, of wordt het in overleg met ons geregeld."
+					},
+					{
+						"q": "Kan een balustrade in een RAL-kleur?",
+						"a": "Ja. Meestal wordt het staal eerst verzinkt en daarna gepoedercoat in de gewenste kleur."
+					}
+				],
+				"cta": {
+					"title": "Balustrades in je project?",
+					"text": "FerroWorks maakt en monteert stalen hekwerken en balustrades voor aannemers, met spijlen of lamellen. Stuur je tekeningen, dan kijken we ook waar herhaling mogelijk is.",
+					"button": "Stuur je tekeningen",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "verzinken-of-rvs",
+				"slug": "verzinken-of-rvs",
+				"title": "Verzinken of RVS? Kijk verder dan de kiloprijs",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "2 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Verzinken of RVS? Zo kies je voor jouw project | FerroWorks",
+				"seoDescription": "RVS kost per kilo meer dan staal, maar kijk ook naar verzinken, transport en tijd. Lees wanneer verzinkt staal of RVS beter past.",
+				"linkInstructions": "“hekwerken” → /diensten/hekwerken · “staalconstructies” → /diensten/staalconstructies · “De Pijp” → /projecten/hekwerk-amsterdam-de-pijp · “304 of 316” → /blog/rvs-304-of-316 · related blogs: /blog/rvs-304-of-316, /blog/prijs- rvs-laswerk",
+				"links": [
+					{
+						"text": "hekwerken",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "staalconstructies",
+						"url": "/diensten/staalconstructies"
+					},
+					{
+						"text": "De Pijp",
+						"url": "/projecten/hekwerk-amsterdam-de-pijp"
+					},
+					{
+						"text": "304 of 316",
+						"url": "/blog/rvs-304-of-316"
+					}
+				],
+				"related": ["/blog/rvs-304-of-316", "/blog/prijs-rvs-laswerk"],
+				"photoDescription": "RVS-hekwerk naast verzinkt staalwerk",
+				"image": "/blog-images/verzinken-of-rvs.webp",
+				"photo2": "/blog-images/verzinken-of-rvs.webp",
+				"imageAlt": "RVS-hekwerk naast verzinkt staalwerk",
+				"excerpt": "Verzinkt staal is vaak de logische keuze voor staalwerk buiten. RVS is per kilo duurder, maar kan bij kleine onderdelen of een krappe planning toch voordeliger uitpakken. Vergelijk daarom niet alleen de kiloprijs, maar de totale kosten en de doorlooptijd.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waarom zegt de kiloprijs niet alles?"
+					},
+					{
+						"type": "p",
+						"text": "Verzinkt staal gaat na het lassen nog naar de verzinkerij. Dat betekent extra transport, extra tijd in de planning en soms nabewerking als er na het verzinken iets moet worden rechtgezet of bijgewerkt. Bij RVS valt die stap weg, maar zijn het materiaal en vaak ook de bewerking duurder."
+					},
+					{
+						"type": "p",
+						"text": "Zet daarom alle posten naast elkaar: het materiaal, het zagen, lassen en afwerken, het verzinken of een andere oppervlaktebehandeling, het transport en de doorlooptijd. Bij zwaar constructiewerk telt het materiaal meestal het zwaarst. Bij kleine onderdelen wegen de andere posten relatief veel meer mee."
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer kies je verzinkt staal?"
+					},
+					{
+						"type": "p",
+						"text": "Verzinkt staal past goed bij grotere en zwaardere constructies, zoals staalconstructies, balkons en trappen buiten. Het is ook de logische keuze als het staal toch een kleur krijgt met poedercoating. En het werkt goed als er genoeg tijd in de planning zit voor het verzinken en het transport."
+					},
+					{
+						"type": "p",
+						"text": "Houd bij het ontwerp wel rekening met het zinkbad. Holle profielen hebben gaten nodig om lucht en zink te laten in- en uitstromen, en dun of ongelijk materiaal kan in het hete bad vervormen. Een goede staalbouwer houdt daar in de werktekening al rekening mee."
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer is RVS het bekijken waard?"
+					},
+					{
+						"type": "p",
+						"text": "RVS is interessant bij kleine of fijne onderdelen met weinig gewicht, als de planning krap is, bij leuningen en andere delen die mensen vaak aanraken, en als je het materiaal in het zicht wilt houden zonder coating. RVS heeft geen zinklaag of verf nodig als bescherming tegen roest. Met de juiste soort en af en toe schoonmaken blijft het lang mooi."
+					},
+					{
+						"type": "h2",
+						"text": "Waarom maken wij kleinere hekwerken vaak in RVS?"
+					},
+					{
+						"type": "p",
+						"text": "Bij verzinken betaal je ook opstartkosten. Bij een klein hekwerk drukken die zwaar op de prijs, omdat je ze over weinig meters verdeelt. Met RVS heb je die kosten niet, en ook geen extra transport en wachttijd. Daarom maken wij kleinere hekwerken over het algemeen in RVS, zoals bij projecten in De Pijp, Oud-Zuid en Den Haag."
+					},
+					{
+						"type": "h2",
+						"text": "RVS 304 of 316?"
+					},
+					{
+						"type": "p",
+						"text": "Ook RVS kan vlekken krijgen als de soort niet past bij de plek. Voor veel toepassingen is 304 geschikt. Dicht bij zee, bij strooizout of bij een zwembad ligt 316 meer voor de hand. Lees daarover meer in onze blog over 304 of 316."
+					},
+					{
+						"type": "h2",
+						"text": "Vier vragen voordat je kiest"
+					},
+					{
+						"type": "p",
+						"text": "Waar komt het staalwerk te staan, binnen, buiten of aan de kust? Hoe zwaar is het, en is het dragend? Hoeveel tijd zit er tussen de opdracht en de montage? En moet het een kleur krijgen? Met de antwoorden op die vier vragen is de keuze meestal snel gemaakt."
+					}
+				],
+				"faq": [
+					{
+						"q": "Is RVS altijd duurder dan verzinkt staal?",
+						"a": "Per kilo wel. Maar bij kleine onderdelen kan RVS toch voordeliger zijn, omdat de opstartkosten van het verzinken en het transport wegvallen."
+					},
+					{
+						"q": "Hoe lang duurt verzinken?",
+						"a": "Reken op enkele dagen tot een week extra in de planning, inclusief transport. Bij drukte bij de verzinkerij kan dat langer zijn."
+					},
+					{
+						"q": "Kan RVS ook een kleur krijgen?",
+						"a": "Ja, RVS kan worden gecoat, maar meestal wordt het juist gekozen omdat het zonder coating mooi blijft."
+					}
+				],
+				"cta": {
+					"title": "Twijfel je bij jouw project?",
+					"text": "Stuur je tekening. Wij kijken welke uitvoering past bij het gebruik, de planning en het budget.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "rvs-304-of-316",
+				"slug": "rvs-304-of-316",
+				"title": "RVS 304 of 316: welke zet je in je bestek of offerte?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "2 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "RVS 304 of 316? Zo kies je voor jouw project | FerroWorks",
+				"seoDescription": "Moet je hekwerk of leuning in RVS 304 of 316? Lees wanneer 304 genoeg is, wanneer je 316 nodig hebt en wat het kost als je verkeerd kiest.",
+				"linkInstructions": "“hekwerken” → /diensten/hekwerken · “scheepsbouw” → /sectoren/scheepsbouw · “roestvlekken” → /blog/roestvlekken-rvs-voorkomen · related blogs: /blog/verzinken-of-rvs, /blog/prijs-rvs-laswerk",
+				"links": [
+					{
+						"text": "hekwerken",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "scheepsbouw",
+						"url": "/sectoren/scheepsbouw"
+					},
+					{
+						"text": "roestvlekken",
+						"url": "/blog/roestvlekken-rvs-voorkomen"
+					}
+				],
+				"related": ["/blog/verzinken-of-rvs", "/blog/prijs-rvs-laswerk"],
+				"photoDescription": "RVS-balustrade buiten, dichtbij",
+				"image": "/blog-images/rvs-304-of-316.webp",
+				"photo2": "/blog-images/rvs-304-of-316.webp",
+				"imageAlt": "RVS-balustrade buiten, dichtbij",
+				"excerpt": "Staat het RVS binnen, of buiten in het binnenland zonder strooizout? Dan is 304 meestal genoeg. Komt er zout of chloor bij, zoals aan de kust, op een schip, boven een gestrooide weg of bij een zwembad? Kies dan 316. Wie hier bezuinigt op de verkeerde plek, krijgt binnen een paar jaar bruine vlekken en een ontevreden opdrachtgever.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waarom maakt het uit?"
+					},
+					{
+						"type": "p",
+						"text": "Beide soorten zijn roestvast, maar niet even goed bestand tegen zout. RVS 316 bevat molybdeen, en dat maakt het veel beter bestand tegen zeewater, strooizout en chloor. Bij 304 kan zout op den duur kleine putjes en bruine vlekken geven. Dat is geen constructief probleem, maar wel een zichtbaar probleem. En op een balkonhek of entreeleuning is dat precies waar de bewoner of opdrachtgever naar kijkt."
+					},
+					{
+						"type": "table",
+						"headers": [
+							"",
+							"RVS 304",
+							"RVS 316"
+						],
+						"rows": [
+							[
+								"Binnen",
+								"goed",
+								"niet nodig"
+							],
+							[
+								"Buiten, binnenland",
+								"goed, met af en toe schoonmaken",
+								"als het mooi moet blijven met weinig onderhoud"
+							],
+							[
+								"Kust, strooizout, zwembad",
+								"niet geschikt",
+								"goed"
+							],
+							[
+								"Op of aan een schip",
+								"niet geschikt",
+								"standaard"
+							],
+							[
+								"Prijs",
+								"lager",
+								"hoger"
+							]
+						]
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer is 304 genoeg?"
+					},
+					{
+						"type": "p",
+						"text": "Voor binnenwerk zoals trapleuningen, balustrades in een trappenhuis of een vide is 304 bijna altijd voldoende. Ook voor hekwerken en leuningen buiten in een woonwijk midden in het land werkt 304 goed, zolang de regen het kan schoonspoelen. Let wel op plekken waar vuil blijft liggen, zoals onder een overkapping of vlak langs een drukke weg. Daar helpt het om het een of twee keer per jaar af te nemen met water."
+					},
+					{
+						"type": "h2",
+						"text": "Wanneer moet je 316 kiezen?"
+					},
+					{
+						"type": "p",
+						"text": "Binnen een paar kilometer van de kust, op balkons boven een weg waar in de winter gestrooid wordt, bij zwembaden en in de scheepsbouw kies je 316. Ook als de opdrachtgever een hekwerk wil dat jarenlang mooi blijft zonder dat iemand ernaar omkijkt, is 316 de veilige keuze."
+					},
+					{
+						"type": "h2",
+						"text": "Is het verschil in prijs groot?"
+					},
+					{
+						"type": "p",
+						"text": "Het materiaal van 316 is duidelijk duurder dan 304. Maar bij een hekwerk of leuning zit het grootste deel van de prijs in het maken, lassen en afwerken, niet in het materiaal. Op het totaal valt het verschil daarom vaak mee. Vergelijk dat met de kosten van achteraf: roestvlekken laten verwijderen, onderdelen vervangen of een klacht van de opdrachtgever afhandelen. Dan is 316 op de juiste plek bijna altijd de goedkoopste keuze."
+					},
+					{
+						"type": "h2",
+						"text": "Zet het duidelijk in je stukken"
+					},
+					{
+						"type": "p",
+						"text": "Noem in je bestek of aanvraag niet alleen “RVS”, maar de soort. Een veelgebruikte omschrijving is RVS 304L (1.4307) of RVS 316L (1.4404). De L staat voor een variant die beter geschikt is om te lassen. Vraag bij oplevering het materiaalcertificaat op. Dan weet je zeker dat er geleverd is wat je hebt gevraagd, want aan de buitenkant zie je het verschil niet."
+					},
+					{
+						"type": "h2",
+						"text": "Ook 316 heeft goede afwerking nodig"
+					},
+					{
+						"type": "p",
+						"text": "Ook RVS 316 kan bruine vlekken krijgen als het na het lassen niet goed is schoongemaakt. De soort is dus niet het enige dat telt. Lees in onze blog over roestvlekken waar je verder op let."
+					}
+				],
+				"faq": [
+					{
+						"q": "Kun je zien of een hekwerk van 304 of 316 is?",
+						"a": "Nee, met het blote oog niet. Vraag het materiaalcertificaat van de leverancier op, of laat het meten."
+					},
+					{
+						"q": "Wat kies ik als ik twijfel?",
+						"a": "Kies buiten bij twijfel voor 316. Het verschil op het totaal is meestal klein, en je voorkomt klachten achteraf."
+					},
+					{
+						"q": "Moet RVS buiten onderhouden worden?",
+						"a": "Weinig. Een of twee keer per jaar afnemen met water en een zachte doek of borstel houdt het mooi, vooral op plekken waar de regen niet komt."
+					}
+				],
+				"cta": {
+					"title": "Twijfel je welke soort je nodig hebt?",
+					"text": "Stuur je tekening of een paar foto’s van de plek. Wij adviseren welke RVS-soort past en wat dat betekent voor de prijs.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "tig-laswerk-uitbesteden",
+				"slug": "tig-laswerk-uitbesteden",
+				"title": "RVS- of aluminium laswerk uitbesteden: zo krijg je wat je verwacht",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "2 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "RVS of aluminium laswerk uitbesteden: waar let je op? | FerroWorks",
+				"seoDescription": "Laat je RVS of aluminium maken? Lees wat je aanlevert, hoe je de afwerking vastlegt en hoe je een werkplaats kiest die levert wat je verwacht.",
+				"linkInstructions": "“staalconstructies” → /diensten/staalconstructies · “industrie” → /sectoren/industrie · “prijs” → /blog/prijs-rvs-laswerk · related blogs: /blog/rvs-304-of- 316, /blog/roestvlekken-rvs-voorkomen",
+				"links": [
+					{
+						"text": "staalconstructies",
+						"url": "/diensten/staalconstructies"
+					},
+					{
+						"text": "industrie",
+						"url": "/sectoren/industrie"
+					},
+					{
+						"text": "prijs",
+						"url": "/blog/prijs-rvs-laswerk"
+					}
+				],
+				"related": ["/blog/rvs-304-of-316", "/blog/roestvlekken-rvs-voorkomen"],
+				"photoDescription": "strakke TIG-las op een RVS-leuning, dichtbij",
+				"image": "/blog-images/tig-laswerk-uitbesteden.webp",
+				"photo2": "/blog-images/tig-laswerk-uitbesteden.webp",
+				"imageAlt": "strakke TIG-las op een RVS-leuning, dichtbij",
+				"excerpt": "Bij RVS- en aluminium laswerk gaat het zelden mis op het lassen zelf. Het gaat mis op verwachtingen: de afwerking is anders dan bedoeld, de maten kloppen net niet of het RVS krijgt na een jaar vlekken. Je voorkomt dat door vooraf drie dingen vast te leggen: wat je aanlevert, hoe het eruit moet zien en wie het maakt.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Lever aan wat de werkplaats nodig heeft"
+					},
+					{
+						"type": "p",
+						"text": "Hoe duidelijker je aanvraag, hoe beter de prijs klopt en hoe minder meerwerk achteraf. Stuur een tekening of 3D-model met maten. Noem de materiaalsoort, bijvoorbeeld RVS 316L of aluminium, en de diktes als die al bekend zijn. Geef aan hoeveel stuks je nodig hebt en wanneer het klaar moet zijn. Heb je nog geen tekening, stuur dan een schets met foto’s van de situatie. Een goede werkplaats denkt mee en kan het tekenwerk vaak overnemen."
+					},
+					{
+						"type": "h2",
+						"text": "Leg de afwerking vast, met een voorbeeld"
+					},
+					{
+						"type": "p",
+						"text": "Dit is het punt waar de meeste misverstanden ontstaan. “Netjes gelast” betekent voor iedereen iets anders. De las kan zichtbaar blijven als strakke rups, hij kan worden schoongemaakt, of hij kan helemaal worden weggeslepen en geborsteld zodat je niet meer ziet waar hij zit. Dat laatste kost veel meer tijd en dus geld."
+					},
+					{
+						"type": "p",
+						"text": "Geef daarom per onderdeel aan welke lassen in het zicht komen en hoe die eruit moeten zien. Het makkelijkst is een foto van een voorbeeld dat je goed vindt. Bespreek ook of het werk na het lassen wordt gereinigd. Bij RVS buiten is dat nodig om roestvlekken te voorkomen."
+					},
+					{
+						"type": "h2",
+						"text": "Kies de werkplaats op eerder werk"
+					},
+					{
+						"type": "p",
+						"text": "Vraag foto’s van vergelijkbaar werk en kijk naar de lassen. Een goede las is gelijkmatig van breedte en heeft een regelmatig patroon. Bij RVS is een lichte, goudgele kleur langs de las een goed teken. Donkerblauwe of grijze verkleuring betekent meer nabewerking, en als dat niet goed gebeurt, roest het daar later."
+					},
+					{
+						"type": "p",
+						"text": "Vraag ook hoe de werkplaats RVS en aluminium gescheiden houdt van gewoon staal. Slijpstof van staal op RVS geeft roestplekjes die op het werk lijken te zitten, terwijl het materiaal zelf goed is."
+					},
+					{
+						"type": "h2",
+						"text": "Vraag naar certificering bij dragend werk"
+					},
+					{
+						"type": "p",
+						"text": "Is het onderdeel dragend, zoals een frame, een bordes of een onderdeel van een staalconstructie? Dan moet de maker gecertificeerd zijn volgens EN 1090. Dat geldt ook voor RVS en aluminium. FerroWorks is gecertificeerd volgens EN 1090 in uitvoeringsklasse EXC2. Bij leidingwerk of werk in de voedingsmiddelen- en procesindustrie gelden vaak eigen eisen van de opdrachtgever. Stuur die mee bij je aanvraag."
+					},
+					{
+						"type": "h2",
+						"text": "Wat bepaalt de prijs?"
+					},
+					{
+						"type": "p",
+						"text": "Bij RVS en aluminium is de tijd meestal de grootste post, meer dan het materiaal. Het aantal meter las, het aantal zichtlassen en vooral de afwerking bepalen hoeveel uur er in een stuk gaat. Wil je weten waar je kunt besparen, lees dan onze blog over de prijs van RVS-laswerk."
+					}
+				],
+				"faq": [
+					{
+						"q": "Welk lasproces wordt er gebruikt voor RVS en aluminium?",
+						"a": "Meestal TIG-lassen. Dat geeft een strakke las met weinig nabewerking en is geschikt voor dun materiaal. Voor dikker werk wordt soms MIG gebruikt, omdat dat sneller gaat."
+					},
+					{
+						"q": "Kan ik een los onderdeel laten maken, of alleen complete projecten?",
+						"a": "Beide. Wij maken losse onderdelen en series, maar ook complete constructies voor de bouw en de industrie."
+					},
+					{
+						"q": "Hoe snel kan het klaar zijn?",
+						"a": "Dat hangt af van de omvang, het materiaal en de planning. Geef bij je aanvraag aan wanneer je het nodig hebt, dan zeggen wij direct of dat haalbaar is."
+					}
+				],
+				"cta": {
+					"title": "Zoek je een werkplaats voor RVS- of aluminium laswerk?",
+					"text": "Stuur je tekening of schets. Wij kijken mee naar de uitvoering en de afwerking, en geven een prijs waar je op kunt rekenen.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "roestvlekken-rvs-voorkomen",
+				"slug": "roestvlekken-rvs-voorkomen",
+				"title": "Roestvlekken op RVS: hoe voorkom je het bij je hekwerk of leuning?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "2 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Roestvlekken op RVS hekwerk voorkomen | FerroWorks",
+				"seoDescription": "Bruine vlekken op een nieuw RVS-hekwerk of leuning? Lees waar het vandaan komt, hoe je het voorkomt en wat je vooraf afspreekt.",
+				"linkInstructions": "“hekwerken” → /diensten/hekwerken · “balkons” → /diensten/balkons · “304 of 316” → /blog/rvs-304-of-316 · related blogs: /blog/rvs-304-of-316, /blog/tig-laswerk- uitbesteden",
+				"links": [
+					{
+						"text": "hekwerken",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "balkons",
+						"url": "/diensten/balkons"
+					},
+					{
+						"text": "304 of 316",
+						"url": "/blog/rvs-304-of-316"
+					}
+				],
+				"related": ["/blog/rvs-304-of-316", "/blog/tig-laswerk-uitbesteden"],
+				"photoDescription": "RVS-leuning buiten, schoon en zonder vlekken",
+				"image": "/blog-images/roestvlekken-rvs-voorkomen.webp",
+				"photo2": "/blog-images/roestvlekken-rvs-voorkomen.webp",
+				"imageAlt": "RVS-leuning buiten, schoon en zonder vlekken",
+				"excerpt": "Bruine vlekken op een nieuw RVS-hekwerk komen bijna nooit door slecht materiaal. Meestal is het hekwerk na het lassen niet goed schoongemaakt, is de verkeerde RVS- soort gekozen of zit er vervuiling op het oppervlak. Dat is alle drie te voorkomen, als je het vooraf goed afspreekt.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waar komen de vlekken vandaan?"
+					},
+					{
+						"type": "p",
+						"text": "RVS beschermt zichzelf met een dun, onzichtbaar laagje op het oppervlak. Op drie plekken kan dat laagje het laten afweten."
+					},
+					{
+						"type": "p",
+						"text": "De eerste is de las. Bij het lassen verkleurt het RVS ernaast geel, bruin of blauw. Op die verkleurde strook is het materiaal minder goed beschermd. Wordt die verkleuring niet goed verwijderd, dan verschijnen daar na een tijdje bruine strepen."
+					},
+					{
+						"type": "p",
+						"text": "De tweede is vervuiling. Als RVS wordt geslepen met gereedschap dat ook op gewoon staal is gebruikt, blijven er kleine ijzerdeeltjes op het oppervlak achter. Die roesten, en het lijkt alsof het RVS roest. Dat gebeurt ook op de bouw, als er vlak naast het hekwerk staal wordt geslepen."
+					},
+					{
+						"type": "p",
+						"text": "De derde is de omgeving. Zout uit zeelucht of strooizout tast RVS 304 aan. Op zulke plekken hoort RVS 316. Lees daarover onze blog over 304 of 316."
+					},
+					{
+						"type": "h2",
+						"text": "Spreek de nabehandeling af"
+					},
+					{
+						"type": "p",
+						"text": "Na het lassen moet RVS worden gereinigd. Dat heet beitsen of passiveren. Daarbij wordt de verkleuring langs de las verwijderd en herstelt de beschermlaag zich. Het kan met een pasta, in een bad of met een apparaat dat de las elektrisch schoonmaakt. Voor de klant maakt de methode niet veel uit. Wat telt, is dat het gebeurt."
+					},
+					{
+						"type": "p",
+						"text": "Vraag daarom bij elke offerte voor RVS hekwerken, leuningen of balustrades of het reinigen erin zit. Staat het er niet in, dan is de prijs misschien lager, maar loop je het risico dat je na een jaar vlekken hebt. Bij FerroWorks hoort het reinigen bij het laswerk."
+					},
+					{
+						"type": "h2",
+						"text": "Bescherm het hekwerk op de bouw"
+					},
+					{
+						"type": "p",
+						"text": "Het hekwerk kan in de werkplaats perfect zijn en op de bouw alsnog vervuilen. Slijpwerk aan staal in de buurt, cementspatten en bouwstof zijn de bekende boosdoeners. Monteer RVS daarom het liefst zo laat mogelijk in de bouw, of laat de beschermfolie zitten tot de vuile werkzaamheden klaar zijn. Spreek met de andere partijen af dat er niet vlak naast het RVS wordt geslepen. Dat geldt ook bij balkons waar later nog gevelwerk wordt gedaan."
+					},
+					{
+						"type": "h2",
+						"text": "Zitten er toch vlekken op?"
+					},
+					{
+						"type": "p",
+						"text": "Lichte vlekken door vervuiling zijn vaak goed te verwijderen met een RVS-reiniger en een zachte doek of schuursponsje zonder staal. Gebruik nooit staalwol of een staalborstel, want dat brengt nieuwe ijzerdeeltjes aan. Komen de vlekken steeds terug langs de lassen, dan is het reinigen na het lassen waarschijnlijk niet goed gedaan. Neem dan contact op met de maker."
+					}
+				],
+				"faq": [
+					{
+						"q": "Is RVS helemaal onderhoudsvrij?",
+						"a": "Niet helemaal. Buiten is een of twee keer per jaar afnemen met water genoeg, vooral op plekken waar de regen niet komt."
+					},
+					{
+						"q": "Kan roest op RVS weer weg?",
+						"a": "Meestal wel. Oppervlakkige vlekken zijn met een RVS-reiniger te verwijderen. Bij diepere aantasting moet het plaatselijk opnieuw worden gereinigd en gepassiveerd."
+					},
+					{
+						"q": "Krijgt 316 ook vlekken?",
+						"a": "Ja, als het na het lassen niet goed is gereinigd of als het vervuild raakt. De juiste soort en een goede nabehandeling horen bij elkaar."
+					}
+				],
+				"cta": {
+					"title": "Wil je RVS dat mooi blijft?",
+					"text": "Stuur je tekening of je vraag. Wij adviseren de juiste RVS-soort en afwerking voor jouw plek, zodat je niet achteraf voor verrassingen staat.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "aluminium-maatwerk-jachtbouw",
+				"slug": "aluminium-maatwerk-jachtbouw",
+				"title": "Aluminium en RVS maatwerk voor de jachtbouw uitbesteden: waar let je op?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "2 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Aluminium en RVS maatwerk voor de jachtbouw | FerroWorks",
+				"seoDescription": "Zoek je een maker voor aluminium of RVS onderdelen aan boord? Lees wat je kunt uitbesteden, wat je aanlevert en waar het vaak misgaat.",
+				"linkInstructions": "“scheepsbouw” → /sectoren/scheepsbouw (twice) · “RVS 316” → /blog/rvs-304- of-316 · “uitbesteden” → /blog/tig-laswerk-uitbesteden · related blogs: /blog/tig- laswerk-uitbesteden, /blog/rvs-304-of-316",
+				"links": [
+					{
+						"text": "scheepsbouw",
+						"url": "/sectoren/scheepsbouw"
+					},
+					{
+						"text": "RVS 316",
+						"url": "/blog/rvs-304-of-316"
+					},
+					{
+						"text": "uitbesteden",
+						"url": "/blog/tig-laswerk-uitbesteden"
+					}
+				],
+				"related": ["/blog/tig-laswerk-uitbesteden", "/blog/rvs-304-of-316"],
+				"photoDescription": "aluminium onderdeel voor een jacht, in de werkplaats",
+				"image": "/blog-images/aluminium-maatwerk-jachtbouw.webp",
+				"photo2": "/blog-images/aluminium-maatwerk-jachtbouw.webp",
+				"imageAlt": "aluminium onderdeel voor een jacht, in de werkplaats",
+				"excerpt": "In de jachtbouw draait alles om gewicht, maatvoering en afwerking. Aluminium en RVS maatwerk aan boord moet precies passen, licht zijn en er na jaren nog goed uitzien. Besteed je dat uit, kies dan een maker die weet hoe het aan boord werkt, en leg vooraf vast wat de werf verwacht.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Wat kun je laten maken?"
+					},
+					{
+						"type": "p",
+						"text": "Aan boord zit veel maatwerk dat niet door de werf zelf wordt gemaakt. Denk aan onderconstructies voor teakdekken, frames voor storage, kasten en technische ruimtes, steunen voor apparatuur, trappen en luiken, kabelgoten en railingwerk. Vaak in aluminium vanwege het gewicht, en in RVS waar het in het zicht komt of veel wordt aangeraakt. Onze achtergrond ligt deels in de luxe jachtbouw, en dit soort werk maken wij nog steeds voor de scheepsbouw."
+					},
+					{
+						"type": "h2",
+						"text": "Waarom ervaring in de jachtbouw telt"
+					},
+					{
+						"type": "p",
+						"text": "Werk aan boord is anders dan werk in de bouw. De ruimtes zijn krap, er is weinig recht, en alles moet passen tussen het werk van andere partijen. De eisen aan afwerking zijn hoog, ook op plekken die je pas ziet als een luik open gaat. En een werf werkt met eigen voorschriften voor materiaal, bevestigingen en documentatie. Een maker die dat kent, stelt de juiste vragen voordat hij begint. Dat scheelt aanpassingen aan boord, en dat is waar het duur wordt."
+					},
+					{
+						"type": "h2",
+						"text": "Wat lever je aan?"
+					},
+					{
+						"type": "p",
+						"text": "Stuur de tekening of het 3D-model van het onderdeel, met de plek aan boord. Voeg de specificatie van de werf toe: welk materiaal, welke afwerking, welke bevestigingen en welke documentatie er bij oplevering nodig is. Gaat het om constructieve delen, dan gelden vaak de regels van een klassebureau zoals Lloyd’s Register, DNV of Bureau Veritas. Geef dat vooraf aan, want het bepaalt welke lasser en welke lasmethode er nodig is."
+					},
+					{
+						"type": "p",
+						"text": "Is de situatie aan boord nog niet goed bekend, spreek dan af dat er wordt ingemeten of dat er eerst een mal wordt gemaakt. Bij oudere schepen of een refit is dat bijna altijd nodig."
+					},
+					{
+						"type": "h2",
+						"text": "Let op waar aluminium en RVS samenkomen"
+					},
+					{
+						"type": "p",
+						"text": "Aan boord komen aluminium en RVS vaak samen, bijvoorbeeld bij een RVS 316 railing op een aluminium voet of bij RVS bouten in aluminium. In zout water gaat het aluminium op die plek corroderen als de metalen elkaar raken. Dat is na een paar seizoenen al te zien. Zorg dat er in het ontwerp isolatie tussen zit, zoals kunststof ringen en bussen of een tussenlaag, en controleer dat bij oplevering. Een goede maker wijst je hier zelf op."
+					},
+					{
+						"type": "h2",
+						"text": "Plan het op tijd"
+					},
+					{
+						"type": "p",
+						"text": "Maatwerk voor een jacht staat vaak op het kritieke pad: het teakdek kan niet gelegd worden zonder onderconstructie, de technische ruimte niet worden afgebouwd zonder frames. Betrek de maker daarom vroeg, het liefst al als het ontwerp nog niet vastligt. Dan kan hij meedenken over gewicht en maakbaarheid, en voorkom je dat onderdelen te laat klaar zijn."
+					}
+				],
+				"faq": [
+					{
+						"q": "Kunnen jullie ook aan boord meten en monteren?",
+						"a": "Ja. Wij kunnen aan boord inmeten, en in overleg met de werf ook monteren of passen."
+					},
+					{
+						"q": "Werken jullie alleen voor superjachten?",
+						"a": "Nee. Wij maken aluminium en RVS maatwerk voor jachten, werkschepen en andere schepen, van losse onderdelen tot complete onderconstructies."
+					},
+					{
+						"q": "Welke aluminium soort wordt gebruikt aan boord?",
+						"a": "Voor plaatwerk meestal een zeewaterbestendige soort zoals 5083. De werf of de constructeur legt dat vast, wij werken volgens die specificatie."
+					}
+				],
+				"cta": {
+					"title": "Werk je aan een jacht of schip?",
+					"text": "Stuur je tekening of de vraag van de werf. Wij kijken mee naar materiaal, gewicht en uitvoering, en zeggen eerlijk wat er nodig is. Lees ook waar je op let bij het uitbesteden van RVS- en aluminium laswerk, of bekijk wat wij doen voor de scheepsbouw.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "prijs-rvs-laswerk",
+				"slug": "prijs-rvs-laswerk",
+				"title": "Wat bepaalt de prijs van RVS-laswerk?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "3 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Wat kost RVS-laswerk? Dit bepaalt de prijs | FerroWorks",
+				"seoDescription": "Waarom verschillen prijzen voor RVS-laswerk zo? Uitleg over materiaal, laswerk, afwerking, aantallen en hoe je een scherpe prijs krijgt.",
+				"linkInstructions": "“hekwerken” → /diensten/hekwerken · “trappen” → /diensten/trappen · “304 of 316” → /blog/rvs-304-of-316 · “roestvlekken” → /blog/roestvlekken-rvs-voorkomen · related blogs: /blog/verzinken-of-rvs, /blog/tig-laswerk-uitbesteden",
+				"links": [
+					{
+						"text": "hekwerken",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "trappen",
+						"url": "/diensten/trappen"
+					},
+					{
+						"text": "304 of 316",
+						"url": "/blog/rvs-304-of-316"
+					},
+					{
+						"text": "roestvlekken",
+						"url": "/blog/roestvlekken-rvs-voorkomen"
+					}
+				],
+				"related": ["/blog/verzinken-of-rvs", "/blog/tig-laswerk-uitbesteden"],
+				"photoDescription": "RVS-onderdelen en een tekening op een werkbank",
+				"image": "/blog-images/prijs-rvs-laswerk.webp",
+				"photo2": "/blog-images/prijs-rvs-laswerk.webp",
+				"imageAlt": "RVS-onderdelen en een tekening op een werkbank",
+				"excerpt": "De prijs van RVS-laswerk wordt vooral bepaald door de tijd die erin gaat, niet alleen door het materiaal. Het aantal meter las, de afwerking, het aantal stuks en hoe duidelijk de tekening is, maken samen het verschil. Wie die factoren kent, kan prijzen beter vergelijken en vaak ook besparen.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Waaruit bestaat de prijs?"
+					},
+					{
+						"type": "p",
+						"text": "Een prijs voor RVS-laswerk bestaat grofweg uit vijf delen: het materiaal, het snijden en zetten, het lassen, de afwerking en de bijkomende kosten zoals tekenwerk, transport en montage. Bij gewoon staal is het materiaal vaak de grootste post. Bij RVS is dat anders: daar is de arbeid meestal het grootste deel. Factor Wat het duurder maakt Wat het voordeliger maakt"
+					},
+					{
+						"type": "p",
+						"text": "Materiaal 316 in plaats van 304, dikke plaat, bijzondere profielen 304 waar het kan, standaard maten"
+					},
+					{
+						"type": "p",
+						"text": "Snijden en zetten veel losse delen die gelast moeten worden delen laseren en zetten in plaats van lassen"
+					},
+					{
+						"type": "p",
+						"text": "Lassen veel meter las, zichtlassen, moeilijke posities minder naden, lassen aan de achterkant"
+					},
+					{
+						"type": "p",
+						"text": "Afwerking lassen wegslijpen, polijsten, beitsen las zichtbaar laten, elektrolytisch reinigen"
+					},
+					{
+						"type": "p",
+						"text": "Aantallen één stuk, steeds andere maten series, herhaling, een mal"
+					},
+					{
+						"type": "h2",
+						"text": "Materiaal: soort en prijsschommelingen"
+					},
+					{
+						"type": "p",
+						"text": "RVS 316 is duurder dan 304, vooral door het molybdeen en het hogere nikkelgehalte. Welke soort je nodig hebt, hangt af van de plek. Lees daarover onze blog over 304 of 316. De prijs van RVS beweegt ook mee met de nikkelprijs op de wereldmarkt. Daarom zijn offertes voor RVS vaak korter geldig dan voor gewoon staal."
+					},
+					{
+						"type": "p",
+						"text": "Ook de vorm van het materiaal telt. Standaard buizen, kokers en strips zijn voordeliger dan bijzondere maten. Gezette plaat is vaak goedkoper dan een samengesteld profiel dat uit losse stukken moet worden gelast."
+					},
+					{
+						"type": "h2",
+						"text": "Lassen: elke meter telt"
+					},
+					{
+						"type": "p",
+						"text": "RVS wordt meestal met TIG gelast, en dat gaat langzamer dan lassen met MIG/MAG. Elke meter las kost dus tijd. Een ontwerp met minder naden is daarom direct voordeliger. Denk aan een plaat die wordt gezet in plaats van uit losse stroken gelast, of een buis die wordt gebogen in plaats van in verstek gezaagd en gelast."
+					},
+					{
+						"type": "p",
+						"text": "De plek van de las telt ook. Een las in de werkplaats, op de lastafel en in een goede positie, gaat sneller dan een las boven het hoofd of op de bouw. En een las aan de achterkant hoeft minder netjes te zijn dan een zichtlas."
+					},
+					{
+						"type": "h2",
+						"text": "Afwerking: vaak de verborgen post"
+					},
+					{
+						"type": "p",
+						"text": "De afwerking wordt vaak onderschat. Een las vlak slijpen en daarna borstelen tot hij niet meer te zien is, kan meer tijd kosten dan het lassen zelf. Polijsten tot een spiegelglans nog meer. Daarnaast moet gelast RVS worden gereinigd om roestvlekken te voorkomen. Kies daarom per onderdeel de afwerking die past. Een leuning die mensen aanraken in een entree vraagt om een fraaie afwerking. Een frame achter een plint niet."
+					},
+					{
+						"type": "h2",
+						"text": "Aantallen en herhaling"
+					},
+					{
+						"type": "p",
+						"text": "Bij één stuk zit een groot deel van de prijs in voorbereiding: tekenen, materiaal bestellen, instellen en een mal maken. Bij tien dezelfde stukken verdeel je die kosten over meer stuks. Daarom is de prijs per stuk bij een serie flink lager. Bij hekwerken en balustrades loont het dus om zoveel mogelijk dezelfde maten aan te houden."
+					},
+					{
+						"type": "h2",
+						"text": "Bijkomende kosten"
+					},
+					{
+						"type": "p",
+						"text": "Vergeet bij het vergelijken van offertes de bijkomende kosten niet. Wordt het tekenwerk meegenomen? Zit inmeten op de bouw erbij? Zijn transport en montage inbegrepen? Is er een materiaalcertificaat of CE-markering nodig? Een lage prijs zonder montage is uiteindelijk niet altijd goedkoper dan een hogere prijs die alles omvat."
+					},
+					{
+						"type": "h2",
+						"text": "Hoe krijg je een scherpe prijs?"
+					},
+					{
+						"type": "p",
+						"text": "Stuur een duidelijke tekening met maten, materiaal en afwerking. Geef aan welke lassen in het zicht komen. Vraag of het ontwerp met minder naden of met standaardmaten kan. En vraag de maker vroeg om mee te denken. Een kleine aanpassing in het ontwerp, bijvoorbeeld bij trappen of leuningen, scheelt vaak meer dan onderhandelen over de prijs."
+					}
+				],
+				"faq": [
+					{
+						"q": "Waarom verschillen offertes voor RVS-laswerk zo veel?",
+						"a": "Door verschillen in afwerking, in wat er is inbegrepen en in de manier van werken. Vergelijk daarom niet alleen het bedrag, maar ook wat er precies wordt geleverd."
+					},
+					{
+						"q": "Is RVS altijd duurder dan verzinkt staal?",
+						"a": "Per kilo wel. Maar bij kleine onderdelen kan RVS toch voordeliger uitpakken, omdat het verzinken en het transport naar de verzinkerij wegvallen."
+					},
+					{
+						"q": "Kun je een prijs geven zonder tekening?",
+						"a": "Een grove indicatie kan soms op basis van foto’s en maten. Voor een vaste prijs is een tekening nodig, omdat het aantal meter las en de afwerking de prijs bepalen."
+					}
+				],
+				"cta": {
+					"title": "Wil je een prijs voor je RVS-werk?",
+					"text": "Stuur je tekening of je schets. Wij kijken mee waar het slimmer of voordeliger kan, en geven een prijs waarin alles staat wat erbij hoort.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			},
+			{
+				"id": "lassen-op-locatie",
+				"slug": "lassen-op-locatie",
+				"title": "Lassen op locatie: wat moet je als aannemer regelen?",
+				"category": "Blog",
+				"date": "2026-12-19",
+				"publishedAt": "2026-12-19",
+				"readTime": "4 min",
+				"status": "Gepubliceerd",
+				"isPublished": true,
+				"author": "Michel Bedijn",
+				"seoTitle": "Lassen op locatie: zo bereid je het goed voor | FerroWorks",
+				"seoDescription": "Moet er op de bouw gelast worden? Lees wat je regelt voor stroom, brandveiligheid, weer en verzinkt staal, en wanneer bouten beter zijn.",
+				"linkInstructions": "“staalconstructies” → /diensten/staalconstructies · “balkons” → /diensten/balkons · “hekwerken” → /diensten/hekwerken · “industrie” → /sectoren/industrie · related blogs: /blog/tig-laswerk-uitbesteden, /blog/verzinken- of-rvs",
+				"links": [
+					{
+						"text": "staalconstructies",
+						"url": "/diensten/staalconstructies"
+					},
+					{
+						"text": "balkons",
+						"url": "/diensten/balkons"
+					},
+					{
+						"text": "hekwerken",
+						"url": "/diensten/hekwerken"
+					},
+					{
+						"text": "industrie",
+						"url": "/sectoren/industrie"
+					}
+				],
+				"related": ["/blog/tig-laswerk-uitbesteden", "/blog/verzinken-of-rvs"],
+				"photoDescription": "lasser aan het werk op de bouw, met afscherming",
+				"image": "/blog-images/lassen-op-locatie.webp",
+				"photo2": "/blog-images/lassen-op-locatie.webp",
+				"imageAlt": "lasser aan het werk op de bouw, met afscherming",
+				"excerpt": "Lassen op locatie is nodig als een onderdeel te groot is om te vervoeren, als het aan een bestaande constructie vast moet of als er op de bouw iets moet worden aangepast. Het werk gaat het beste als vooraf vastligt wie zorgt voor stroom, brandveiligheid en bereikbaarheid. En soms is een boutverbinding een betere keuze dan lassen.",
+				"body": [
+					{
+						"type": "h2",
+						"text": "Wanneer wordt er op locatie gelast?"
+					},
+					{
+						"type": "p",
+						"text": "Het meeste staalwerk wordt in de werkplaats gelast. Daar zijn de omstandigheden beter, gaat het sneller en is de kwaliteit makkelijker te controleren. Toch is lassen op locatie soms niet te vermijden. Denk aan het vastzetten van een stalen ligger aan een bestaande constructie, het aanpassen van een balkon of hekwerk dat niet past, het verlengen van kolommen, of het maken van onderdelen die door een smalle doorgang moeten en pas op de plek worden samengevoegd."
+					},
+					{
+						"type": "p",
+						"text": "Ook in de industrie wordt veel op locatie gelast, bijvoorbeeld bij het aanpassen van bordessen, steunen en frames in een bestaande fabriek, vaak tijdens een stilstand."
+					},
+					{
+						"type": "h2",
+						"text": "Lassen of bouten?"
+					},
+					{
+						"type": "p",
+						"text": "Voor dragende verbindingen op de bouw kiezen wij waar het kan voor een boutverbinding. Bouten zijn sneller te monteren, makkelijker te controleren en minder afhankelijk van het weer. Bij verzinkt staal blijft de zinklaag dan ook heel. Bij staalconstructies wordt dat daarom meestal al in het ontwerp zo uitgewerkt."
+					},
+					{
+						"type": "p",
+						"text": "Moet een dragende verbinding toch op de bouw worden gelast, dan moet dat in de berekening en in de lasmethode zijn vastgelegd. Volgens EN 1090 gelden voor montagelassen dezelfde eisen als voor lassen in de werkplaats. Spreek het daarom vooraf af met de constructeur."
+					},
+					{
+						"type": "h2",
+						"text": "Wat moet er op de bouw geregeld zijn?"
+					},
+					{
+						"type": "p",
+						"text": "De lasser heeft stroom nodig. Voor de meeste lasapparaten is dat een krachtstroomaansluiting van 400 volt, soms is 230 volt genoeg. Is er nog geen bouwstroom, dan kan er met een aggregaat worden gewerkt, maar dat moet vooraf bekend zijn. Zorg ook dat de werkplek bereikbaar is met het materiaal en dat er een veilige plek is om te staan, zoals een steiger, hoogwerker of rolsteiger."
+					},
+					{
+						"type": "p",
+						"text": "Leg daarnaast vast waar er gewerkt wordt en wanneer. Lassen geeft fel licht, vonken en rook. Andere vakmensen in de buurt moeten daarvan weten, en waar nodig wordt er afgeschermd met lasschermen of brandwerende dekens."
+					},
+					{
+						"type": "h2",
+						"text": "Brandveiligheid: heet werk"
+					},
+					{
+						"type": "p",
+						"text": "Lassen, slijpen en snijden met een brander heet in de bouw heet werk. Het is een van de bekende oorzaken van brand op bouwplaatsen en in bestaande gebouwen. Vonken kunnen meters ver springen en blijven soms lang smeulen in isolatie, hout of afval."
+					},
+					{
+						"type": "p",
+						"text": "Daarom gelden er bij heet werk vaak extra regels. Veel opdrachtgevers en verzekeraars eisen een werkvergunning voor heet werk, het verwijderen of afdekken van brandbaar materiaal, een blusmiddel binnen handbereik en een brandwacht tijdens en na het werk. Na afloop wordt de plek nog een tijd gecontroleerd op smeulende resten. Vraag vooraf welke regels er op jouw project gelden, zodat het werk niet stil komt te liggen."
+					},
+					{
+						"type": "h2",
+						"text": "Veiligheid en VCA"
+					},
+					{
+						"type": "p",
+						"text": "Op de meeste bouwplaatsen moet iedereen een VCA-diploma hebben. Voor het lassen zelf voert de lasser vooraf een laatste-minuut-risicoanalyse uit: is de plek veilig, is brandbaar materiaal weg, is er ventilatie en weet iedereen in de buurt wat er gaat gebeuren? Bij lassen in een kleine of afgesloten ruimte zijn extra maatregelen nodig, zoals afzuiging en gasmeting."
+					},
+					{
+						"type": "h2",
+						"text": "Weer en wind"
+					},
+					{
+						"type": "p",
+						"text": "Buiten is het weer een factor. Bij MIG- en TIG-lassen beschermt een gas het smeltbad tegen de lucht. Wind blaast dat gas weg, en dan krijgt de las gaatjes en wordt hij zwak. Bij wind wordt daarom afgeschermd met een tent of scherm, of er wordt gelast met beklede elektrodes of gevulde draad zonder gas. Bij regen moet de lasplek droog zijn, en bij vorst moet dik staal soms eerst worden voorverwarmd."
+					},
+					{
+						"type": "h2",
+						"text": "Lassen aan verzinkt staal"
+					},
+					{
+						"type": "p",
+						"text": "Lassen aan verzinkt staal kan, maar vraagt om voorbereiding. Het zink verdampt bij het lassen en die dampen zijn schadelijk om in te ademen. Daarom wordt de zinklaag op de lasplek eerst weggeslepen en wordt er gewerkt met goede ventilatie of afzuiging. Na het lassen is de bescherming op die plek weg. De las en het geslepen deel moeten daarom worden bijgewerkt met een zinkrijke verf of een ander systeem dat past bij de rest van het werk. Spreek vooraf af wie dat doet."
+					},
+					{
+						"type": "p",
+						"text": "Bij RVS hekwerken en leuningen geldt iets vergelijkbaars: een las op de bouw moet na afloop worden schoongemaakt en gepassiveerd, anders kan het RVS daar gaan verkleuren."
+					}
+				],
+				"faq": [
+					{
+						"q": "Is lassen op locatie duurder dan in de werkplaats?",
+						"a": "Meestal wel. Het werk gaat langzamer, er zijn extra voorbereidingen nodig en er komen reistijd en materieel bij. Daarom wordt zoveel mogelijk in de werkplaats voorbereid."
+					},
+					{
+						"q": "Mag je overal op de bouw lassen?",
+						"a": "Niet zonder afspraak. Op veel projecten heb je een werkvergunning nodig voor heet werk, en in bestaande gebouwen gelden vaak extra brandregels."
+					},
+					{
+						"q": "Kan er ook in een bewoond gebouw worden gelast?",
+						"a": "Ja, met goede afspraken. Denk aan afscherming tegen vonken en rook, het tijdelijk uitschakelen van rookmelders in overleg met de beheerder, en een brandwacht."
+					}
+				],
+				"cta": {
+					"title": "Moet er op jouw project gelast worden?",
+					"text": "FerroWorks laat zoveel mogelijk in de werkplaats gebeuren en last op locatie waar dat nodig is. Stuur je tekening of een paar foto’s van de situatie, dan bespreken wij wat er op de bouw geregeld moet worden.",
+					"button": "Stuur je tekening",
+					"url": "/contact"
+				}
+			}
+		],
 		{
 			id: 1,
 			title: "Waarom kwaliteitscontrole bij lassen het verschil maakt",
@@ -1575,7 +3083,7 @@ var DEFAULT_CMS = {
 			featured: true,
 			excerpt: "In de metaalbewerking is lassen een van de meest kritische processen. Een kleine fout in de las kan grote gevolgen hebben voor de veiligheid en levensduur van een constructie. Ontdek hoe FerroWorks kwaliteitscontrole inzet als standaard — niet als uitzondering.",
 			body: "Kwaliteitscontrole bij lassen begint niet bij de eindcontrole, maar bij elk stap in het proces. Van de keuze van het lassmateriaal tot de voorbereiding van het basismateriaal.\n\nBij FerroWorks werken we uitsluitend met gecertificeerde lassers die voldoen aan de EN-1090 norm. Iedere las wordt visueel gecontroleerd en — waar vereist — getest met NDO-methoden.\n\nEen kleine afwijking in een las kan grote gevolgen hebben bij belasting. Daarom hanteren we strenge procedures en documentatie bij elk project.",
-			image: null
+			image: "/blog-images/kwaliteitscontrole-lassen.webp"
 		},
 		{
 			id: 2,
@@ -1588,7 +3096,7 @@ var DEFAULT_CMS = {
 			featured: false,
 			excerpt: "Offshore staalwerk staat bloot aan extreme omstandigheden: zout water, hoge druk en constante mechanische belasting. Wij leggen uit welke materialen en coatings wij inzetten voor duurzame offshore constructies.",
 			body: "Offshore staalconstructies worden blootgesteld aan een van de meest agressieve omgevingen denkbaar: zout zeewater, hoge windbelasting en constante mechanische stress.\n\nFerroWorks levert offshore constructies conform NORSOK en ISO 12944 klasse C5-M. We gebruiken uitsluitend gecertificeerde materialen en coatingsystemen die bestand zijn tegen de zwaarste maritieme omstandigheden.\n\nVanaf de engineeringfase houden we rekening met corrosieprotectie, onderhoudsintervallen en toegankelijkheid op locatie.",
-			image: null
+			image: "/blog-images/staalconstructies-offshore.webp"
 		},
 		{
 			id: 3,
@@ -1601,7 +3109,7 @@ var DEFAULT_CMS = {
 			featured: false,
 			excerpt: "De keuze tussen natlak en poedercoating heeft invloed op zowel de uitstraling als de beschermingsgraad van een staalconstructie. We zetten de voor- en nadelen van beide methoden op een rij.",
 			body: "Natlak en poedercoating zijn beide uitstekende afwerkingsmethoden voor staal, maar ze hebben elk hun eigen toepassingsgebied.\n\nNatlak is ideaal voor grote constructies die niet in een oven passen, voor meerlaagse coatingsystemen en voor toepassingen in agressieve omgevingen. Poedercoating is duurzamer, milieuvriendelijker en geeft een uniforme afwerking — perfect voor seriematige productie.\n\nBij FerroWorks adviseren we altijd de meest geschikte methode op basis van uw specifieke situatie.",
-			image: null
+			image: "/blog-images/natlak-vs-poedercoating.webp"
 		},
 		{
 			id: 4,
@@ -1614,7 +3122,7 @@ var DEFAULT_CMS = {
 			featured: false,
 			excerpt: "Sinds de invoering van de EN-1090 norm is een lascertificaat voor veel staalconstructies verplicht. Maar wat houdt dat precies in, en wanneer is het van toepassing? FerroWorks legt het u helder uit.",
 			body: "De EN-1090 norm is de Europese standaard voor de fabricage van staal- en aluminiumconstructies. Constructies die vallen onder de CE-markeringsplicht moeten door een gecertificeerde fabrikant worden geproduceerd.\n\nFerroWorks is gecertificeerd conform EN-1090-2 voor uitvoeringsklasse EXC2. Dit betekent dat onze constructies voldoen aan de strengste Europese eisen voor dragende staalconstructies.\n\nVraagt u zich af of uw project EN-1090 certificering vereist? Neem contact op — wij adviseren u graag.",
-			image: null
+			image: "/blog-images/en-1090-certificering.webp"
 		},
 		{
 			id: 5,
@@ -1627,7 +3135,7 @@ var DEFAULT_CMS = {
 			featured: false,
 			excerpt: "Hoe gaat een metaalproject van CAD-tekening naar afgewerkt product? We nemen u stap voor stap mee door het productieproces van FerroWorks: van intake en engineering tot productie, afwerking en montage.",
 			body: "Elk FerroWorks project doorloopt dezelfde stappen: intake, engineering, productie, coating en montage. Door alles in eigen beheer te doen, houden we grip op kwaliteit en planning in elke fase.\n\nNa de intake en goedkeuring van tekeningen gaat het product de werkplaats in. Onze CNC-machines zorgen voor nauwkeurige zaag- en freeswerk. Daarna volgt het lassen, stralen en coaten.\n\nHet eindproduct wordt gecontroleerd, opgeslagen en door onze montageploeg op locatie geplaatst.",
-			image: null
+			image: "/blog-images/productieproces-ferroworks.webp"
 		},
 		{
 			id: 6,
@@ -1640,7 +3148,55 @@ var DEFAULT_CMS = {
 			featured: false,
 			excerpt: "Bij industrieel staalmaatwerk gaat het soms mis — niet door slechte intenties, maar door gebrek aan kennis of slechte communicatie. We bespreken vijf veelgemaakte fouten en hoe u ze kunt voorkomen.",
 			body: "Fout 1: te laat betrekken van de fabrikant. Wacht niet tot de tekening klaar is — betrek FerroWorks al vroeg in het ontwerpproces voor advies over maakbaarheid.\n\nFout 2: onvoldoende toleranties specificeren. Staal heeft toleranties. Zorg dat uw tekening haalbare toleranties vermeldt voor de gekozen productietechniek.\n\nFout 3: coating vergeten in het ontwerp. Denk al in het ontwerp na over coating: toegankelijkheid, dikte en methode bepalen mede de constructie.\n\nFout 4: geen rekening houden met montage. Een constructie die in de werkplaats perfect is, maar op locatie moeilijk te plaatsen is, kost tijd en geld.\n\nFout 5: geen duidelijke documentatie. Goede tekeningen en specificaties zijn de basis voor een succesvol project. Investeer in duidelijkheid.",
-			image: null
+			image: "/blog-images/maatwerk-staal-industrie.webp"
+		},
+		{
+			"id": "balkon-vervangen-of-uitbreiden",
+			"slug": "balkon-vervangen-of-uitbreiden",
+			"title": "Balkon vervangen of uitbreiden",
+			"category": "Balkons",
+			"date": "2026-12-19",
+			"readTime": "3 min",
+			"status": "Gepubliceerd",
+			"featured": false,
+			"excerpt": "Een bestaand balkon vervangen of uitbreiden vraagt om een goede beoordeling van de gevel, de draagconstructie en het gebruik.",
+			"body": "<p>Wie een balkon wil vervangen of uitbreiden, begint met de bestaande situatie. Hoe is het balkon bevestigd, wat kan de gevel dragen en welke ruimte is er voor montage? Met foto?s, afmetingen en beschikbare bouwtekeningen kan een metaalbedrijf de mogelijkheden gericht bespreken.</p><p>Een uitbreiding kan een nieuwe stalen draagconstructie vragen. Ook het hekwerk, de vloer en de afwatering horen bij de uitwerking. Door die onderdelen tegelijk te bekijken, sluiten ze bij de montage op elkaar aan.</p><p>Bij een woning in Zoeterwoude-Dorp maakte FerroWorks een balkonconstructie op maat. Dat project laat zien hoe engineering, productie en montage samenkomen. De juiste oplossing blijft afhankelijk van de situatie ter plaatse.</p><p>Bekijk ook <a href=\"/diensten/balkons\">balkons op maat</a> en het project <a href=\"/projecten/stalen-balkonconstructie-zoeterwoude-dorp\">Stalen balkonconstructie Zoeterwoude-Dorp</a>.</p>",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg",
+			"author": "FerroWorks",
+			"seoTitle": "Balkon vervangen of uitbreiden | FerroWorks",
+			"seoDescription": "Een bestaand balkon vervangen of uitbreiden vraagt om een goede beoordeling van de gevel, de draagconstructie en het gebruik."
+		},
+		{
+			"id": "balkon-ophangen-uitkragen-of-op-kolommen",
+			"slug": "balkon-ophangen-uitkragen-of-op-kolommen",
+			"title": "Balkon ophangen, uitkragen of op kolommen",
+			"category": "Balkons",
+			"date": "2026-12-19",
+			"readTime": "3 min",
+			"status": "Gepubliceerd",
+			"featured": false,
+			"excerpt": "Drie manieren om een balkon te ondersteunen, met verschillende gevolgen voor gevel, fundering en montage.",
+			"body": "<p>Bij een nieuw balkon bepaalt de ondersteuning veel van het ontwerp. Een opgehangen balkon draagt via bevestigingen aan het gebouw. Een uitkragend balkon steekt vanuit de constructie naar buiten. Een balkon op kolommen brengt de belasting via staanders naar beneden.</p><p>Welke variant past, hangt af van de bestaande draagstructuur, de beschikbare ruimte, de ondergrond en het gewenste uiterlijk. De aansluiting aan het gebouw moet voor elk project apart worden beoordeeld. Een tekening en een inspectie op locatie helpen om de mogelijkheden te vergelijken.</p><p>Ook het hekwerk, de loopruimte en de bereikbaarheid voor montage spelen mee. Laat deze keuzes vroeg in het ontwerp samen beoordelen, zodat de stalen constructie en de rest van het balkon op elkaar aansluiten.</p><p>Bekijk ook <a href=\"/diensten/balkons\">balkons op maat</a> en het project <a href=\"/projecten/stalen-balkonconstructie-zoeterwoude-dorp\">Stalen balkonconstructie Zoeterwoude-Dorp</a>.</p>",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788285048/feroworks/1788285047929-70cdf703-img-0945.jpg",
+			"author": "FerroWorks",
+			"seoTitle": "Balkon ophangen, uitkragen of op kolommen | FerroWorks",
+			"seoDescription": "Drie manieren om een balkon te ondersteunen, met verschillende gevolgen voor gevel, fundering en montage."
+		},
+		{
+			"id": "stalen-balustrades-voor-appartementen",
+			"slug": "stalen-balustrades-voor-appartementen",
+			"title": "Stalen balustrades voor appartementen",
+			"category": "Hekwerken",
+			"date": "2026-12-19",
+			"readTime": "3 min",
+			"status": "Gepubliceerd",
+			"featured": false,
+			"excerpt": "Een balustrade voor een appartement vraagt om maatwerk in bevestiging, afwerking en uitstraling.",
+			"body": "<p>Bij appartementen moet een balustrade aansluiten op de bestaande gevel en balkonconstructie. Bij vervanging is het zinvol eerst de huidige bevestigingspunten en de staat van de ondergrond te bekijken.</p><p>Het ontwerp bepaalt de uitstraling, maar ook de maakbaarheid en montage. Denk aan de verdeling van de spijlen, de positie van de leuning en de gekozen afwerking. Bij meerdere appartementen helpt ??n duidelijk maatplan om de onderdelen consistent te produceren.</p><p>Voor een renovatie in Amsterdam Oud-West leverde en monteerde FerroWorks stalen balkonhekwerken. Het project toont hoe nieuw hekwerk op een bestaande gevel kan worden afgestemd.</p><p>Bekijk ook <a href=\"/diensten/hekwerken\">hekwerken op maat</a> en het project <a href=\"/projecten/balkonhekwerk-amsterdam-oud-west\">Balkonhekwerk Amsterdam Oud-West | Balkonrenovatie</a>.</p>",
+			"image": "https://res.cloudinary.com/dkgns3zgq/image/upload/v1788288204/feroworks/1788288203817-fe6cb8f4-img-1316.jpg",
+			"author": "FerroWorks",
+			"seoTitle": "Stalen balustrades voor appartementen | FerroWorks",
+			"seoDescription": "Een balustrade voor een appartement vraagt om maatwerk in bevestiging, afwerking en uitstraling."
 		}
 	],
 	blogPosts: [],
@@ -1694,11 +3250,26 @@ var DEFAULT_CMS = {
 			isIndexed: true
 		},
 		{
+			key: "quality",
+			name: "Kwaliteit",
+			path: "/kwaliteit",
+			metaTitle: "Kwaliteit en certificering | FerroWorks",
+			metaDescription: "Lees hoe FerroWorks kwaliteit vastlegt bij metaalmaatwerk en welke documenten beschikbaar zijn.",
+			heroTitle: "KWALITEIT",
+			heroSubtitle: "Zorgvuldig werk van tekening tot oplevering.",
+			heroImage: "",
+			body: "",
+			certificateEn1090: "",
+			certificateVca: "",
+			exampleDossier: "",
+			isIndexed: true
+		},
+		{
 			key: "sectors",
 			name: "Sectoren",
 			path: "/sectoren",
-			metaTitle: "Metaalmaatwerk voor Bouw, Industrie, Architectuur & Maritiem",
-			metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor bouw, industrie, architectuur, design, offshore en maritieme toepassingen.",
+			metaTitle: "Metaalmaatwerk voor Bouw, Industrie & Scheepsbouw",
+			metaDescription: "FerroWorks maakt staal, RVS en aluminium maatwerk voor utiliteit, woningbouw, industrie en scheepsbouw.",
 			heroTitle: "SECTOREN",
 			heroSubtitle: "FerroWorks levert metaalconstructies en maatwerk voor diverse sectoren.",
 			heroImage: "",
@@ -1826,9 +3397,9 @@ var DEFAULT_CMS = {
 				path: "/sectoren",
 				focusKeyword: "staalconstructies Nederland",
 				metaTitle: "Staalconstructies Nederland | FerroWorks",
-				metaDescription: "Staalconstructies Nederland voor bouw, industrie, architectuur en maritieme projecten. FerroWorks levert maatwerk in staal, RVS en aluminium.",
+				metaDescription: "Staalconstructies Nederland voor bouw, industrie en scheepsbouw. FerroWorks levert maatwerk in staal, RVS en aluminium.",
 				ogTitle: "Staalconstructies Nederland | FerroWorks",
-				ogDescription: "Maatwerk staalconstructies voor bouw, industrie, architectuur en maritieme projecten.",
+				ogDescription: "Maatwerk staalconstructies voor bouw, industrie en scheepsbouw.",
 				ogImage: "/whitelogo.png",
 				robotsIndex: true,
 				robotsFollow: true,
@@ -2084,7 +3655,6 @@ var DEFAULT_CMS = {
 };
 //#endregion
 //#region src/utils/media.js
-var API_BASE = "".replace(/\/+$/, "");
 function apiOrigin() {
 	return API_BASE.endsWith("/api") ? API_BASE.slice(0, -4) : API_BASE;
 }
@@ -2118,35 +3688,65 @@ function getInitialCms(initialCms) {
 	} catch (_) {}
 	return null;
 }
+function fillNewContentSections(data) {
+	if (!data || typeof data !== "object") return data;
+	const existingPosts = Array.isArray(data.blog) ? data.blog : [];
+	const knownSlugs = new Set(existingPosts.map((post) => post.slug));
+	return {
+		...data,
+		productPages: Array.isArray(data.productPages) ? data.productPages : DEFAULT_CMS.productPages,
+		blog: [...existingPosts.map((post) => {
+			const fallback = DEFAULT_CMS.blog.find((item) => item.slug === post.slug);
+			return fallback ? {
+				...fallback,
+				...post,
+				isPublished: post.status === "Gepubliceerd" && post.isPublished !== false,
+				image: post.image || fallback.image,
+				photo2: post.photo2 || fallback.photo2,
+				imageAlt: post.imageAlt || fallback.imageAlt
+			} : post;
+		}), ...DEFAULT_CMS.blog.filter((post) => !knownSlugs.has(post.slug))]
+	};
+}
 function CmsProvider({ children, initialCms = null }) {
 	const { language } = useLanguage();
 	const isAdminRoute = useLocation().pathname.startsWith("/admin");
-	const [rawCms, setRawCms] = useState(() => getInitialCms(initialCms));
+	const [rawCms, setRawCms] = useState(() => fillNewContentSections(getInitialCms(initialCms)));
 	const [loading, setLoading] = useState(!initialCms && !getInitialCms(initialCms));
+	const [ready, setReady] = useState(false);
 	const [error, setError] = useState("");
+	const pendingRefresh = useRef(null);
 	const refreshCms = async () => {
+		pendingRefresh.current?.abort();
 		const controller = new AbortController();
+		pendingRefresh.current = controller;
 		const timeoutId = setTimeout(() => controller.abort(), 8e3);
 		try {
 			const data = await api.getCms({ signal: controller.signal });
-			clearTimeout(timeoutId);
+			if (pendingRefresh.current !== controller) return;
 			if (data && typeof data === "object") {
-				setRawCms(resolveCmsMedia(data));
+				setRawCms(resolveCmsMedia(fillNewContentSections(data)));
+				setReady(true);
 				if (typeof window !== "undefined") try {
 					localStorage.setItem(CMS_CACHE_KEY, JSON.stringify(data));
 				} catch (_) {}
 			} else setRawCms(resolveCmsMedia(DEFAULT_CMS));
 			setError("");
 		} catch (err) {
-			clearTimeout(timeoutId);
+			if (pendingRefresh.current !== controller) return;
 			setRawCms((prev) => prev || resolveCmsMedia(DEFAULT_CMS));
 			setError(err.name === "AbortError" ? "Server niet bereikbaar." : err.message || "Kon CMS data niet laden.");
 		} finally {
-			setLoading(false);
+			clearTimeout(timeoutId);
+			if (pendingRefresh.current === controller) setLoading(false);
 		}
 	};
 	useEffect(() => {
 		refreshCms();
+		return () => {
+			pendingRefresh.current?.abort();
+			pendingRefresh.current = null;
+		};
 	}, [initialCms]);
 	const updateCms = async (key, value) => {
 		try {
@@ -2192,11 +3792,13 @@ function CmsProvider({ children, initialCms = null }) {
 		resetCms,
 		refreshCms,
 		loading,
+		ready,
 		error
 	}), [
 		cms,
 		rawCms,
 		loading,
+		ready,
 		error
 	]);
 	return /* @__PURE__ */ jsx(CmsContext.Provider, {
@@ -2245,9 +3847,6 @@ function RichTextContent({ html, content, className = "", style = {}, as: Tag = 
 	});
 }
 //#endregion
-//#region src/assets/hero-background.jpeg
-var hero_background_default = "/assets/hero-background-a4nmQpHQ.jpeg";
-//#endregion
 //#region src/assets/past work/kwaliteitscontrole-lassen-featured-300x225.webp
 var kwaliteitscontrole_lassen_featured_300x225_default = "/assets/kwaliteitscontrole-lassen-featured-300x225-Cwe_r9KD.webp";
 //#endregion
@@ -2275,12 +3874,868 @@ var PROJECT_IMAGES = [
 	about_us1_default,
 	about_us2_default
 ];
+function projectSlug(project, index = 0) {
+	return String(project.slug || project.id || project.title || `project-${index + 1}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function getProjects(cms) {
+	if (!cms || !Array.isArray(cms.projecten)) return [];
+	return cms.projecten.map((project, index) => ({
+		...project,
+		id: project.id || `proj-${index + 1}`,
+		slug: projectSlug(project, index),
+		category: project.category || project.type || "Maatwerk",
+		regio: project.regio || project.region || (index % 3 === 0 ? "Amsterdam" : index % 3 === 1 ? "Den Haag" : "Boskoop e.o."),
+		excerpt: project.desc || project.description || project.excerpt || "",
+		body: project.body || project.desc || project.description || "",
+		featured: Boolean(project.featured || index === 0)
+	}));
+}
 //#endregion
 //#region src/assets/ferroworks-logo.png
 var ferroworks_logo_default = "/assets/ferroworks-logo-DKXSLdmR.png";
 //#endregion
 //#region src/assets/michel.jpg
 var michel_default = "/assets/michel-C0ABfsRJ.jpg";
+//#endregion
+//#region src/assets/about/about-us3.jpeg
+var about_us3_default = "/assets/about-us3-De6QPg3_.jpeg";
+//#endregion
+//#region src/redesign/DesignPage.jsx
+var text = (n) => typeof n === "string" ? n : (n?.children || []).map(text).join(" ");
+var children = (n) => (n?.children || []).filter((c) => typeof c !== "string");
+var attrs = {
+	class: "className",
+	for: "htmlFor",
+	tabindex: "tabIndex",
+	colspan: "colSpan",
+	rowspan: "rowSpan",
+	autocomplete: "autoComplete",
+	viewbox: "viewBox",
+	"stroke-width": "strokeWidth",
+	"stroke-linecap": "strokeLinecap",
+	"stroke-linejoin": "strokeLinejoin"
+};
+function styleObject(css = "") {
+	return Object.fromEntries(css.split(";").filter((x) => x.includes(":")).map((x) => {
+		const i = x.indexOf(":");
+		return [x.slice(0, i).trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()), x.slice(i + 1).trim()];
+	}));
+}
+var routeNames = [
+	["over ons", "/over-ons"],
+	["diensten", "/diensten"],
+	["projecten", "/projecten"],
+	["kwaliteit", "/kwaliteit"],
+	["blog", "/blog"],
+	["contact", "/contact"],
+	["privacy", "/privacy-policy"],
+	["voorwaarden", "/algemene-voorwaarden"]
+];
+function destination(label, href) {
+	const s = label.toLowerCase().trim();
+	if (s === "home" || s.includes("ferro works")) return "/";
+	if (/engineering|ontwerp/.test(s) && s.length < 70) return "/diensten/engineering";
+	if (/productie|bewerking/.test(s) && s.length < 70) return "/diensten/productie";
+	if (/montage/.test(s) && s.length < 40) return "/diensten/montage";
+	if (/reparatie|onderhoud/.test(s) && s.length < 60) return "/diensten/reparatie";
+	if (href && href !== "#" && !href.endsWith(".html")) return href;
+	if (/offerte|tekening|bespreek|bericht|vraag|bel ons|download/.test(s)) return "/contact";
+	if (/project/.test(s) && !/projecten/.test(s)) return "/projecten";
+	return routeNames.find(([name]) => s.includes(name))?.[1] || "/contact";
+}
+function Photo({ src, alt, className = "", style }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: `fw-photo ${className}`,
+		style,
+		children: /* @__PURE__ */ jsx("img", {
+			src: src || "/assets/about-us1-Fdlmxb8O.jpeg",
+			alt: alt || "Metaalmaatwerk uit de werkplaats van FerroWorks",
+			loading: "lazy"
+		})
+	});
+}
+function Template({ node, page = "home", path = "0" }) {
+	const { cms } = useCms();
+	const { localizePath } = useLanguage();
+	if (typeof node === "string") {
+		if (node.trim() === "06 20 87 50 37") return cms.site?.tel || node;
+		if (/^info@ferro\.works$/.test(node.trim())) return cms.site?.email || node;
+		if (/^Rijneveld/.test(node.trim())) return cms.site?.adres || node;
+		return node.replace(/\[AANVULLEN[^\]]*\]/g, "").replace(/\[DATUM\]/g, "").replace(/\[NAAM\]/g, "FerroWorks");
+	}
+	if (!node) return null;
+	const { tag, attrs: a, children: contents } = node;
+	const props = {};
+	for (const [k, v] of Object.entries(a)) props[attrs[k] || k] = k === "style" ? styleObject(v) : v === null ? true : v;
+	if (tag === "script") return null;
+	if (tag === "div" && children(node).some((c) => c.attrs?.class === "tile")) return /* @__PURE__ */ jsx(Services, { compact: true });
+	if (tag === "a" && /Download/.test(text(node))) return /* @__PURE__ */ jsx(Link, {
+		...props,
+		to: localizePath("/contact"),
+		children: text(node).replace(/Download.*$/, "Opvragen →")
+	});
+	if (tag === "h1" && page === "home" && cms.hero?.line1 && cms.hero.line1 !== DEFAULT_CMS.hero.line1) return /* @__PURE__ */ jsx("h1", {
+		...props,
+		children: cms.hero.line1
+	});
+	if (tag === "p" && page === "home" && text(node).startsWith("Van tekening tot montage.") && cms.hero?.subtitle && cms.hero.subtitle !== DEFAULT_CMS.hero.subtitle) return /* @__PURE__ */ jsx("p", {
+		...props,
+		children: cms.hero.subtitle
+	});
+	if (tag === "h1" && page !== "home") {
+		const key = {
+			"over-ons": "about",
+			diensten: "services",
+			projecten: "projects",
+			blog: "blog",
+			contact: "contactPage",
+			kwaliteit: "quality"
+		}[page];
+		const custom = (cms.pages || []).find((p) => p.key === key);
+		const original = (DEFAULT_CMS.pages || []).find((p) => p.key === key);
+		if (custom?.heroTitle && custom.heroTitle !== original?.heroTitle) return /* @__PURE__ */ jsx("h1", {
+			...props,
+			children: custom.heroTitle
+		});
+	}
+	if (tag === "header") return /* @__PURE__ */ jsx(Header, {});
+	if (tag === "footer") return /* @__PURE__ */ jsx(Footer, {});
+	if (tag === "form") return /* @__PURE__ */ jsx(ContactForm, { style: props.style });
+	if (tag === "a") {
+		let href = destination(text(node), a.href);
+		if (href.startsWith("tel:")) href = `tel:${(cms.site?.tel || "+31620875037").replace(/[^+\d]/g, "")}`;
+		if (href.startsWith("mailto:")) href = `mailto:${cms.site?.email || "info@ferro.works"}`;
+		if (href.startsWith("/")) return /* @__PURE__ */ jsx(Link, {
+			...props,
+			to: localizePath(href),
+			children: contents.map((n, i) => /* @__PURE__ */ jsx(Template, {
+				node: n,
+				page,
+				path: `${path}.${i}`
+			}, i))
+		});
+		props.href = href;
+	}
+	if (a.class?.split(" ").includes("ph")) {
+		const caption = contents.filter((n) => typeof n === "string").join(" ");
+		if (/^KAART:/i.test(caption.trim())) {
+			const address = cms.site?.adres || "Rijneveld 83A, 2771 XW Boskoop";
+			return /* @__PURE__ */ jsxs("div", {
+				className: "fw-location-map",
+				style: props.style,
+				children: [/* @__PURE__ */ jsx("iframe", {
+					title: "Locatie FerroWorks in Boskoop",
+					src: `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
+					loading: "lazy",
+					referrerPolicy: "no-referrer-when-downgrade"
+				}), /* @__PURE__ */ jsxs("a", {
+					href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+					target: "_blank",
+					rel: "noopener noreferrer",
+					children: [address, " — Route bekijken ↗"]
+				})]
+			});
+		}
+		const isHero = tag === "section";
+		const photo = /michel/i.test(caption) ? michel_default : /richard|team|eigenaar/i.test(caption) ? about_us3_default : /detail|lasnaad|verbinding/i.test(caption) ? about_us1_default : /tekening|model/i.test(caption) ? about_us2_default : about_us1_default;
+		props.style = {
+			...props.style,
+			backgroundImage: "none",
+			backgroundColor: "#242527",
+			position: props.style?.position || "relative",
+			overflow: "hidden"
+		};
+		props.className = "fw-photo-slot";
+		return createElement(tag, props, /* @__PURE__ */ jsx("img", {
+			className: "fw-slot-image",
+			src: isHero ? cms.hero?.image || "/assets/hero-background-a4nmQpHQ.jpeg" : photo,
+			alt: isHero ? "" : "FerroWorks — staal, RVS en aluminium",
+			loading: isHero ? "eager" : "lazy"
+		}), isHero && /* @__PURE__ */ jsx("div", { className: "fw-hero-shade" }), contents.filter((n) => typeof n !== "string" && !/FOTO:/.test(text(n))).map((n, i) => /* @__PURE__ */ jsx(Template, {
+			node: n,
+			page,
+			path: `${path}.${i}`
+		}, i)));
+	}
+	if (typeof contents?.[0] === "string" && /^FOTO:/.test(contents[0].trim())) return null;
+	return createElement(tag, props, ...contents.map((n, i) => /* @__PURE__ */ jsx(Template, {
+		node: n,
+		page,
+		path: `${path}.${i}`
+	}, i)));
+}
+function Header() {
+	const { cms } = useCms();
+	const { localizePath } = useLanguage();
+	const { pathname } = useLocation();
+	const [open, setOpen] = useState(false);
+	return /* @__PURE__ */ jsx("header", {
+		className: "fw-header",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "fw-container fw-nav",
+			children: [
+				/* @__PURE__ */ jsx(Link, {
+					to: localizePath("/"),
+					className: "fw-brand",
+					"aria-label": "FerroWorks home",
+					children: /* @__PURE__ */ jsx("img", {
+						className: "fw-brand-image",
+						src: ferroworks_logo_default,
+						alt: "FerroWorks",
+						width: "651",
+						height: "316"
+					})
+				}),
+				/* @__PURE__ */ jsx("button", {
+					className: "fw-menu",
+					"aria-expanded": open,
+					"aria-controls": "fw-navigation",
+					onClick: () => setOpen(!open),
+					children: open ? "Sluiten ×" : "Menu ☰"
+				}),
+				/* @__PURE__ */ jsx("nav", {
+					id: "fw-navigation",
+					className: open ? "is-open" : "",
+					"aria-label": "Hoofdnavigatie",
+					children: routeNames.slice(0, 6).map(([label, url]) => /* @__PURE__ */ jsx(Link, {
+						to: localizePath(url),
+						"aria-current": pathname === localizePath(url) ? "page" : void 0,
+						onClick: () => setOpen(false),
+						children: label.charAt(0).toUpperCase() + label.slice(1)
+					}, url))
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "fw-nav-contact",
+					children: [/* @__PURE__ */ jsx("a", {
+						href: "tel:+31620875037",
+						children: cms.site?.tel || "06 20 87 50 37"
+					}), /* @__PURE__ */ jsx(Link, {
+						to: localizePath("/contact"),
+						className: "btn",
+						children: "Neem contact op"
+					})]
+				})
+			]
+		})
+	});
+}
+function Footer() {
+	const { cms } = useCms();
+	const { localizePath } = useLanguage();
+	const site = cms.site || {};
+	return /* @__PURE__ */ jsxs("footer", {
+		className: "fw-footer",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "fw-container fw-footer-grid",
+			children: [
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Link, {
+					to: localizePath("/"),
+					className: "fw-brand",
+					"aria-label": "FerroWorks home",
+					children: /* @__PURE__ */ jsx("img", {
+						className: "fw-brand-image",
+						src: ferroworks_logo_default,
+						alt: "FerroWorks",
+						width: "651",
+						height: "316"
+					})
+				}), /* @__PURE__ */ jsxs("p", { children: [
+					"Staalbouw & metaalmaatwerk.",
+					/* @__PURE__ */ jsx("br", {}),
+					"Van tekening tot montage."
+				] })] }),
+				/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "FerroWorks" }), routeNames.slice(0, 6).map(([label, url]) => /* @__PURE__ */ jsx(Link, {
+					to: localizePath(url),
+					children: label.charAt(0).toUpperCase() + label.slice(1)
+				}, url))] }),
+				/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsx("h3", { children: "Contact" }),
+					/* @__PURE__ */ jsx("p", { children: site.adres || "Rijneveld 83a, 2771 XW Boskoop" }),
+					/* @__PURE__ */ jsx("a", {
+						href: "tel:+31620875037",
+						children: site.tel || "06 20 87 50 37"
+					}),
+					/* @__PURE__ */ jsx("a", {
+						href: `mailto:${site.email || "info@ferro.works"}`,
+						children: site.email || "info@ferro.works"
+					})
+				] })
+			]
+		}), /* @__PURE__ */ jsxs("div", {
+			className: "fw-container fw-footer-bottom",
+			children: [/* @__PURE__ */ jsxs("span", { children: [
+				"© ",
+				(/* @__PURE__ */ new Date()).getFullYear(),
+				" FerroWorks"
+			] }), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(Link, {
+				to: localizePath("/privacy-policy"),
+				children: "Privacyverklaring"
+			}), /* @__PURE__ */ jsx(Link, {
+				to: localizePath("/algemene-voorwaarden"),
+				children: "Algemene voorwaarden"
+			})] })]
+		})]
+	});
+}
+function ContactForm({ style }) {
+	const [status, setStatus] = useState("");
+	const [error, setError] = useState("");
+	const [file, setFile] = useState("");
+	async function submit(e) {
+		e.preventDefault();
+		if (status === "sending") return;
+		const form = e.currentTarget;
+		const data = new FormData(form);
+		const attachment = data.get("attachment");
+		if (attachment?.size > 10 * 1024 * 1024) {
+			setError("De bijlage mag maximaal 10 MB zijn.");
+			return;
+		}
+		if (!attachment?.size) data.delete("attachment");
+		const kind = data.get("onderwerp");
+		data.delete("onderwerp");
+		if (kind) data.set("bericht", `Onderwerp: ${kind}\n\n${data.get("bericht")}`);
+		setStatus("sending");
+		setError("");
+		try {
+			await api.submitContact(data);
+			setStatus("success");
+			form.reset();
+			setFile("");
+		} catch (err) {
+			setStatus("");
+			setError(err.message || "Versturen mislukt. Probeer het opnieuw.");
+		}
+	}
+	return /* @__PURE__ */ jsxs("form", {
+		className: "fw-contact-form",
+		style,
+		onSubmit: submit,
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "lbl",
+				children: "Vertel ons over je project"
+			}),
+			/* @__PURE__ */ jsx("h2", {
+				className: "h2",
+				children: "Waar kunnen we mee helpen?"
+			}),
+			/* @__PURE__ */ jsx("p", { children: "Stuur je tekening of vraag. We denken graag met je mee." }),
+			/* @__PURE__ */ jsx("div", {
+				className: "fw-form-grid",
+				children: [
+					[
+						"naam",
+						"Naam",
+						"text",
+						true,
+						"name"
+					],
+					[
+						"bedrijf",
+						"Bedrijf",
+						"text",
+						false,
+						"organization"
+					],
+					[
+						"email",
+						"E-mailadres",
+						"email",
+						true,
+						"email"
+					],
+					[
+						"telefoon",
+						"Telefoon",
+						"tel",
+						false,
+						"tel"
+					]
+				].map(([name, label, type, required, autoComplete]) => /* @__PURE__ */ jsxs("label", { children: [
+					label,
+					required && " *",
+					/* @__PURE__ */ jsx("input", {
+						name,
+						type,
+						required,
+						autoComplete
+					})
+				] }, name))
+			}),
+			/* @__PURE__ */ jsxs("label", { children: ["Waar gaat je vraag over?", /* @__PURE__ */ jsxs("select", {
+				name: "onderwerp",
+				children: [/* @__PURE__ */ jsx("option", {
+					value: "",
+					children: "Kies…"
+				}), [
+					"Balkon",
+					"Hekwerk / balustrade",
+					"Trap",
+					"Constructiewerk",
+					"Reparatie & onderhoud",
+					"Anders"
+				].map((s) => /* @__PURE__ */ jsx("option", { children: s }, s))]
+			})] }),
+			/* @__PURE__ */ jsxs("label", { children: ["Je bericht *", /* @__PURE__ */ jsx("textarea", {
+				name: "bericht",
+				rows: 5,
+				required: true
+			})] }),
+			/* @__PURE__ */ jsxs("label", {
+				className: "fw-upload",
+				children: [
+					"Tekening of foto toevoegen",
+					/* @__PURE__ */ jsx("input", {
+						name: "attachment",
+						type: "file",
+						accept: ".pdf,.dwg,.dxf,.jpg,.jpeg,.png",
+						onChange: (e) => setFile(e.target.files[0]?.name || "")
+					}),
+					/* @__PURE__ */ jsx("small", { children: file || "PDF, DWG, DXF, JPG of PNG · maximaal 10 MB" })
+				]
+			}),
+			/* @__PURE__ */ jsx("button", {
+				className: "btn",
+				disabled: status === "sending",
+				type: "submit",
+				children: status === "sending" ? "Bezig met versturen…" : "Verstuur bericht →"
+			}),
+			error && /* @__PURE__ */ jsx("p", {
+				role: "alert",
+				className: "fw-error",
+				children: error
+			}),
+			status === "success" && /* @__PURE__ */ jsx("p", {
+				role: "status",
+				className: "fw-success",
+				children: "Bedankt! Je bericht is ontvangen. We nemen contact met je op."
+			})
+		]
+	});
+}
+function Cta() {
+	return /* @__PURE__ */ jsx(Template, { node: children(templates_default.home).find((n) => n.section === "CONTACT") });
+}
+var sectorCards = [
+	{
+		title: "Utiliteit en woningbouw",
+		image: PROJECT_IMAGES[0],
+		intro: "Kies wat je zoekt",
+		anchor: "utiliteit-en-woningbouw",
+		items: [
+			"Staalconstructies",
+			"Balkons",
+			"Trappen",
+			"Hekwerken"
+		]
+	},
+	{
+		title: "Industrie",
+		image: Offshore_constructie_300x190_default,
+		anchor: "industrie",
+		items: [
+			"TIG-laswerk",
+			"Machineframes",
+			"Seriewerk",
+			"Reparaties"
+		]
+	},
+	{
+		title: "Scheepsbouw",
+		anchor: "scheepsbouw",
+		items: [
+			"Aluminium decking",
+			"Railingwerk",
+			"Storage-uitrusting"
+		]
+	}
+];
+function WhoWeAre() {
+	const { localizePath } = useLanguage();
+	return /* @__PURE__ */ jsxs("section", {
+		className: "fw-container fw-home-about",
+		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+			className: "lbl",
+			children: "Wie we zijn"
+		}), /* @__PURE__ */ jsxs("h2", { children: [
+			"Precisie uit de",
+			/* @__PURE__ */ jsx("br", {}),
+			"jachtbouw"
+		] })] }), /* @__PURE__ */ jsxs("div", { children: [
+			/* @__PURE__ */ jsx("p", { children: "FerroWorks is een metaalbedrijf uit Boskoop. We maken staalconstructies, balkons, trappen en hekwerken op maat, en laswerk in RVS en aluminium." }),
+			/* @__PURE__ */ jsx("p", { children: "In de jachtbouw leerden we nauwkeurig werken, en dat doen we nog steeds. We denken vooraf met je mee en blijven betrokken tot het staat." }),
+			/* @__PURE__ */ jsxs(Link, {
+				to: localizePath("/over-ons"),
+				children: ["Meer over ons ", /* @__PURE__ */ jsx("span", { children: "→" })]
+			})
+		] })]
+	});
+}
+function ActiveIn() {
+	const { localizePath } = useLanguage();
+	const { cms } = useCms();
+	const cards = sectorCards.map((card, index) => index === 0 ? {
+		...card,
+		image: getProjects(cms)[0]?.image || card.image
+	} : card);
+	const linkFor = () => "/sectoren#utiliteit-en-woningbouw";
+	return /* @__PURE__ */ jsxs("section", {
+		className: "fw-container fw-home-sectors",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "lbl",
+				children: "Actief in"
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "fw-home-section-title",
+				children: [/* @__PURE__ */ jsx("h2", { children: "Bouw, industrie en scheepsbouw" }), /* @__PURE__ */ jsx("p", { children: "Maatwerk in staal, RVS en aluminium." })]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "fw-home-sector-grid",
+				children: cards.map((card, index) => /* @__PURE__ */ jsxs("article", { children: [/* @__PURE__ */ jsxs("div", {
+					className: `fw-home-sector-photo ${card.image ? "" : "is-placeholder"}`,
+					children: [card.image && /* @__PURE__ */ jsx("img", {
+						src: card.image,
+						alt: "",
+						loading: "lazy"
+					}), /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: card.title }), index === 0 ? /* @__PURE__ */ jsx("span", { children: card.intro }) : /* @__PURE__ */ jsx(Link, {
+						to: localizePath(`/sectoren#${card.anchor}`),
+						children: "Lees meer →"
+					})] })]
+				}), /* @__PURE__ */ jsx("ul", { children: card.items.map((item) => /* @__PURE__ */ jsx("li", { children: index === 0 ? /* @__PURE__ */ jsxs(Link, {
+					to: localizePath(linkFor(item)),
+					children: [item, /* @__PURE__ */ jsx("span", { children: "→" })]
+				}) : /* @__PURE__ */ jsx("span", { children: item }) }, item)) })] }, card.title))
+			})
+		]
+	});
+}
+function HowWeWork() {
+	const { localizePath } = useLanguage();
+	const steps = [
+		{
+			title: "Engineering & Ontwerp",
+			description: "Van eerste schets tot goedgekeurde productietekening",
+			image: about_us2_default
+		},
+		{
+			title: "Productie & Bewerking",
+			description: "Zagen, lasersnijden, zetten en gecertificeerd laswerk in eigen werkplaats",
+			image: about_us1_default
+		},
+		{
+			title: "Montage en reparatie op locatie",
+			description: "Plaatsen, lassen en herstellen",
+			image: PROJECT_IMAGES[1]
+		}
+	];
+	return /* @__PURE__ */ jsx("section", {
+		className: "fw-home-process",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "fw-container",
+			children: [
+				/* @__PURE__ */ jsx("div", {
+					className: "lbl",
+					children: "Van tekening tot montage"
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "fw-home-section-title",
+					children: [/* @__PURE__ */ jsx("h2", { children: "Zo werken we" }), /* @__PURE__ */ jsx("p", { children: "Eén partij voor het hele traject. Je kunt ons voor één stap inschakelen, of voor alles." })]
+				}),
+				/* @__PURE__ */ jsx("div", {
+					className: "fw-home-steps",
+					children: steps.map((step, i) => /* @__PURE__ */ jsxs("article", { children: [
+						/* @__PURE__ */ jsxs("div", {
+							className: "fw-home-step-photo",
+							children: [/* @__PURE__ */ jsx("img", {
+								src: step.image,
+								alt: "",
+								loading: "lazy"
+							}), /* @__PURE__ */ jsx("span", { children: String(i + 1).padStart(2, "0") })]
+						}),
+						/* @__PURE__ */ jsx("h3", { children: step.title }),
+						/* @__PURE__ */ jsx("p", { children: step.description })
+					] }, step.title))
+				}),
+				/* @__PURE__ */ jsxs("div", {
+					className: "fw-home-credentials",
+					children: [
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "EN 1090" }), /* @__PURE__ */ jsx("p", { children: "EXC2 en CE-markering voor constructief staal." })] }),
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "VCA" }), /* @__PURE__ */ jsx("p", { children: "Veilig en volgens de regels werken op de bouwplaats." })] }),
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "Metaalunie" }), /* @__PURE__ */ jsx("p", { children: "Lid, met heldere afspraken over levering en garantie." })] })
+					]
+				}),
+				/* @__PURE__ */ jsx(Link, {
+					className: "btn",
+					to: localizePath("/kwaliteit"),
+					children: "Meer over kwaliteit →"
+				})
+			]
+		})
+	});
+}
+function Services({ compact = false }) {
+	const { cms } = useCms();
+	const { localizePath } = useLanguage();
+	const allServices = cms.diensten || [];
+	const ordered = [
+		"engineering",
+		"productie",
+		"montage",
+		"reparatie"
+	].map((id) => allServices.find((s) => (s.slug || s.id) === id)).filter(Boolean);
+	const services = compact && ordered.length === 4 ? ordered : allServices;
+	if (compact) return /* @__PURE__ */ jsx("div", {
+		className: "fw-service-tiles",
+		children: services.slice(0, 4).map((service, i) => /* @__PURE__ */ jsxs(Link, {
+			className: "tile",
+			to: localizePath(`/diensten/${service.slug || service.id}`),
+			children: [/* @__PURE__ */ jsx(Photo, {
+				src: service.image || [
+					PROJECT_IMAGES[0],
+					"/assets/about-us1-Fdlmxb8O.jpeg",
+					PROJECT_IMAGES[1],
+					"/assets/hero-background-a4nmQpHQ.jpeg"
+				][i],
+				alt: service.title
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "bar",
+				children: [
+					/* @__PURE__ */ jsx("div", {
+						className: "fw-service-number",
+						children: String(i + 1).padStart(2, "0")
+					}),
+					/* @__PURE__ */ jsx("h3", { children: service.title }),
+					/* @__PURE__ */ jsx("p", { children: stripHtml(service.subtitle || service.excerpt || "") })
+				]
+			})]
+		}, service.id || i))
+	});
+	return /* @__PURE__ */ jsx("section", {
+		className: "fw-container",
+		children: services.map((service, i) => /* @__PURE__ */ jsxs("article", {
+			className: `fw-service-row ${i % 2 ? "reverse" : ""}`,
+			children: [/* @__PURE__ */ jsx(Photo, {
+				src: service.image || [
+					PROJECT_IMAGES[0],
+					"/assets/about-us1-Fdlmxb8O.jpeg",
+					PROJECT_IMAGES[1],
+					"/assets/hero-background-a4nmQpHQ.jpeg"
+				][i % 4],
+				alt: service.title
+			}), /* @__PURE__ */ jsxs("div", { children: [
+				/* @__PURE__ */ jsx("span", {
+					className: "fw-service-number",
+					children: String(i + 1).padStart(2, "0")
+				}),
+				/* @__PURE__ */ jsx("h2", { children: service.title }),
+				/* @__PURE__ */ jsx("p", { children: stripHtml(service.excerpt || service.subtitle || "") }),
+				service.checklist && /* @__PURE__ */ jsx("ul", { children: service.checklist.split("\n").map((t) => /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx("span", {
+					"aria-hidden": "true",
+					children: "✓"
+				}), t] }, t)) }),
+				/* @__PURE__ */ jsx(Link, {
+					className: "fw-read",
+					to: localizePath(`/diensten/${service.slug || service.id}`),
+					children: "Meer over deze dienst →"
+				})
+			] })]
+		}, service.id || i))
+	});
+}
+function DesignSupplement({ sectors = false }) {
+	const { cms } = useCms();
+	const { pathname, hash } = useLocation();
+	const { localizePath } = useLanguage();
+	useEffect(() => {
+		if (sectors && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+	}, [sectors, hash]);
+	const canonical = pathname.replace("/en/terms-and-conditions", "/algemene-voorwaarden").replace("/en/privacy-policy", "/privacy-policy");
+	const config = (cms.pages || []).find((p) => p.path === canonical) || {};
+	const title = sectors ? "Actief in jouw sector." : config.heroTitle || config.name || "Pagina niet gevonden";
+	const sourceSectors = cms.sectoren || [];
+	const design = sourceSectors.find((item) => item.id === "architectuur");
+	const sectorList = [
+		sourceSectors.find((item) => ["bouw", "utiliteit-en-woningbouw"].includes(item.id)),
+		sourceSectors.find((item) => item.id === "industrie"),
+		sourceSectors.find((item) => ["maritiem", "scheepsbouw"].includes(item.id))
+	].filter(Boolean).map((item, i) => i === 0 ? {
+		...item,
+		naam: "Utiliteit en woningbouw",
+		items: [item.items, design?.items].filter(Boolean).join("\n")
+	} : i === 2 ? {
+		...item,
+		naam: "Scheepsbouw",
+		intro: "Voor scheepsbouw en maritieme toepassingen maken we onderdelen in staal, RVS en aluminium. We denken mee over uitvoering en montage."
+	} : item);
+	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+		/* @__PURE__ */ jsx("section", {
+			className: "fw-supplement-hero",
+			children: /* @__PURE__ */ jsxs("div", {
+				className: "fw-container",
+				children: [
+					/* @__PURE__ */ jsx("div", {
+						className: "lbl",
+						children: "FerroWorks · Boskoop"
+					}),
+					/* @__PURE__ */ jsx("h1", { children: title }),
+					/* @__PURE__ */ jsx("p", { children: sectors ? "Staal, RVS en aluminium op maat. Van ontwerp en engineering tot montage op locatie." : config.heroSubtitle || config.metaDescription })
+				]
+			})
+		}),
+		/* @__PURE__ */ jsx("section", {
+			className: "fw-container fw-section",
+			children: sectors ? /* @__PURE__ */ jsx("div", {
+				className: "fw-service-grid",
+				children: sectorList.map((sector, i) => /* @__PURE__ */ jsxs("article", {
+					id: i === 0 ? "utiliteit-en-woningbouw" : i === 1 ? "industrie" : "scheepsbouw",
+					className: "fw-card fw-sector-card",
+					children: [i === 2 && !sector.image ? /* @__PURE__ */ jsxs("div", {
+						className: "fw-photo fw-sector-photo-pending",
+						children: [/* @__PURE__ */ jsx("span", { children: "Scheepsbouw" }), /* @__PURE__ */ jsx("small", { children: "Projectfoto volgt" })]
+					}) : /* @__PURE__ */ jsx(Photo, {
+						src: sector.image || PROJECT_IMAGES[i % PROJECT_IMAGES.length],
+						alt: sector.naam || sector.title
+					}), /* @__PURE__ */ jsxs("div", {
+						className: "fw-card-body",
+						children: [
+							/* @__PURE__ */ jsx("div", {
+								className: "lbl",
+								children: String(i + 1).padStart(2, "0")
+							}),
+							/* @__PURE__ */ jsx("h2", { children: sector.naam || sector.title }),
+							/* @__PURE__ */ jsx("p", { children: stripHtml(sector.intro || sector.omschrijving || sector.tagline || sector.desc || "") }),
+							sector.items && /* @__PURE__ */ jsx("ul", { children: sector.items.split("\n").map((t) => /* @__PURE__ */ jsx("li", { children: t }, t)) }),
+							/* @__PURE__ */ jsx(Link, {
+								className: "fw-read",
+								to: localizePath("/contact"),
+								children: "Bespreek je project →"
+							})
+						]
+					})]
+				}, sector.id || i))
+			}) : /* @__PURE__ */ jsxs("article", {
+				className: "fw-legal",
+				children: [/* @__PURE__ */ jsx(RichTextContent, { content: config.body || "Neem contact op voor meer informatie." }), config.pdfUrl && /* @__PURE__ */ jsxs("a", {
+					className: "btn",
+					href: config.pdfUrl,
+					target: "_blank",
+					rel: "noopener noreferrer",
+					children: [config.pdfLabel || "Bekijk document", " ↗"]
+				})]
+			})
+		}),
+		/* @__PURE__ */ jsx(Cta, {})
+	] });
+}
+//#endregion
+//#region src/redesign/ProductArticle.jsx
+function ProductArticle({ page: p, site }) {
+	const sector = p.path.startsWith("/sectoren/");
+	const phone = site.tel || "06 20 87 50 37";
+	const button = /* @__PURE__ */ jsxs(Link, {
+		className: "btn",
+		to: "/contact",
+		children: [p.button, " →"]
+	});
+	const headings = p.body.flatMap((b, i) => typeof b === "string" && b.startsWith("##") ? [i] : []);
+	const middle = headings[Math.ceil(headings.length / 2)];
+	return /* @__PURE__ */ jsxs("article", {
+		className: "pa",
+		children: [
+			/* @__PURE__ */ jsx("script", {
+				type: "application/ld+json",
+				dangerouslySetInnerHTML: { __html: JSON.stringify({
+					"@context": "https://schema.org",
+					"@type": "FAQPage",
+					mainEntity: p.faqs.map(({ q, a }) => ({
+						"@type": "Question",
+						name: q,
+						acceptedAnswer: {
+							"@type": "Answer",
+							text: a
+						}
+					}))
+				}).replace(/</g, "\\u003c") }
+			}),
+			/* @__PURE__ */ jsx("header", { children: /* @__PURE__ */ jsxs("div", {
+				className: "pa-grid",
+				children: [/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsxs("nav", { children: [
+						/* @__PURE__ */ jsx(Link, {
+							to: "/",
+							children: "Home"
+						}),
+						" / ",
+						/* @__PURE__ */ jsx(Link, {
+							to: sector ? "/sectoren" : "/diensten",
+							children: sector ? "Sectoren" : "Diensten"
+						}),
+						" / ",
+						p.short
+					] }),
+					/* @__PURE__ */ jsxs("h1", { children: [
+						p.title.slice(0, p.title.lastIndexOf(" ")),
+						" ",
+						/* @__PURE__ */ jsx("span", { children: p.title.split(" ").at(-1) })
+					] }),
+					/* @__PURE__ */ jsx("p", { children: p.intro }),
+					button
+				] }), /* @__PURE__ */ jsx("img", {
+					src: p.image,
+					alt: p.imageAlt || p.alts[0]
+				})]
+			}) }),
+			/* @__PURE__ */ jsxs("div", {
+				className: "pa-grid",
+				children: [/* @__PURE__ */ jsxs("div", { children: [
+					p.body.map((b, i) => /* @__PURE__ */ jsxs(Fragment, { children: [i === middle && p.photo2 && /* @__PURE__ */ jsx("img", {
+						src: p.photo2,
+						alt: p.photoAlt || p.alts[1] || p.title
+					}), Array.isArray(b) ? /* @__PURE__ */ jsx("div", {
+						className: "pa-scroll",
+						children: /* @__PURE__ */ jsxs("table", { children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: b[0].map((c, j) => /* @__PURE__ */ jsx("th", {
+							scope: "col",
+							children: c
+						}, j)) }) }), /* @__PURE__ */ jsx("tbody", { children: b.slice(1).map((r, k) => /* @__PURE__ */ jsx("tr", { children: r.map((c, j) => j ? /* @__PURE__ */ jsx("td", { children: c }, j) : /* @__PURE__ */ jsx("th", {
+							scope: "row",
+							children: c
+						}, j)) }, k)) })] })
+					}) : b.startsWith("##") ? /* @__PURE__ */ jsx("h2", { children: b.slice(2) }) : /* @__PURE__ */ jsx("p", { children: b })] }, i)),
+					p.example && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("h2", { children: "Projectvoorbeeld" }), /* @__PURE__ */ jsx("p", { children: p.example })] }),
+					/* @__PURE__ */ jsx("h2", { children: p.faqTitle }),
+					p.faqs.map(({ q, a }) => /* @__PURE__ */ jsxs("details", { children: [/* @__PURE__ */ jsx("summary", { children: q }), /* @__PURE__ */ jsx("p", { children: a })] }, q)),
+					/* @__PURE__ */ jsx("h2", { children: "Lees ook" }),
+					p.links.map(([url, label]) => /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsxs(Link, {
+						to: url,
+						children: [label, " →"]
+					}) }, url)),
+					button,
+					/* @__PURE__ */ jsx("h2", { children: "Werkgebied" }),
+					/* @__PURE__ */ jsx("p", { children: p.area })
+				] }), /* @__PURE__ */ jsxs("aside", { children: [/* @__PURE__ */ jsxs("div", { children: [
+					/* @__PURE__ */ jsx("h3", { children: p.sidebar }),
+					/* @__PURE__ */ jsx("p", { children: "Stuur je tekeningen, dan denken we met je mee en maken we een prijs." }),
+					button,
+					/* @__PURE__ */ jsxs("a", {
+						className: "btn out",
+						href: "tel:" + phone.replace(/[^+0-9]/g, ""),
+						children: [phone, " →"]
+					})
+				] }), /* @__PURE__ */ jsxs("section", { children: [
+					/* @__PURE__ */ jsx("strong", { children: "Waarom FerroWorks" }),
+					/* @__PURE__ */ jsx("br", {}),
+					"✓ Eén partij van tekening tot montage",
+					/* @__PURE__ */ jsx("br", {}),
+					"✓ EN 1090 EXC2 gecertificeerd",
+					/* @__PURE__ */ jsx("br", {}),
+					"✓ Eigen werkplaats in Boskoop"
+				] })] })]
+			})
+		]
+	});
+}
 var reference_styles_default = {
 	blog: ".fw-reference{margin:0;background:#ECECEA}.fw-reference a{color:#F4073B}.fw-reference a:hover{color:#C9052F}.fw-reference .ph{background-color:#242527;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px);color:#8C949E;font:400 12px Barlow,sans-serif;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box}.fw-reference .mono{font-family:Barlow,sans-serif;letter-spacing:.06em;font-weight:500}.fw-reference .lbl{display:flex;align-items:center;gap:14px;font:500 12px Barlow,sans-serif;letter-spacing:.14em;color:#F4073B;text-transform:uppercase}.fw-reference .lbl::before{content:\"\";width:32px;height:3px;background:#F4073B}.fw-reference .h2{margin:0;font:700 52px/1.05 Barlow,sans-serif;color:#2E2F31;letter-spacing:-.005em}.fw-reference .btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 26px;background:#F4073B;color:#fff;font:700 15px Barlow,sans-serif;text-decoration:none;letter-spacing:.03em;text-transform:uppercase}.fw-reference .btn:hover{background:#C9052F;color:#fff}.fw-reference .out{background:transparent;border:1.5px solid currentColor;color:#fff}.fw-reference .out:hover{background:#fff;color:#2E2F31}.fw-reference .tile{position:relative;display:block;height:420px;text-decoration:none;overflow:hidden}.fw-reference .tile .bar{position:absolute;left:0;right:0;bottom:0;padding:24px;background:#2E2F31;transition:background .2s}.fw-reference .tile:hover .bar{background:#F4073B}.fw-reference details{border-top:1px solid #DCDCD8}.fw-reference summary{cursor:pointer;list-style:none;padding:26px 0;display:flex;justify-content:space-between;gap:24px;font:600 20px Barlow,sans-serif;color:#2E2F31}.fw-reference summary::-webkit-details-marker{display:none}.fw-reference summary::after{content:\"+\";font:400 28px/1 Barlow,sans-serif;color:#F4073B}.fw-reference details[open] summary::after{content:\"–\"}.fw-reference .ft a{color:#B4BAC2;text-decoration:none}.fw-reference .ft a:hover{color:#fff}.fw-reference *, .fw-reference *::before, .fw-reference *::after{box-sizing:border-box}.fw-reference img{max-width:100%}",
 	contact: ".fw-reference{margin:0;background:#ECECEA}.fw-reference a{color:#F4073B}.fw-reference a:hover{color:#C9052F}.fw-reference .ph{background-color:#242527;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px);color:#8C949E;font:400 12px Barlow,sans-serif;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box}.fw-reference .mono{font-family:Barlow,sans-serif;letter-spacing:.06em;font-weight:500}.fw-reference .lbl{display:flex;align-items:center;gap:14px;font:500 12px Barlow,sans-serif;letter-spacing:.14em;color:#F4073B;text-transform:uppercase}.fw-reference .lbl::before{content:\"\";width:32px;height:3px;background:#F4073B}.fw-reference .h2{margin:0;font:700 52px/1.05 Barlow,sans-serif;color:#2E2F31;letter-spacing:-.005em}.fw-reference .btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 26px;background:#F4073B;color:#fff;font:700 15px Barlow,sans-serif;text-decoration:none;letter-spacing:.03em;text-transform:uppercase}.fw-reference .btn:hover{background:#C9052F;color:#fff}.fw-reference .out{background:transparent;border:1.5px solid currentColor;color:#fff}.fw-reference .out:hover{background:#fff;color:#2E2F31}.fw-reference .tile{position:relative;display:block;height:420px;text-decoration:none;overflow:hidden}.fw-reference .tile .bar{position:absolute;left:0;right:0;bottom:0;padding:24px;background:#2E2F31;transition:background .2s}.fw-reference .tile:hover .bar{background:#F4073B}.fw-reference details{border-top:1px solid #DCDCD8}.fw-reference summary{cursor:pointer;list-style:none;padding:26px 0;display:flex;justify-content:space-between;gap:24px;font:600 20px Barlow,sans-serif;color:#2E2F31}.fw-reference summary::-webkit-details-marker{display:none}.fw-reference summary::after{content:\"+\";font:400 28px/1 Barlow,sans-serif;color:#F4073B}.fw-reference details[open] summary::after{content:\"–\"}.fw-reference .ft a{color:#B4BAC2;text-decoration:none}.fw-reference .ft a:hover{color:#fff}.fw-reference *, .fw-reference *::before, .fw-reference *::after{box-sizing:border-box}.fw-reference img{max-width:100%}",
@@ -2327,7 +4782,8 @@ var link = (node, url) => {
 };
 var slug = (item, i = 0) => String(item.slug || item.id || item.title || `project-${i + 1}`).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 var projectURL = (item, i) => `/projecten/${slug(item, i)}`;
-var publicPosts = (cms) => (cms.blogPosts || cms.blog || []).filter((p) => p.isPublished !== false && !["concept", "draft"].includes(String(p.status).toLowerCase()));
+var projectCategory = (item) => /^hekwerk(en)?$/i.test(String(item.category || "")) ? "Hekwerken" : item.category || "Maatwerk";
+var publicPosts = (cms) => (cms.blog || []).filter((p) => p.isPublished !== false && !["concept", "draft"].includes(String(p.status).toLowerCase()));
 function repeat(parent, prototype, items, bind) {
 	if (!parent || !prototype || !Array.isArray(items)) return;
 	parent.children = items.map((item, i) => {
@@ -2344,7 +4800,7 @@ function bindCard(node, item, i, type = "project") {
 	put(tag(node, "p")[0], item.excerpt || item.desc || item.description || "");
 	const ph = cls(node, "ph")[0];
 	photo(ph, item.image, item.title);
-	put(ph && tag(ph, "span")[0], item.category || "");
+	put(ph && tag(ph, "span")[0], type === "project" ? projectCategory(item) : item.category || "");
 	const mono = cls(node, "mono")[0];
 	put(mono, type === "project" ? item.regio || item.region || "" : [item.category, item.date].filter(Boolean).join(" · "));
 	if (node.tag === "a") link(node, url);
@@ -2512,7 +4968,7 @@ function bindProjectDetail(source, cms, currentSlug) {
 	const related = nodes(sections[3]).find((n) => n.attrs.style?.includes("grid-template-columns"));
 	repeat(related, nodes(related)[0], projects.filter((p, i) => slug(p, i) !== currentSlug).slice(0, 3), (n, p, i) => bindCard(n, p, i));
 }
-function bindCta(source, cms, page) {
+function bindCta(source, cms) {
 	const cta = nodes(source).find((n) => n.section === "CONTACT");
 	if (!cta) return;
 	const about = cms.overOns || {};
@@ -2523,16 +4979,16 @@ function bindCta(source, cms, page) {
 	const buttons = cls(cta, "btn");
 	label(buttons[0], about.ctaButton);
 	link(buttons[0], about.ctaLink);
-	photo(cls(cta, "ph")[0], about.ctaImage || cms.ctaSection?.image || "/assets/michel-C0ABfsRJ.jpg", "Michel");
+	photo(cls(cta, "ph")[0], about.ctaImage || cms.ctaSection?.image || "/assets/michel-cta-rFb2fvkk.jpeg", "Michel");
 }
-function bindReference(page, cms, { category = "Alles", slide = 0, slug: currentSlug } = {}) {
+function bindReference(page, cms, { category = "Alles", slide = 0, slug: currentSlug, language = "nl" } = {}) {
 	const source = clone(templates_default[page] || templates_default.home);
 	const sections = nodes(source).filter((n) => n.tag === "section");
 	const site = cms.site || {};
 	function global(node) {
 		if (typeof node === "string") return node;
 		if (node.tag === "a" && node.attrs.href?.startsWith("tel:")) {
-			node.attrs.href = `tel:${String(site.tel || "+31620875037").replace(/[^+\d]/g, "")}`;
+			node.attrs.href = "tel:+31620875037";
 			if (nodes(node).length === 0) put(node, site.tel);
 		}
 		if (node.tag === "a" && node.attrs.href?.startsWith("mailto:")) {
@@ -2607,8 +5063,8 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		const projects = cms.projecten;
 		if (Array.isArray(projects)) {
 			const section = sections[2];
-			const categories = ["Alles", ...new Set(projects.map((p) => p.category || "Maatwerk"))];
-			const selected = projects.filter((p) => category === "Alles" || (p.category || "Maatwerk") === category);
+			const categories = ["Alles", ...new Set(projects.map(projectCategory))];
+			const selected = projects.filter((p) => category === "Alles" || projectCategory(p) === category);
 			const project = selected[slide % Math.max(1, selected.length)];
 			filters(nodes(section).find((n) => n.attrs.style?.includes("margin: -8px")), categories, category);
 			tag(section, "button").filter((b) => b.attrs["aria-label"]).forEach((n, i) => n.action = {
@@ -2666,11 +5122,12 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 	if (page === "projecten" && Array.isArray(cms.projecten)) {
 		const section = sections[0];
 		const grid = nodes(section).find((n) => nodes(n).some((c) => c.tag === "article"));
-		const categories = ["Alles", ...new Set(cms.projecten.map((p) => p.category || "Maatwerk"))];
+		const categories = ["Alles", ...new Set(cms.projecten.map(projectCategory))];
 		filters(nodes(section).find((n) => nodes(n).some((c) => c.tag === "a" && txt(c) === "Alles")), categories, category);
-		repeat(grid, nodes(grid)[0], cms.projecten.filter((p) => category === "Alles" || (p.category || "Maatwerk") === category), (n, p, i) => bindCard(n, p, i));
+		repeat(grid, nodes(grid)[0], cms.projecten.filter((p) => category === "Alles" || projectCategory(p) === category), (n, p, i) => bindCard(n, p, i));
 	}
 	if (page === "blog") {
+		all(source, (n) => n.tag === "p" && /voorbeelden/i.test(txt(n))).forEach((n) => put(n, ""));
 		const posts = publicPosts(cms);
 		const categories = ["Alles", ...new Set(posts.map((p) => p.category || "Kennis"))];
 		filters(nodes(sections[1])[0], categories, category);
@@ -2682,6 +5139,23 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		repeat(grid, nodes(grid)[0], filtered.slice(1), (n, p, i) => bindCard(n, p, i + 1, "blog"));
 	}
 	if (page === "project-voorbeeld") bindProjectDetail(source, cms, currentSlug);
+	if (page === "kwaliteit") {
+		const quality = (cms.pages || []).find((item) => item.key === "quality" || item.path === "/kwaliteit") || {};
+		for (const [pattern, field] of [
+			[/EN 1090-certificaat/i, "certificateEn1090"],
+			[/VCA-certificaat/i, "certificateVca"],
+			[/Voorbeeld opleverdossier/i, "exampleDossier"]
+		]) {
+			const node = tag(source, "a").find((item) => pattern.test(txt(item)));
+			if (!node) continue;
+			if (quality[field]) link(node, quality[field]);
+			else {
+				node.tag = "span";
+				delete node.attrs.href;
+				put(node, txt(node).replace(/Download\s*[↓↗→]?/i, "PDF volgt"));
+			}
+		}
+	}
 	const key = {
 		"over-ons": "about",
 		diensten: "services",
@@ -2718,7 +5192,13 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 			map.attrs.style = "height:380px;padding:0;overflow:hidden";
 		}
 	}
-	bindCta(source, cms, page);
+	bindCta(source, cms);
+	function indexFields(node, path) {
+		if (typeof node === "string") return;
+		node.editorPath = path;
+		node.children.forEach((child, index) => indexFields(child, path ? path + "." + index : String(index)));
+	}
+	if (page === "home" || page === "over-ons") indexFields(source, "");
 	if (page === "home" || page === "over-ons") for (const [key, value] of Object.entries((page === "home" ? cms.hero : cms.overOns)?.referenceContent || {})) {
 		const [path, type] = key.split(":");
 		let node = source;
@@ -2739,6 +5219,37 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 		else if (type === "mediaURL") node.mediaURL = value;
 		else if (type === "src" || type === "href") node.attrs[type] = value;
 	}
+	if (page === "home") {
+		const storyPhoto = cls(sections[1], "ph")[0];
+		if (storyPhoto) storyPhoto.children = storyPhoto.children.filter((n) => typeof n === "string" || !nodes(n).some((c) => txt(c).trim() === "± 1 MM"));
+		const copy = nodes(nodes(sections.find((n) => n.section === "UITGELICHT PROJECT")).at(-1))[0];
+		if (copy) copy.children = copy.children.filter((n) => typeof n === "string" || !n.attrs.style?.includes("grid-template-columns"));
+		tag(copy, "a").forEach((a) => tag(a, "span").forEach((span) => {
+			span.attrs.style = "color: #fff";
+		}));
+		tag(sections.find((n) => n.section === "FAQ"), "details").forEach((n) => {
+			delete n.attrs.open;
+		});
+	}
+	if (page === "over-ons") source.children = source.children.filter((n) => n !== sections[3]);
+	if (page === "diensten") nodes(sections[1]).forEach((row, i) => {
+		const service = cms.diensten?.[i];
+		if (!service) return;
+		nodes(row).find((n) => !(n.attrs.class || "").split(" ").includes("ph"))?.children.push({
+			tag: "a",
+			attrs: {
+				class: "btn reference-service-link",
+				href: `/diensten/${service.slug || service.id}`,
+				"aria-label": `${language === "en" ? "View service" : "Bekijk de dienst"}: ${stripHtml(service.title || "")}`,
+				style: "align-self: flex-start; margin-top: 24px"
+			},
+			children: [language === "en" ? "View service " : "Bekijk de dienst ", {
+				tag: "span",
+				attrs: { "aria-hidden": "true" },
+				children: ["→"]
+			}]
+		});
+	});
 	return source;
 }
 //#endregion
@@ -2959,6 +5470,24 @@ function ReferenceNode({ node, form, footer = false, onAction }) {
 		}
 		props.href = to;
 	}
+	if (node.mediaURL && tag === "div" && (attrs.class || "").split(" ").includes("ph")) {
+		props.style = {
+			...props.style,
+			position: "relative",
+			overflow: "hidden"
+		};
+		return createElement(tag, props, /* @__PURE__ */ jsx("img", {
+			src: node.mediaURL,
+			alt: node.mediaAlt || "",
+			style: {
+				position: "absolute",
+				inset: 0,
+				width: "100%",
+				height: "100%",
+				objectFit: "cover"
+			}
+		}, "photo"), ...content);
+	}
 	if ([
 		"input",
 		"br",
@@ -2988,7 +5517,7 @@ function ReferenceLayout() {
 	const page = pageFromPath(pathname);
 	const source = bindReference(page, cms, { slug: pathname.split("/").pop() });
 	const nodes = elements(source);
-	const sharedCta = /\/(diensten|services|blog)\/[^/]+$/.test(pathname) ? elements(bindReference("over-ons", cms)).find((n) => n.section === "CONTACT") : null;
+	const sharedCta = /\/(diensten|services|blog|sectoren)\/[^/]+$/.test(pathname) ? elements(bindReference("over-ons", cms)).find((n) => n.section === "CONTACT") : null;
 	return /* @__PURE__ */ jsxs("div", {
 		className: "fw-reference",
 		style: toStyle(source.attrs.style),
@@ -3001,6 +5530,7 @@ function ReferenceLayout() {
 	});
 }
 function ExactReferencePage({ page = "home" }) {
+	const { language } = useLanguage();
 	const { cms } = useCms();
 	const { slug } = useParams();
 	const [search, setSearch] = useSearchParams();
@@ -3008,7 +5538,8 @@ function ExactReferencePage({ page = "home" }) {
 	const source = bindReference(page, cms, {
 		slug,
 		category: search.get("category") || "Alles",
-		slide
+		slide,
+		language
 	});
 	const onAction = (action) => {
 		if (action.type === "slide" && action.count) setSlide((current) => (current + action.value + action.count) % action.count);
@@ -3020,10 +5551,326 @@ function ExactReferencePage({ page = "home" }) {
 			setSearch(next, { replace: true });
 		}
 	};
-	return elements(source).filter((n) => n.tag !== "header" && n.tag !== "footer").map((node, i) => /* @__PURE__ */ jsx(ReferenceNode, {
+	const sections = elements(source).filter((n) => n.tag !== "header" && n.tag !== "footer");
+	if (page === "home") {
+		const named = (name) => sections.find((node) => node.section === name);
+		return /* @__PURE__ */ jsxs(Fragment$1, { children: [
+			/* @__PURE__ */ jsx(ReferenceNode, {
+				node: named("HERO"),
+				onAction
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "fw-redesign",
+				children: [/* @__PURE__ */ jsx(WhoWeAre, {}), /* @__PURE__ */ jsx(ActiveIn, {})]
+			}),
+			/* @__PURE__ */ jsx(ReferenceNode, {
+				node: named("UITGELICHT PROJECT"),
+				onAction
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "fw-redesign",
+				children: /* @__PURE__ */ jsx(HowWeWork, {})
+			}),
+			[
+				"OPDRACHTGEVERS",
+				"FAQ",
+				"CONTACT"
+			].map((name) => /* @__PURE__ */ jsx(ReferenceNode, {
+				node: named(name),
+				onAction
+			}, name))
+		] });
+	}
+	if (page === "diensten") return sections.map((node, i) => i === 3 ? /* @__PURE__ */ jsx("div", {
+		className: "fw-redesign",
+		children: /* @__PURE__ */ jsx(ActiveIn, {})
+	}, "actief-in") : /* @__PURE__ */ jsx(ReferenceNode, {
 		node,
 		onAction
 	}, i));
+	if (page === "project-voorbeeld") {
+		const product = (cms.productPages || []).find((item) => item.status === "Gepubliceerd" && item.image && (item.projects || []).includes(slug));
+		return sections.flatMap((node, i) => node.section === "CONTACT" && product ? [/* @__PURE__ */ jsx("div", {
+			className: "reference-product-link",
+			children: /* @__PURE__ */ jsxs(Link, {
+				to: product.path,
+				children: [
+					"Bekijk ",
+					product.title.toLowerCase(),
+					" →"
+				]
+			})
+		}, "product-link"), /* @__PURE__ */ jsx(ReferenceNode, {
+			node,
+			onAction
+		}, i)] : [/* @__PURE__ */ jsx(ReferenceNode, {
+			node,
+			onAction
+		}, i)]);
+	}
+	return sections.map((node, i) => /* @__PURE__ */ jsx(ReferenceNode, {
+		node,
+		onAction
+	}, i));
+}
+//#endregion
+//#region src/redesign/ContentDetail.jsx
+var bullets = (value) => Array.isArray(value) ? value : String(value || "").split("\n").filter(Boolean);
+function LinkedText({ value, links = [], localizePath }) {
+	const matches = links.filter((link) => link.text && link.url).sort((a, b) => b.text.length - a.text.length);
+	if (!matches.length) return value;
+	const pattern = new RegExp(`(${matches.map((link) => link.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+	return String(value).split(pattern).map((part, i) => {
+		const match = matches.find((link) => link.text.toLowerCase() === part.toLowerCase());
+		return match ? /* @__PURE__ */ jsx(Link, {
+			to: localizePath(match.url),
+			children: part
+		}, i) : part;
+	});
+}
+function Body({ value, links, localizePath, photo, photoAlt }) {
+	if (!Array.isArray(value)) return /<[a-z][\s\S]*>/i.test(value || "") ? /* @__PURE__ */ jsx(RichTextContent, { content: value || "" }) : String(value || "").split(/\n\s*\n/).filter(Boolean).map((paragraph, i) => /* @__PURE__ */ jsx("p", { children: paragraph }, i));
+	return value.flatMap((block, i) => {
+		const output = [];
+		if (photo && i === Math.floor(value.length / 2)) output.push(/* @__PURE__ */ jsxs("figure", {
+			className: "cd-inline-photo",
+			children: [/* @__PURE__ */ jsx("img", {
+				src: photo,
+				alt: photoAlt || "Metaalwerk van FerroWorks"
+			}), /* @__PURE__ */ jsx("figcaption", { children: photoAlt || "Metaalwerk van FerroWorks" })]
+		}, "inline-photo"));
+		if (block.type === "table") return [...output, /* @__PURE__ */ jsxs("table", { children: [/* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: block.headers.map((cell, j) => /* @__PURE__ */ jsx("th", { children: cell }, j)) }) }), /* @__PURE__ */ jsx("tbody", { children: block.rows.map((row, j) => /* @__PURE__ */ jsx("tr", { children: row.map((cell, k) => /* @__PURE__ */ jsx("td", { children: cell }, k)) }, j)) })] }, i)];
+		if (typeof block === "string") return [...output, /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(LinkedText, {
+			value: block,
+			links,
+			localizePath
+		}) }, i)];
+		const title = block.heading || block.title;
+		if (block.type === "h2") return [...output, /* @__PURE__ */ jsx("h2", { children: block.text }, i)];
+		if (block.type === "quote" || block.quote) return [...output, /* @__PURE__ */ jsx("blockquote", { children: block.quote || block.text }, i)];
+		if (block.type === "list") return [...output, /* @__PURE__ */ jsx("ul", { children: bullets(block.items).map((s, j) => /* @__PURE__ */ jsx("li", { children: s }, j)) }, i)];
+		return [...output, /* @__PURE__ */ jsxs("section", { children: [
+			title && /* @__PURE__ */ jsx("h2", { children: title }),
+			links?.length ? /* @__PURE__ */ jsx("p", { children: /* @__PURE__ */ jsx(LinkedText, {
+				value: block.text || block.content || "",
+				links,
+				localizePath
+			}) }) : /* @__PURE__ */ jsx(RichTextContent, { content: block.text || block.content || "" }),
+			block.bullets && /* @__PURE__ */ jsx("ul", { children: bullets(block.bullets).map((s, j) => /* @__PURE__ */ jsx("li", { children: s }, j)) })
+		] }, i)];
+	});
+}
+function ContentDetail({ type = "service", allowDraft = false }) {
+	const { cms } = useCms();
+	const { slug } = useParams();
+	const { localizePath } = useLanguage();
+	const service = type === "service";
+	const records = service ? cms.diensten || [] : cms.blog || [];
+	const item = records.find((p) => String(p.slug || p.id) === slug && (service || allowDraft || p.isPublished !== false && !["concept", "draft"].includes(String(p.status).toLowerCase())));
+	const overview = service ? "/diensten" : "/blog";
+	const overviewLabel = service ? "Diensten" : "Blog";
+	const site = cms.site || {};
+	const available = records.filter((p) => p !== item && (allowDraft || p.isPublished !== false && !["concept", "draft"].includes(String(p.status).toLowerCase())));
+	const related = item?.related?.length ? item.related.map((path) => available.find((p) => path === `/blog/${p.slug || p.id}`)).filter(Boolean) : available.slice(0, 3);
+	const relatedService = !service && item?.links?.map((link) => (cms.productPages || []).find((entry) => link.url === entry.path) || (cms.diensten || []).find((entry) => link.url === `/diensten/${entry.slug || entry.id}`)).find(Boolean);
+	if (!item) return /* @__PURE__ */ jsxs("div", {
+		className: "cd-shell cd-missing",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "lbl",
+				children: "FerroWorks"
+			}),
+			/* @__PURE__ */ jsx("h1", { children: "Pagina niet gevonden" }),
+			/* @__PURE__ */ jsxs(Link, {
+				className: "btn",
+				to: localizePath(overview),
+				children: [
+					"Terug naar ",
+					overviewLabel.toLowerCase(),
+					" →"
+				]
+			})
+		]
+	});
+	const checklist = bullets(item.checklist);
+	const lead = item.subtitle || item.excerpt || item.desc || "";
+	const image = item.image || "/assets/hero-background-a4nmQpHQ.jpeg";
+	return /* @__PURE__ */ jsxs("div", {
+		className: `content-detail ${service ? "is-service" : "is-article"}`,
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "cd-shell",
+				children: /* @__PURE__ */ jsxs("nav", {
+					className: "cd-breadcrumb",
+					"aria-label": "Broodkruimel",
+					children: [
+						/* @__PURE__ */ jsx(Link, {
+							to: localizePath("/"),
+							children: "Home"
+						}),
+						/* @__PURE__ */ jsx("span", { children: "/" }),
+						/* @__PURE__ */ jsx(Link, {
+							to: localizePath(overview),
+							children: overviewLabel
+						}),
+						/* @__PURE__ */ jsx("span", { children: "/" }),
+						/* @__PURE__ */ jsx("span", { children: item.title })
+					]
+				})
+			}),
+			/* @__PURE__ */ jsx("header", {
+				className: "cd-hero",
+				children: /* @__PURE__ */ jsxs("div", {
+					className: "cd-shell cd-hero-grid",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "cd-hero-copy",
+						children: [
+							/* @__PURE__ */ jsx("div", {
+								className: "lbl",
+								children: service ? `Onze expertise${item.nr ? ` · ${item.nr}` : ""}` : item.category || "Kennis & praktijk"
+							}),
+							/* @__PURE__ */ jsx("h1", { children: item.title }),
+							!service && /* @__PURE__ */ jsx("div", {
+								className: "cd-meta",
+								children: [
+									item.date,
+									item.author && `Door ${item.author}, FerroWorks`,
+									item.readTime
+								].filter(Boolean).join(" · ")
+							}),
+							/* @__PURE__ */ jsx("p", { children: stripHtml(lead) }),
+							service && /* @__PURE__ */ jsxs(Link, {
+								className: "btn",
+								to: localizePath("/contact"),
+								children: ["Bespreek je project ", /* @__PURE__ */ jsx("span", {
+									"aria-hidden": "true",
+									children: "↗"
+								})]
+							})
+						]
+					}), /* @__PURE__ */ jsxs("figure", {
+						className: "cd-hero-image",
+						children: [/* @__PURE__ */ jsx("img", {
+							src: image,
+							alt: item.image ? item.imageAlt || item.title : "Metaalbewerking in de werkplaats",
+							width: "960",
+							height: "760",
+							fetchPriority: "high"
+						}), /* @__PURE__ */ jsxs("figcaption", { children: [/* @__PURE__ */ jsx("span", { children: "FERROWORKS" }), /* @__PURE__ */ jsx("span", { children: service ? "Van tekening tot montage" : item.category || "Kennis & praktijk" })] })]
+					})]
+				})
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "cd-shell cd-layout",
+				children: [/* @__PURE__ */ jsxs("article", {
+					className: "cd-article",
+					children: [
+						service && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx("div", {
+							className: "lbl",
+							children: "Over deze dienst"
+						}), /* @__PURE__ */ jsx("h2", { children: item.subtitle || item.title })] }),
+						/* @__PURE__ */ jsx(Body, {
+							value: item.body || item.sections || item.description || item.excerpt || item.desc,
+							links: item.links,
+							localizePath,
+							photo: !service && item.photoDescription ? image : item.photo2,
+							photoAlt: item.image ? item.imageAlt : "Metaalbewerking in de werkplaats"
+						}),
+						item.faq?.length > 0 && /* @__PURE__ */ jsxs("section", {
+							className: "cd-faq",
+							children: [/* @__PURE__ */ jsx("h2", { children: "Veelgestelde vragen" }), item.faq.map((entry, i) => /* @__PURE__ */ jsxs("details", { children: [/* @__PURE__ */ jsx("summary", { children: entry.q }), /* @__PURE__ */ jsx("p", { children: entry.a })] }, i))]
+						}),
+						item.cta?.title && /* @__PURE__ */ jsxs("section", {
+							className: "cd-article-cta",
+							children: [
+								/* @__PURE__ */ jsx("h2", { children: item.cta.title }),
+								/* @__PURE__ */ jsx("p", { children: item.cta.text }),
+								/* @__PURE__ */ jsxs(Link, {
+									className: "btn",
+									to: localizePath(item.cta.url || "/contact"),
+									children: [item.cta.button, " →"]
+								})
+							]
+						}),
+						checklist.length > 0 && /* @__PURE__ */ jsxs("section", {
+							className: "cd-scope",
+							children: [/* @__PURE__ */ jsx("h2", { children: "Wat we voor je doen" }), /* @__PURE__ */ jsx("ul", { children: checklist.map((line, i) => /* @__PURE__ */ jsxs("li", { children: [/* @__PURE__ */ jsx("span", {
+								"aria-hidden": "true",
+								children: "✓"
+							}), line] }, i)) })]
+						})
+					]
+				}), /* @__PURE__ */ jsxs("aside", {
+					className: "cd-sidebar",
+					children: [/* @__PURE__ */ jsxs("div", {
+						className: "cd-contact",
+						children: [
+							/* @__PURE__ */ jsx("h2", { children: service ? "Jouw project. Onze expertise." : "Vraag over je project?" }),
+							/* @__PURE__ */ jsx("p", { children: service ? "Bespreek je project met ons." : "Stuur je tekening, dan denken we mee en maken we een prijs." }),
+							/* @__PURE__ */ jsxs(Link, {
+								className: "btn",
+								to: localizePath("/contact"),
+								children: [service ? "Neem contact op" : "Stuur je tekening", " →"]
+							}),
+							site.tel && /* @__PURE__ */ jsxs("a", {
+								className: "cd-phone",
+								href: `tel:${site.tel.replace(/[^+\d]/g, "")}`,
+								children: [site.tel, " →"]
+							})
+						]
+					}), service ? /* @__PURE__ */ jsxs("nav", {
+						className: "cd-side-nav",
+						"aria-label": overviewLabel,
+						children: [/* @__PURE__ */ jsx("h3", { children: "Onze diensten" }), available.slice(0, 5).map((p, i) => /* @__PURE__ */ jsx(Link, {
+							to: localizePath(`${overview}/${p.slug || p.id}`),
+							children: p.title
+						}, p.slug || p.id || i))]
+					}) : /* @__PURE__ */ jsxs("div", {
+						className: "cd-why",
+						children: [/* @__PURE__ */ jsx("h3", { children: "Waarom FerroWorks" }), /* @__PURE__ */ jsxs("ul", { children: [
+							/* @__PURE__ */ jsx("li", { children: "Één partij van tekening tot montage" }),
+							/* @__PURE__ */ jsx("li", { children: "EN 1090 EXC2 gecertificeerd" }),
+							/* @__PURE__ */ jsx("li", { children: "Eigen werkplaats in Boskoop" })
+						] })]
+					})]
+				})]
+			}),
+			(related.length > 0 || relatedService) && /* @__PURE__ */ jsx("section", {
+				className: "cd-related",
+				children: /* @__PURE__ */ jsxs("div", {
+					className: "cd-shell",
+					children: [/* @__PURE__ */ jsx("div", {
+						className: "cd-related-heading",
+						children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("h2", { children: service ? "Ook voor jouw project" : "Lees ook" }) })
+					}), /* @__PURE__ */ jsx("div", {
+						className: "cd-related-grid",
+						children: [...related.map((p) => ({
+							p,
+							path: allowDraft ? `/admin/blog/${p.slug || p.id}/preview` : `${overview}/${p.slug || p.id}`,
+							label: service ? "Dienst" : "Blog"
+						})), ...relatedService ? [{
+							p: relatedService,
+							path: relatedService.path || `/diensten/${relatedService.slug || relatedService.id}`,
+							label: "Dienst"
+						}] : []].slice(0, 3).map(({ p, path, label }, i) => /* @__PURE__ */ jsxs(Link, {
+							className: "cd-related-card",
+							to: localizePath(path),
+							children: [/* @__PURE__ */ jsx("img", {
+								src: p.image || image,
+								alt: p.imageAlt || p.title
+							}), /* @__PURE__ */ jsxs("div", {
+								className: "cd-related-card-copy",
+								children: [/* @__PURE__ */ jsx("span", {
+									className: "cd-card-number",
+									children: label
+								}), /* @__PURE__ */ jsx("h3", { children: p.title })]
+							})]
+						}, path || i))
+					})]
+				})
+			})
+		]
+	});
 }
 //#endregion
 //#region src/theme/themeConfig.js
@@ -5411,6 +8258,9 @@ function SeoToolsPage() {
 	] });
 }
 //#endregion
+//#region src/cms/productDrafts.json
+var productDrafts_default = /* @__PURE__ */ JSON.parse("[{\"path\":\"/diensten/balkons\",\"seoTitle\":\"Stalen balkons op maat | Uitvoeringen, opbouw en prijs | FerroWorks\",\"seoDescription\":\"Alles over stalen balkons: uitkragend, opgehangen of op kolommen, de opbouw, afwerking, regels en wat de prijs bepaalt. Op maat gemaakt in Boskoop.\",\"title\":\"Stalen balkons op maat\",\"intro\":\"FerroWorks maakt stalen balkons voor nieuwbouw en renovatie, van ontwerp tot montage. Op deze pagina lees je welke uitvoeringen er zijn, hoe een stalen balkon is opgebouwd, waar je op moet letten en wat de prijs bepaalt.\",\"body\":[\"##Wat is een stalen balkon?\",\"Een stalen balkon is een buitenruimte waarvan de draagconstructie van staal is. Die constructie wordt aan of tegen een gebouw geplaatst en draagt de vloer en de balustrade. Meestal bestaat ze uit consoles of liggers die aan het gebouw vastzitten, met aan de voorkant een randligger die alles met elkaar verbindt en het balkon stijf maakt.\",\"Het grote voordeel van staal is dat het licht en sterk is. Een stalen balkon weegt veel minder dan een betonnen balkon van dezelfde maat, waardoor de aansluiting op het gebouw minder zwaar belast wordt. Bovendien wordt het balkon volledig in de werkplaats gemaakt. Op de bouwplaats hoeft het alleen nog met een kraan op zijn plek te worden gezet en vastgezet. Dat scheelt tijd, overlast en weersafhankelijkheid. Daardoor is een stalen balkon niet alleen geschikt voor nieuwbouw, maar juist ook voor bestaande gebouwen. Denk aan een appartementencomplex waar de oude betonnen balkons versleten zijn, of een kantoorpand dat wordt omgebouwd tot woningen en er balkons bij krijgt.\",\"##Waar wordt een stalen balkon toegepast?\",\"Bij nieuwbouw worden stalen balkons vaak gekozen vanwege de vrijheid in vorm en de slanke uitstraling. Een stalen randligger kan veel dunner blijven dan een betonnen plaat, wat een lichter en moderner gevelbeeld geeft.\",\"Bij renovatie gaat het meestal om het vervangen van bestaande balkons. Betonnen balkons uit de jaren zestig en zeventig hebben vaak last van betonrot en koudebruggen. Een stalen balkon kan dan het oude balkon vervangen, soms zelfs zonder dat de gevel ver open hoeft. Ook een balkonuitbreiding, waarbij een bestaand balkon groter wordt gemaakt, is met staal goed te doen.\",\"Daarnaast komen stalen balkons veel voor bij transformatieprojecten, waarbij een kantoor of bedrijfspand wordt omgebouwd tot woningen. Elke woning heeft dan een buitenruimte nodig, en een stalen balkon is de snelste manier om die toe te voegen. Dezelfde techniek wordt gebruikt voor galerijen, dakterrassen en vluchtbalkons.\",\"##De drie uitvoeringen van een stalen balkon\",\"Het belangrijkste verschil tussen stalen balkons is de manier waarop het gewicht wordt afgedragen. Welke uitvoering past, hangt af van wat het gebouw kan dragen. Dat bepaalt de constructeur, maar het helpt om de opties vooraf te kennen.\",\"Bij een uitkragend balkon worden de stalen dragers aan de vloer of het casco achter de gevel bevestigd. Het balkon steekt vrij naar buiten en er staat niets onder. Dit geeft het strakste beeld, maar de vloer erachter moet het buigend moment kunnen opnemen. Omdat het staal door de gevel heen loopt, is een thermisch onderbroken aansluiting nodig. Anders ontstaat er een koudebrug en kan er binnen condens ontstaan.\",\"Bij een opgehangen balkon ligt de achterkant van het balkon op consoles of een ligger tegen de gevel. De voorkant hangt aan trekstangen die schuin omhoog naar de gevel lopen. Een groot deel van het gewicht gaat zo via de trekstangen naar de gevel erboven. Deze uitvoering wordt veel gebruikt bij renovatie, wanneer de bestaande vloer weinig extra belasting kan hebben. De gevel moet de trekkracht dan wel kunnen opnemen.\",\"Bij een balkon op kolommen rust de voorkant van het balkon op stalen kolommen met een eigen fundering. Het gebouw hoeft dan weinig of niets te dragen. Dat maakt deze oplossing geschikt voor laagbouw, voor gevels die niet belast mogen worden en voor situaties waarin balkons boven elkaar worden gestapeld. Er moet wel ruimte zijn voor de kolommen en de fundering op maaiveld.\",[[\"Uitvoering\",\"Gewicht gaat naar\",\"Past vooral bij\",\"Aandachtspunt\"],[\"Uitkragend\",\"De vloer achter de gevel\",\"Nieuwbouw, betonvloeren\",\"Thermische onderbreking tegen koudebrug\"],[\"Opgehangen\",\"Gevel en trekstangen\",\"Renovatie, lichte vloeren\",\"Trekkracht op de gevel erboven\"],[\"Op kolommen\",\"Eigen fundering\",\"Laagbouw, onbelastbare gevel\",\"Ruimte voor kolommen en fundering\"]],\"##Hoe is een stalen balkon opgebouwd?\",\"De basis van elk stalen balkon is de draagconstructie. Die bestaat uit consoles of liggers die het gewicht naar het gebouw of de kolommen brengen, en een randligger aan de voorkant. De randligger koppelt de dragers aan elkaar, verdeelt de krachten en vormt meteen de rand waar de balustrade op komt.\",\"De aansluiting op het gebouw is het meest kritische onderdeel. Hier komen ankers of een stalen kopplaat die in of op het casco worden bevestigd. Bij uitkragende balkons wordt hier een thermisch onderbroken element toegepast, zodat de warmte binnen blijft en er geen condens of schimmel ontstaat. De maatvoering van deze aansluiting moet precies kloppen, want daar hangt de rest van het balkon aan.\",\"Op de draagconstructie komt de vloer. Een stalen roostervloer is licht, laat water en licht door en vraagt weinig onderhoud. Een dichte vloer van stalen plaat, composiet, hout of beton loopt prettiger en houdt het balkon eronder droog, maar vraagt wel een goede afwatering. De vloer loopt dan licht af van de gevel en het water wordt via een goot of spuwer afgevoerd, zodat het niet tegen het kozijn blijft staan.\",\"Tot slot komt de balustrade, die op of tegen de randligger wordt bevestigd. Die kan bestaan uit verticale spijlen, vlakke of geperforeerde plaat, of glas in een stalen profiel. Op onze pagina over hekwerken lees je meer over de verschillende mogelijkheden.\",\"##Afwerking en onderhoud\",\"Staal dat buiten komt, moet beschermd worden tegen roest. Daarom wordt een stalen balkon na de productie thermisch verzinkt. Het staal wordt daarbij ondergedompeld in vloeibaar zink, waardoor het van binnen en van buiten een beschermende zinklaag krijgt. Een verzinkt balkon heeft een zilvergrijze, industriële uitstraling. Wil je het balkon in een kleur, bijvoorbeeld passend bij de kozijnen of de gevel, dan wordt het na het verzinken gepoedercoat. Deze combinatie van verzinken en poedercoaten heet een duplexsysteem. Het zink beschermt tegen roest en de poedercoating zorgt voor de kleur en een extra beschermlaag.\",\"Een verzinkt of gecoat balkon vraagt weinig onderhoud. Het is verstandig om het balkon af en toe schoon te maken en de bevestigingen te controleren. Beschadigingen in de coating, bijvoorbeeld door een vallende bloembak, kun je het beste op tijd laten herstellen.\",\"##Regels en vergunning voor een stalen balkon\",\"Een nieuw balkon of een groter balkon verandert het aanzicht van een gebouw. Daarom is er vaak een omgevingsvergunning nodig. Of dat in jouw situatie zo is, hangt af van de gemeente en de plek van het balkon. Check dit altijd vooraf bij de gemeente of via het Omgevingsloket. Wij leveren de tekeningen en gegevens die je voor de aanvraag nodig hebt.\",\"De constructieve berekening van het balkon en de aansluiting op het gebouw wordt gemaakt door de constructeur van het project. Wij maken op basis daarvan de werktekeningen en stemmen de details met de constructeur af, zodat tekening en berekening op elkaar aansluiten.\",\"Voor de balustrade gelden eisen aan de hoogte en de veiligheid. Die staan in het Besluit bouwwerken leefomgeving (Bbl) en hangen af van de functie van het gebouw en de valhoogte. Daarnaast moet een dragende staalconstructie volgens de Europese norm EN 1090 gemaakt zijn en een CE-markering hebben. FerroWorks is gecertificeerd volgens EN 1090 in uitvoeringsklasse EXC2.\",\"##Wat bepaalt de prijs van een stalen balkon?\",\"De prijs van een stalen balkon wordt vooral bepaald door de uitvoering. Een uitkragend balkon vraagt een zwaardere aansluiting, terwijl een balkon op kolommen een fundering nodig heeft. Daarnaast spelen de maat en het aantal een grote rol. Worden er meerdere gelijke balkons gemaakt, dan daalt de prijs per balkon, omdat het tekenwerk en de opzet in de werkplaats maar één keer nodig zijn.\",\"Ook de vloer, de balustrade en de afwerking tellen mee. Een roostervloer met spijlenbalustrade, alleen verzinkt, is de voordeligste combinatie. Een dichte vloer met glazen balustrade in een RAL-kleur ligt hoger in prijs.\",\"Tot slot hangt de prijs af van de situatie op de bouw. Kan er een kraan bij, moet er een oud balkon worden verwijderd, en hoe is de gevel opgebouwd? Daarom maken we altijd een prijs per project, op basis van de tekeningen en de situatie ter plaatse.\",\"##Van aanvraag tot montage\",\"Elk balkonproject begint met inmeten. We bekijken de gevel, de vloer en de bereikbaarheid, en bespreken welke uitvoering het beste past. Daarna maken we de werktekeningen en stemmen die af met de constructeur. Na goedkeuring wordt het balkon in onze werkplaats in Boskoop gemaakt en verzinkt. Tot slot monteren we het balkon zelf op de bouw, zodat de aansluiting op de gevel precies klopt en jij één aanspreekpunt hebt van tekening tot oplevering.\"],\"faqTitle\":\"Veelgestelde vragen over stalen balkons\",\"faqs\":[{\"q\":\"Welke uitvoering past bij mijn gebouw?\",\"a\":\"Dat hangt af van de gevel en de vloer erachter. Kan de vloer het gewicht dragen, dan is uitkragen vaak het mooist. Anders wordt het balkon opgehangen of op kolommen gezet.\"},{\"q\":\"Heb ik een vergunning nodig voor een nieuw balkon?\",\"a\":\"Meestal wel, omdat een balkon het aanzicht van het gebouw verandert. Check dit vooraf bij de gemeente; wij leveren de tekeningen en gegevens die je daarvoor nodig hebt.\"},{\"q\":\"Wat is een koudebrug bij een balkon?\",\"a\":\"Een koudebrug ontstaat als staal van buiten doorloopt naar binnen. Daar koelt de vloer af en kan condens ontstaan. Een thermische onderbreking tussen balkon en vloer voorkomt dat.\"},{\"q\":\"Kan een oud balkon worden vervangen zonder de gevel open te breken?\",\"a\":\"Vaak wel, door het nieuwe balkon op te hangen of op kolommen te zetten. Of dat kan, hangt af van de gevel en de bestaande bevestiging.\"},{\"q\":\"Welke vloer is het beste voor een stalen balkon?\",\"a\":\"Een roostervloer laat licht en water door en is onderhoudsarm. Een dichte vloer is prettiger om op te lopen, maar vraagt een goede afwatering.\"},{\"q\":\"Wie maakt de constructieve berekening?\",\"a\":\"De constructeur van het project. Wij leveren de werktekeningen en stemmen de details met hem af.\"},{\"q\":\"Wat kost een stalen balkon?\",\"a\":\"Dat hangt af van de uitvoering, de maat, de vloer, de balustrade en de bereikbaarheid. Stuur ons de tekeningen, dan maken we een prijs per project.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop maken en monteren we stalen balkons in de hele Randstad, onder andere in Alphen aan den Rijn, Gouda, Leiden, Zoetermeer, Den Haag, Delft, Rotterdam, Schiedam, Utrecht en Amsterdam.\",\"alts\":[\"Stalen balkon gemonteerd door FerroWorks\",\"Montage stalen balkon aan de gevel\"],\"short\":\"Balkons\",\"sidebar\":\"Stalen balkons nodig?\",\"button\":\"Vraag een prijs aan\",\"links\":[[\"/blog/balkon-vervangen-uitbreiden-aannemer\",\"Balkon vervangen of uitbreiden: wat moet je als aannemer vooraf weten?\"],[\"/blog/balkon-ophangen-uitkragen-kolommen\",\"Balkon ophangen, uitkragen of op kolommen: wat past bij welk gebouw?\"],[\"/diensten/hekwerken\",\"Stalen hekwerken en balustrades\"]],\"image\":\"/blog-images/balkon-vervangen-uitbreiden-aannemer.webp\",\"imageAlt\":\"appartementengebouw met stalen balkons\",\"photo2\":\"/blog-images/balkon-ophangen-uitkragen-kolommen.webp\",\"photoAlt\":\"gevel met stalen balkons, van onderaf\",\"status\":\"Gepubliceerd\"},{\"path\":\"/diensten/trappen\",\"seoTitle\":\"Stalen trappen op maat voor aannemers | FerroWorks\",\"seoDescription\":\"Stalen trappen en bordessen op maat, binnen en buiten. Inmeten, engineering, productie en montage door één partij uit Boskoop.\",\"title\":\"Stalen trappen op maat\",\"intro\":\"FerroWorks maakt stalen trappen en bordessen op maat, voor binnen en buiten, van inmeten tot montage. Op deze pagina lees je welke soorten stalen trappen er zijn, hoe een trap is opgebouwd, waar je op moet letten bij de maatvoering en wat de prijs bepaalt.\",\"body\":[\"##Wat is een stalen trap?\",\"Een stalen trap is een trap waarvan de dragende delen van staal zijn. Meestal zijn dat twee trapbomen, de schuine liggers aan weerszijden van de trap, waartussen of waarop de treden worden bevestigd. Bij sommige trappen draagt één middenboom de treden, wat een heel open en licht beeld geeft.\",\"Staal is sterk, waardoor een stalen trap grote afstanden kan overbruggen met slanke profielen. Daarnaast wordt de trap volledig in de werkplaats gemaakt en in één of enkele delen op de bouw geplaatst. Dat maakt een stalen trap snel te monteren en goed te combineren met beton, hout of glas.\",\"##Waar wordt een stalen trap toegepast?\",\"In woningen en appartementen worden stalen trappen gebruikt als hoofdtrap of als open trap in een vide. Door de slanke trapbomen en open treden blijft er veel licht en ruimte over. In de utiliteitsbouw, zoals kantoren, scholen en bedrijfspanden, is de stalen trap vaak de standaard, omdat hij robuust is en weinig onderhoud vraagt.\",\"Buiten worden stalen trappen veel toegepast als buitentrap naar een bovenwoning, als trap naar een dakterras of als vluchttrap langs de gevel. Ook in bedrijfshallen komen ze veel voor, bijvoorbeeld als trap naar een entresol of bordes.\",\"##Soorten stalen trappen\",\"De vorm van een trap hangt af van de ruimte en de hoogte die overbrugd moet worden. Een rechte steektrap loopt in één rechte lijn van beneden naar boven. Dat is de eenvoudigste en vaak voordeligste vorm, maar hij vraagt wel een lange vrije ruimte.\",\"Is die ruimte er niet, dan wordt vaak gekozen voor een kwartslagtrap. Die maakt onderweg een draai van negentig graden, met treden in de draai of met een klein bordes. Bij grotere hoogtes, zoals in een trappenhuis of bij een buitentrap langs een gevel, wordt een bordestrap gebruikt: twee of meer lopen met een tussenbordes waarop je even kunt rusten en draaien.\",\"Daarnaast verschillen trappen in de treden. Een trap met open treden heeft gezette stalen treden zonder stootbord, wat een lichte, moderne uitstraling geeft. Een trap met dichte treden heeft treden die worden gevuld met beton of afgedekt met hout. Die trappen voelen steviger aan en geven minder loopgeluid, wat in woningbouw vaak een voordeel is.\",[[\"Soort\",\"Kenmerk\",\"Veel gebruikt voor\"],[\"Rechte steektrap\",\"Eén rechte loop\",\"Woningen, kantoren, entresols\"],[\"Kwartslagtrap\",\"Draait 90 graden\",\"Krappe ruimtes, hoekoplossingen\"],[\"Bordestrap\",\"Meerdere lopen met tussenbordes\",\"Trappenhuizen, buitentrappen\"],[\"Open treden\",\"Gezette stalen treden\",\"Moderne interieurs, utiliteit\"],[\"Dichte treden\",\"Gevuld met beton of afgedekt met hout\",\"Woningbouw, minder loopgeluid\"],[\"Buiten- en vluchttrap\",\"Verzinkt, met roostertreden\",\"Gevels, dakterrassen, vluchtroutes\"]],\"##Hoe is een stalen trap opgebouwd?\",\"De trapbomen vormen de ruggengraat van de trap. Ze worden gemaakt van plaat of profielstaal en lopen schuin van de onderste naar de bovenste vloer. Aan de boven- en onderkant worden ze met ankers of een kopplaat bevestigd aan beton, staal of hout.\",\"Tussen of op de trapbomen komen de treden. Gezette treden worden van stalen plaat gezet tot een trede met opstaande randen. Ze kunnen open blijven of worden gevuld met beton of belegd met hout. Bij buitentrappen worden vaak roostertreden gebruikt, omdat die water doorlaten en stroef zijn.\",\"Bij een bordestrap komt halverwege een stalen bordes, dat op de trapbomen of op eigen kolommen rust. Tot slot krijgt de trap een leuning en, aan de open zijde, een balustrade. Die maken we in dezelfde stijl als de trap, zodat alles op elkaar aansluit.\",\"##Maatvoering: optrede, aantrede en hoofdhoogte\",\"Een trap loopt alleen prettig als de maten kloppen. De optrede is de hoogte van elke stap, de aantrede de diepte. Een veelgebruikte vuistregel is dat twee keer de optrede plus de aantrede tussen de 57 en 65 centimeter ligt. De precieze eisen staan in het Besluit bouwwerken leefomgeving (Bbl) en hangen af van de functie van het gebouw.\",\"De belangrijkste maat is de hoogte tussen de afgewerkte vloeren. Wordt de trap ingemeten voordat de vloerafwerking bekend is, dan kan de onderste of bovenste trede afwijken van de rest. Daarom meten we in als de vloerhoogtes vastliggen, of rekenen we met de afgewerkte hoogtes uit de tekening en bouwen we een stelmarge in.\",\"Ook de vrije hoofdhoogte boven de trap moet kloppen. Bij een sparing in de vloer of een balk boven de trap controleren we vooraf of je overal rechtop kunt lopen.\",\"##Afwerking en onderhoud\",\"Binnentrappen worden meestal gepoedercoat in een RAL-kleur. Dat geeft een egale, slijtvaste laag die makkelijk schoon te houden is. Voor een industriële uitstraling kan de trap ook blank gelakt worden.\",\"Buitentrappen worden thermisch verzinkt, zodat ze niet gaan roesten. Wil je ook buiten een kleur, dan wordt de trap na het verzinken gepoedercoat. Een stalen trap vraagt daarna weinig onderhoud: af en toe schoonmaken en beschadigingen in de coating op tijd herstellen.\",\"##Regels en certificering\",\"Voor trappen gelden eisen aan de optrede, de aantrede, de breedte, de hoofdhoogte en de leuning. Die staan in het Bbl en verschillen per functie, bijvoorbeeld een woning of een vluchtroute in een kantoor. Voor vluchttrappen gelden extra eisen aan de breedte en de bereikbaarheid.\",\"Een dragende stalen trap valt onder de Europese norm EN 1090 en moet een CE- markering hebben. FerroWorks is gecertificeerd volgens EN 1090 in uitvoeringsklasse EXC2.\",\"##Wat bepaalt de prijs van een stalen trap?\",\"De prijs van een stalen trap hangt vooral af van de vorm en de hoogte. Een rechte trap is eenvoudiger te maken dan een kwartslag- of bordestrap, en een trap over twee verdiepingen vraagt meer materiaal dan een trap naar een entresol.\",\"Daarnaast tellen de treden, de leuning en de afwerking mee. Open gezette treden zijn voordeliger dan dichte treden met beton of hout. Een eenvoudige leuning kost minder dan een balustrade met glas. Ook de bereikbaarheid voor montage en de bevestiging aan het gebouw spelen mee. Daarom maken we altijd een prijs per project, op basis van de tekeningen met vloerhoogtes.\",\"##Van inmeten tot montage\",\"Elk trapproject begint met inmeten, op het moment dat de vloerhoogtes vastliggen. Daarna maken we de werktekening en stemmen die af met de constructeur en de architect. De trap wordt in onze werkplaats in Boskoop gemaakt en gecontroleerd. Tot slot plaatsen we de trap zelf en sluiten we hem aan op de vloeren, zodat hij in één keer goed staat.\"],\"faqTitle\":\"Veelgestelde vragen over stalen trappen\",\"faqs\":[{\"q\":\"Wanneer kan een stalen trap worden ingemeten?\",\"a\":\"Als de vloeren liggen en de afgewerkte vloerhoogtes bekend zijn. Meet je te vroeg in, dan kan de onderste of bovenste trede afwijken.\"},{\"q\":\"Wat als de planning niet kan wachten op het inmeten?\",\"a\":\"Dan rekenen we met de vloerhoogtes uit de tekening en bouwen we een stelmarge in. Dat stemmen we vooraf met je af.\"},{\"q\":\"Welke optrede is comfortabel?\",\"a\":\"Een veelgebruikte vuistregel is dat twee keer de optrede plus de aantrede tussen de 57 en 65 centimeter ligt. De precieze eisen staan in het Bbl. Kan een stalen trap houten treden krijgen? Ja. We maken de stalen draagconstructie en bevestigen daar houten of andere treden op.\"},{\"q\":\"Kan een stalen trap ook buiten staan?\",\"a\":\"Ja. Voor buiten wordt de trap thermisch verzinkt, eventueel met een poedercoating erover.\"},{\"q\":\"Maken jullie ook de leuning en balustrade?\",\"a\":\"Ja. Trap, leuning en balustrade komen van ons, zodat ze qua maat en afwerking bij elkaar passen.\"},{\"q\":\"Wat kost een stalen trap?\",\"a\":\"Dat hangt af van de vorm, de hoogte, de treden, de leuning en de afwerking. Stuur ons de tekeningen met vloerhoogtes, dan maken we een prijs per project.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop maken en monteren we stalen trappen in de hele Randstad, onder andere in Alphen aan den Rijn, Gouda, Leiden, Zoetermeer, Den Haag, Delft, Rotterdam, Schiedam, Utrecht en Amsterdam.\",\"alts\":[\"Stalen trap op maat gemaakt door FerroWorks\"],\"short\":\"Trappen\",\"sidebar\":\"Stalen trappen nodig?\",\"button\":\"Vraag een prijs aan\",\"links\":[[\"/blog/stalen-trap-inmeten\",\"Stalen trap inmeten: wanneer kan het en wat moet er klaar zijn?\"],[\"/diensten/hekwerken\",\"Stalen hekwerken en balustrades\"],[\"/projecten?category=Trappen\",\"Projecten · Trappen\"]],\"image\":\"/blog-images/stalen-trap-inmeten.webp\",\"imageAlt\":\"stalen trap in een nieuwbouwproject\",\"photo2\":\"/blog-images/stalen-balustrades-appartementen.webp\",\"photoAlt\":\"appartementengebouw met stalen balustrades\",\"status\":\"Gepubliceerd\"},{\"path\":\"/diensten/hekwerken\",\"seoTitle\":\"Stalen hekwerken en balustrades op maat | FerroWorks\",\"seoDescription\":\"Stalen hekwerken en balustrades voor balkons, trappen en galerijen. Op maat of met het FORM-systeem. Productie en montage vanuit Boskoop.\",\"title\":\"Stalen hekwerken en balustrades\",\"intro\":\"FerroWorks maakt stalen hekwerken en balustrades voor balkons, trappen, galerijen en dakterrassen, van tekening tot montage. Op deze pagina lees je wat het verschil is tussen een hekwerk en een balustrade, welke vullingen en bevestigingen er zijn, waar de regels op letten en wat de prijs bepaalt.\",\"body\":[\"##Wat is een stalen balustrade of hekwerk?\",\"Een balustrade is een hekwerk dat mensen beschermt tegen vallen, op plekken waar een hoogteverschil is. Denk aan de rand van een balkon, een galerij, een vide of de open zijde van een trap. Een hekwerk is een breder begrip: dat kan ook een afscheiding zijn tussen twee terrassen of rond een dakterras, zonder dat er direct valgevaar is.\",\"Een stalen balustrade bestaat uit staanders, een leuning of bovenregel en een vulling daartussen. De staanders worden bevestigd aan de vloer of de rand van het balkon en dragen de krachten af die ontstaan als iemand tegen de balustrade leunt of duwt. Staal is daar heel geschikt voor: het is sterk, kan slank blijven en is in elke vorm te maken.\",\"##Waar worden stalen balustrades toegepast?\",\"De meeste stalen balustrades komen op balkons en galerijen van woongebouwen. Bij een appartementencomplex gaat het vaak om tientallen gelijke balustrades, waarbij een vaste uitvoering en een voorspelbare prijs belangrijk zijn. Daarnaast worden stalen balustrades veel gebruikt langs trappen en vides, waar ze tegelijk als trapleuning dienen.\",\"Op dakterrassen en platte daken worden stalen hekwerken gebruikt als valbeveiliging en als afscheiding. In de utiliteitsbouw en bedrijfshallen komen ze voor langs entresols, bordessen en loopbruggen.\",\"##Soorten vulling\",\"De vulling bepaalt voor een groot deel hoe een balustrade eruitziet en hoe veilig hij is. Verticale spijlen zijn de klassieke keuze. Ze zijn moeilijk te beklimmen, laten licht en zicht door en passen bij bijna elke gevel. Daarom worden ze veel toegepast in de woningbouw, waar kinderen kunnen spelen.\",\"Een vulling van vlakke of geperforeerde plaat geeft meer privacy en een strak, gesloten aanzicht. Met perforaties of uitgesneden patronen blijft er toch wat licht en zicht door de balustrade. Glas wordt gekozen als het zicht vrij moet blijven, bijvoorbeeld bij een balkon met uitzicht. Het glas wordt dan gevat in een stalen of RVS-profiel.\",\"Voor bedrijfspanden en dakterrassen wordt soms gekozen voor staafmatten of gaas. Die zijn licht en voordelig, maar hebben een meer functionele uitstraling.\",\"##Bevestiging van een balustrade\",\"Een balustrade kan op twee manieren worden bevestigd. Bij een bovenbevestiging staan de staanders op de vloer van het balkon of de galerij. Dat is eenvoudig te monteren, maar de staanders nemen wat ruimte in en de bevestiging ligt in het waterpad. Bij een zijbevestiging worden de staanders tegen de kopse kant van de vloer of de randligger gezet. Het balkon houdt dan zijn volle breedte en de bevestiging blijft uit het water.\",\"Welke bevestiging mogelijk is, hangt af van de ondergrond. Beton, staal en hout vragen elk een eigen soort anker. Daarom tekenen we de bevestiging vooraf uit en stemmen we die af met de constructeur.\",\"##Maatwerk of het FORM-hekwerksysteem\",\"FerroWorks maakt balustrades volledig op maat, maar heeft ook een eigen hekwerksysteem: FORM. Bij maatwerk zijn de vorm, de vulling en de details vrij te kiezen. Dat past bij bijzondere architectuur en renovatie, waar elke situatie anders is.\",\"Het FORM-systeem werkt met vaste uitvoeringen en onderdelen. Daardoor zijn de prijs en de levertijd voorspelbaarder, vooral bij grotere aantallen gelijke balkons. Dat maakt FORM geschikt voor nieuwbouwprojecten met veel herhaling.\",[[\"\",\"Maatwerk\",\"FORM-hekwerksysteem\"],[\"Vorm en vulling\",\"Vrij te kiezen\",\"Vaste uitvoeringen\"],[\"Prijs\",\"Per project berekend\",\"Voorspelbaar, ook bij grote aantallen\"],[\"Levertijd\",\"Afhankelijk van het ontwerp\",\"Korter door vaste onderdelen\"],[\"Past bij\",\"Bijzondere architectuur, renovatie\",\"Nieuwbouw met herhaling\"]],\"##Afwerking en onderhoud\",\"Balustrades die buiten komen, worden thermisch verzinkt. Daarmee is het staal beschermd tegen roest. Wil je de balustrade in de kleur van de kozijnen of de gevel, dan wordt hij na het verzinken gepoedercoat in een RAL-kleur. Binnen kan een balustrade direct gepoedercoat worden.\",\"Een stalen balustrade vraagt weinig onderhoud. Maak hem af en toe schoon, controleer de bevestigingen en laat beschadigingen in de coating op tijd herstellen.\",\"##Regels voor balustrades\",\"Voor balustrades gelden eisen uit het Besluit bouwwerken leefomgeving (Bbl). Die gaan over de hoogte, de sterkte en de vorm van de vulling, zoals de maximale grootte van openingen en het voorkomen van opstapmogelijkheden waardoor kinderen erover kunnen klimmen. De precieze eisen hangen af van de functie van het gebouw en de valhoogte.\",\"We stemmen de uitvoering altijd af op de bouwtekeningen en de constructeur. Zo weet je zeker dat de balustrade aan de regels voldoet voordat hij wordt gemaakt.\",\"##Wat bepaalt de prijs van een stalen balustrade?\",\"Een prijs per strekkende meter zegt bij balustrades weinig. Het aantal hoeken, eindstukken en aansluitingen bepaalt de prijs vaak meer dan de lengte. Een rechte balustrade van tien meter is eenvoudiger dan tien meter met vier hoeken en twee aansluitingen op een gevel.\",\"Daarnaast tellen de vulling, de bevestiging en de afwerking mee. Spijlen zijn voordeliger dan glas, en alleen verzinken is voordeliger dan verzinken en poedercoaten. Bij grote aantallen gelijke balustrades daalt de prijs per stuk, zeker met het FORM-systeem.\",\"##Van inmeten tot montage\",\"We meten de situatie op de bouw in en maken een werktekening met de maten, de bevestiging en de afwerking. Na jouw goedkeuring maken we de balustrades in onze werkplaats in Boskoop en laten we ze verzinken en eventueel coaten. Tot slot monteren we ze zelf, zodat de aansluiting op vloeren, trappen en gevels klopt.\"],\"faqTitle\":\"Veelgestelde vragen over stalen balustrades\",\"faqs\":[{\"q\":\"Wat is het verschil tussen een balustrade en een hekwerk?\",\"a\":\"Een balustrade beschermt tegen vallen bij een hoogteverschil. Een hekwerk is breder: dat kan ook een afscheiding zijn zonder valgevaar.\"},{\"q\":\"Hoe hoog moet een balustrade zijn?\",\"a\":\"Dat staat in het Bbl en hangt af van de functie van het gebouw en de valhoogte. We stemmen de hoogte altijd af met de constructeur en de bouwtekeningen.\"},{\"q\":\"Welke vulling is het meest geschikt voor woningen?\",\"a\":\"Verticale spijlen zijn het veiligst voor kinderen, omdat ze lastig te beklimmen zijn. Plaat en glas kunnen ook, mits er geen opstapmogelijkheden in zitten. Waarom verschilt de prijs per meter zo veel? Hoeken, bevestiging, vulling en afwerking bepalen de prijs meer dan de lengte. Daarom rekenen we per project.\"},{\"q\":\"Wat is het FORM-hekwerksysteem?\",\"a\":\"Een eigen FerroWorks-systeem voor hekwerken en balustrades met vaste uitvoeringen. Daardoor zijn prijs en levertijd voorspelbaarder dan bij volledig maatwerk.\"},{\"q\":\"Kan een balustrade in de kleur van de gevel?\",\"a\":\"Ja. Na het verzinken wordt de balustrade gepoedercoat in elke gewenste RAL-kleur.\"},{\"q\":\"Maken jullie ook het balkon en de trap erbij?\",\"a\":\"Ja. Omdat balkon, trap en hekwerk van ons komen, sluiten ze zonder gedoe op elkaar aan.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop leveren en monteren we balustrades en hekwerken in de hele Randstad, onder andere in Alphen aan den Rijn, Gouda, Leiden, Zoetermeer, Den Haag, Delft, Rotterdam, Schiedam, Utrecht en Amsterdam.\",\"alts\":[\"Stalen balustrade gemaakt door FerroWorks\"],\"short\":\"Hekwerken\",\"sidebar\":\"Hekwerk of balustrade nodig?\",\"button\":\"Vraag een prijs aan\",\"links\":[[\"/blog/stalen-balustrades-appartementen\",\"Stalen balustrades voor appartementen: wat heeft de staalbouwer nodig voor een prijs?\"],[\"/diensten/balkons\",\"Stalen balkons op maat\"],[\"/diensten/trappen\",\"Stalen trappen op maat\"]],\"image\":\"/blog-images/stalen-balustrades-appartementen.webp\",\"imageAlt\":\"appartementengebouw met stalen balustrades\",\"photo2\":\"/blog-images/rvs-304-of-316.webp\",\"photoAlt\":\"RVS-balustrade buiten, dichtbij\",\"status\":\"Gepubliceerd\"},{\"path\":\"/diensten/staalconstructies\",\"seoTitle\":\"Staalconstructies EN 1090 EXC2 voor aannemers | FerroWorks\",\"seoDescription\":\"Staalconstructies voor nieuwbouw en verbouw: kolommen, liggers, overkappingen en hulpstaal. EN 1090 EXC2 gecertificeerd. Van tekening tot montage.\",\"title\":\"Staalconstructies voor bouw en verbouw\",\"intro\":\"FerroWorks levert staalconstructies voor nieuwbouw en verbouw, van een enkele ligger tot de complete draagconstructie, inclusief het kleine hulpstaal. Op deze pagina lees je waaruit een staalconstructie bestaat, welke staalsoorten en profielen er zijn, wat EN 1090 betekent en wat de prijs bepaalt.\",\"body\":[\"##Wat is een staalconstructie?\",\"Een staalconstructie is het stalen skelet dat een gebouw of een deel daarvan draagt. Het bestaat uit kolommen, liggers en verbindingen die samen het gewicht van vloeren, daken en gebruik naar de fundering brengen. Dat kan een complete draagconstructie van een hal of uitbreiding zijn, maar ook een enkele stalen ligger die bij een verbouwing een dragende muur vervangt.\",\"Staal wordt in de bouw veel gebruikt omdat het een hoge sterkte heeft bij een relatief laag gewicht. Daardoor kunnen grote overspanningen worden gemaakt met slanke profielen. De onderdelen worden in de werkplaats op maat gemaakt en op de bouw alleen nog gemonteerd, wat snel gaat en weinig afhankelijk is van het weer.\",\"##Waar worden staalconstructies toegepast?\",\"Bij nieuwbouw vormen staalconstructies vaak de draagconstructie van bedrijfshallen, kantoren, scholen en uitbreidingen. Ook in woningbouw wordt staal veel toegepast, bijvoorbeeld voor een dakopbouw, een grote glazen pui of een open ruimte zonder tussenmuren.\",\"Bij verbouw en renovatie gaat het vaak om kleinere ingrepen met grote gevolgen. Denk aan een stalen ligger of raveelconstructie om een dragende muur weg te halen, een sparing in een vloer voor een trap, of een stalen frame om een gevel te ondersteunen. Daarnaast maken we overkappingen, luifels, entresols en bordessen.\",\"##Waaruit bestaat een staalconstructie?\",\"De kolommen zijn de verticale dragers die het gewicht naar beneden brengen. Ze staan met een voetplaat op de fundering of op een onderliggende constructie en worden met ankers vastgezet. De liggers zijn de horizontale dragers die vloeren en daken dragen en hun gewicht naar de kolommen brengen. Bij hallen en grote daken worden vaak spanten gebruikt: samengestelde liggers of portalen die een grote overspanning maken.\",\"De onderdelen worden met elkaar verbonden door middel van verbindingen. Die kunnen gelast of gebout zijn. In de werkplaats wordt vooral gelast, omdat dat sterk en nauwkeurig is. Op de bouw wordt vooral gebout, omdat dat snel en controleerbaar is. Om de constructie stabiel te maken tegen wind en scheefstand, worden er windverbanden of stijve verbindingen toegepast.\",\"Tot slot is er het hulpstaal: hoeklijnen, lateien, randprofielen, ankers en bevestigingsmateriaal. Het is klein werk, maar zonder hulpstaal kan de rest van de bouw niet verder. Juist daar gaat het in projecten vaak mis, en daarom nemen wij het altijd mee.\",\"##Staalsoorten en profielen\",\"In de bouw worden vooral de staalsoorten S235 en S355 gebruikt. Het getal geeft de minimale vloeigrens aan in megapascal: S355 is dus sterker dan S235. Met S355 kan vaak een lichter profiel worden gebruikt, wat gewicht en soms kosten bespaart. Welke staalsoort nodig is, bepaalt de constructeur.\",\"De vorm van het staal heet het profiel. Elk profiel heeft zijn eigen sterke punten, afhankelijk van de belasting en de plek in de constructie.\",[[\"Profiel\",\"Vorm\",\"Veel gebruikt voor\"],[\"HEA / HEB\",\"Brede H-vorm\",\"Kolommen en zwaar belaste liggers\"],[\"IPE\",\"Smalle I-vorm\",\"Liggers met een grote overspanning\"],[\"UNP / UPE\",\"U-vorm\",\"Randliggers, raveelconstructies\"],[\"Koker (vierkant of rechthoekig)\",\"Gesloten buis\",\"Kolommen, zichtwerk, frames\"],[\"Hoeklijn\",\"L-vorm\",\"Hulpstaal, lateien, randen\"]],\"##Conservering en brandwerendheid\",\"Staal dat binnen in een droge ruimte blijft, heeft vaak weinig of geen conservering nodig, of alleen een grondlaag. Staal dat buiten komt of in een vochtige omgeving, wordt thermisch verzinkt. Voor een kleur wordt het daarna gepoedercoat of geschilderd, een zogenoemd duplexsysteem.\",\"In sommige gebouwen moet een staalconstructie bij brand een bepaalde tijd blijven staan. Dat heet brandwerendheid. Dit kan worden bereikt met een brandwerende coating, met bekleding of door het profiel zwaarder te maken. Welke eis geldt, volgt uit het Bbl en het brandveiligheidsconcept van het gebouw. Wij stemmen dat vooraf af, zodat de conservering in één keer goed is.\",\"##EN 1090 en uitvoeringsklassen\",\"Een dragende staalconstructie mag in Europa alleen worden geleverd als hij gemaakt is volgens de norm EN 1090 en een CE-markering heeft. De norm stelt eisen aan het hele productieproces: de materialen, het lassen, de controles en de vastlegging.\",\"EN 1090 kent vier uitvoeringsklassen, van EXC1 tot EXC4. Hoe hoger de klasse, hoe zwaarder de eisen. EXC2 is de klasse voor de meeste gebouwen, zoals woningen, kantoren, scholen en bedrijfshallen. FerroWorks is gecertificeerd volgens EN 1090 in uitvoeringsklasse EXC2. Bij elke constructie leveren we de werktekeningen, de materiaalcertificaten en het EN 1090-dossier mee.\",\"##Wat bepaalt de prijs van een staalconstructie?\",\"De prijs van een staalconstructie wordt voor een deel bepaald door het gewicht, omdat het materiaal per kilo wordt ingekocht. Maar het gewicht is lang niet alles. Het aantal verbindingen en de complexiteit van de details bepalen hoeveel werk er in de werkplaats nodig is. Een constructie met veel verschillende knopen kost meer uren dan een eenvoudige constructie van hetzelfde gewicht.\",\"Daarnaast tellen de conservering en de montage zwaar mee. Verzinken, coaten of brandwerend schilderen zijn aparte stappen met eigen kosten. Bij de montage spelen de bereikbaarheid, de hijsmiddelen en de volgorde op de bouw een rol. Daarom maken we altijd een prijs per project, op basis van de tekeningen en de berekening.\",\"##Van tekening tot montage\",\"We beginnen met het meekijken naar de constructie en de details. Zo signaleren we vroeg wat in de uitvoering lastig wordt. Daarna maken we de werktekeningen en stemmen die af met de constructeur. De onderdelen worden in onze werkplaats in Boskoop gemaakt, gecontroleerd en vastgelegd volgens EN 1090. Tot slot monteren we de constructie zelf en leveren we de onderdelen in de volgorde waarin de bouw ze nodig heeft, inclusief het hulpstaal.\"],\"faqTitle\":\"Veelgestelde vragen over staalconstructies\",\"faqs\":[{\"q\":\"Wat betekent EN 1090 EXC2?\",\"a\":\"EN 1090 is de Europese norm voor het maken van staalconstructies. EXC2 is de uitvoeringsklasse voor de meeste gebouwen. Met dit certificaat mogen we CE-markering op onze constructies zetten.\"},{\"q\":\"Wanneer moet een staalconstructie een CE-markering hebben?\",\"a\":\"Dragende staalconstructies die in een gebouw worden toegepast, moeten volgens EN 1090 gemaakt en CE-gemarkeerd zijn.\"},{\"q\":\"Wat is het verschil tussen S235 en S355?\",\"a\":\"S355 is sterker dan S235. De constructeur bepaalt welke staalsoort nodig is; vaak kan met S355 een lichter profiel worden gebruikt.\"},{\"q\":\"Maken jullie ook de berekening?\",\"a\":\"De constructieve berekening komt van de constructeur van het project. Wij maken de werktekeningen en stemmen de details met hem af.\"},{\"q\":\"Leveren jullie ook kleine stukken staal?\",\"a\":\"Ja. Juist het hulpstaal en de kleine onderdelen nemen we mee, zodat je niet voor elk stuk een andere leverancier nodig hebt.\"},{\"q\":\"Monteren jullie de constructie zelf?\",\"a\":\"Ja. We monteren zelf, zodat één partij verantwoordelijk is van tekening tot plaatsing.\"},{\"q\":\"Wat kost een staalconstructie?\",\"a\":\"Dat hangt af van het gewicht, het aantal verbindingen, de conservering en de montage. Stuur ons de tekeningen en berekening, dan maken we een prijs per project.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop leveren en monteren we staalconstructies in de hele Randstad, onder andere in Alphen aan den Rijn, Gouda, Leiden, Zoetermeer, Den Haag, Delft, Rotterdam, Schiedam, Utrecht, Almere en Amsterdam.\",\"alts\":[\"Staalconstructie geleverd en gemonteerd door FerroWorks\"],\"short\":\"Staalconstructies\",\"sidebar\":\"Staalconstructie nodig?\",\"button\":\"Vraag een prijs aan\",\"links\":[[\"/blog/verzinken-of-rvs\",\"Verzinken of RVS? Kijk verder dan de kiloprijs\"],[\"/kwaliteit\",\"Kwaliteit\"],[\"/projecten?category=Staalconstructies\",\"Projecten · Staalconstructies\"]],\"image\":\"/blog-images/lassen-op-locatie.webp\",\"imageAlt\":\"lasser aan het werk op de bouw, met afscherming\",\"photo2\":\"/blog-images/prijs-rvs-laswerk.webp\",\"photoAlt\":\"RVS-onderdelen en een tekening op een werkbank\",\"status\":\"Gepubliceerd\"},{\"path\":\"/sectoren/industrie\",\"seoTitle\":\"TIG-laswerk RVS en aluminium, machineframes | FerroWorks\",\"seoDescription\":\"TIG-laswerk in RVS, aluminium en staal. Machineframes, seriewerk en reparaties voor de industrie. Op tekening of STEP-bestand, vanuit Boskoop.\",\"title\":\"Metaalwerk voor de industrie\",\"intro\":\"FerroWorks maakt RVS-, aluminium- en staalwerk voor machinebouwers, installateurs en productiebedrijven: los laswerk, machineframes, seriewerk en reparaties. Op deze pagina lees je wat je bij ons kunt laten maken, welk materiaal en welke afwerking bij je werk past, wat je aanlevert en wat de prijs bepaalt.\",\"body\":[\"##Wat kun je bij ons laten maken?\",\"Veel bedrijven hebben af en toe laswerk nodig dat ze niet zelf kunnen of willen doen. Denk aan een RVS-onderdeel voor een machine, een aluminium kap of frame, een beugel die precies moet passen of een kleine serie van hetzelfde onderdeel. Dat maken wij op tekening of op basis van een STEP-bestand, in RVS, aluminium of staal.\",\"RVS en aluminium lassen we met TIG. Dat geeft een strakke, schone las die weinig nabewerking nodig heeft, en het is geschikt voor dun materiaal en zichtwerk. Voor dikker staal en constructiewerk gebruiken we MIG/MAG, omdat dat sneller en dus voordeliger is. Per onderdeel kiezen we het proces dat past.\",\"##Machineframes en onderstellen\",\"We bouwen complete machineframes en onderstellen voor machines, transportbanden en installaties. Bij een frame draait alles om maatvoering en haaksheid, want daar moet later een machine precies op passen. Die controleren we tijdens het lassen, niet pas achteraf. Zo komt het frame op maat bij je aan en hoeft er op locatie niets meer te worden gericht of aangepast.\",\"##Seriewerk en prototypes\",\"Voor terugkerende onderdelen maken we seriewerk. We maken dan een vaste opzet met mallen, zodat elk stuk precies hetzelfde wordt. Daardoor blijven de prijs en de levertijd voorspelbaar, ook bij herhaalorders. Vaak beginnen we met een prototype. Jij test het, wij verwerken je feedback, en daarna zetten we het om naar een serie.\",\"##Reparaties en aanpassingen\",\"We doen ook reparaties: een gescheurd frame, een versleten onderdeel of een aanpassing aan een bestaande constructie. Afhankelijk van de klus doen we dat in onze werkplaats of bij jou op locatie, zodat je productie zo kort mogelijk stilstaat.\",\"##RVS, aluminium of staal?\",\"De keuze hangt af van de plek, het gebruik en het budget. Staal is het voordeligst en sterk, maar moet worden beschermd tegen roest. RVS heeft geen coating nodig en is makkelijk schoon te houden, en daarom de standaard in de voedingsmiddelenindustrie en bij vochtige omgevingen. Aluminium kies je als gewicht telt.\",[[\"Materiaal\",\"Kies je als\",\"Afwerking\"],[\"Staal\",\"het onderdeel sterk en voordelig moet zijn\",\"verzinkt, gepoedercoat of gegrond\"],[\"RVS 304\",\"het binnen of in een droge omgeving komt\",\"geborsteld, geslepen of gebeitst\"],[\"RVS 316\",\"er zout, chloor of agressieve reinigingsmiddelen bij komen\",\"geborsteld, geslepen of gebeitst\"],[\"Aluminium\",\"het licht moet zijn\",\"blank, geanodiseerd of gepoedercoat\"]],\"Twijfel je tussen 304 en 316, lees dan onze blog over RVS 304 of 316.\",\"##Leg de afwerking vooraf vast\",\"Bij RVS en aluminium gaan de meeste misverstanden over de afwerking. Een las kan zichtbaar blijven als strakke rups, hij kan worden schoongemaakt, of hij kan helemaal worden weggeslepen en geborsteld. Dat laatste kost veel meer tijd. Geef daarom per onderdeel aan welke lassen in het zicht komen en hoe die eruit moeten zien. Een foto van een voorbeeld werkt het best. RVS kan na het lassen worden gebeitst en gepassiveerd. Dat spreken we per opdracht af. Bij RVS dat buiten, in een vochtige omgeving of in de voedingsmiddelenindustrie komt, adviseren we het altijd, omdat het anders langs de lassen kan gaan verkleuren. Voor RVS gebruiken we apart gereedschap, zodat er geen staaldeeltjes op komen die later roestvlekken geven.\",\"##Wat lever je aan?\",\"Voor een goede prijs hebben we een tekening nodig, als pdf of dwg, of een 3D-model als STEP-bestand. Vermeld daarbij het materiaal, de aantallen, de gewenste afwerking en de gewenste levertijd. Heb je nog geen uitgewerkte tekening, dan kijken we mee naar de maakbaarheid. Een kleine aanpassing in het ontwerp kan het werkstuk vaak een stuk eenvoudiger en goedkoper maken.\",\"##Wat bepaalt de prijs?\",\"De prijs van laswerk wordt vooral bepaald door de tijd die erin gaat. Het aantal en de lengte van de lasnaden, het aantal zichtlassen en de afwerking tellen zwaarder mee dan het materiaal zelf. Een las die strak wordt weggeslepen kost meer tijd dan een las die niet zichtbaar blijft.\",\"Daarnaast spelen het materiaal en de aantallen mee. RVS en aluminium zijn duurder dan staal. Bij series daalt de prijs per stuk, omdat de opzet en de mallen maar één keer nodig zijn. Beitsen, passiveren of coaten komen er als aparte stap bij.\",\"##Zo werken we\",\"Je stuurt je tekening of STEP-bestand. Wij kijken mee naar de maakbaarheid en sturen een prijs. Bij nieuwe onderdelen maken we eerst een prototype. Daarna maken we het werk in onze werkplaats in Boskoop, controleren we de maten en leveren we het klaar voor gebruik, of monteren we het bij jou op locatie.\"],\"faqTitle\":\"Veelgestelde vragen over laswerk voor de industrie\",\"faqs\":[{\"q\":\"Welke materialen lassen jullie?\",\"a\":\"RVS (onder andere 304 en 316), aluminium en staal. Per onderdeel kiezen we het passende lasproces. Wanneer kies je RVS 316 in plaats van 304? Als er zout, chloor of agressieve reinigingsmiddelen bij komen, bijvoorbeeld in de voedingsmiddelenindustrie of aan de kust. Anders is 304 meestal genoeg.\"},{\"q\":\"Wordt RVS na het lassen gebeitst en gepassiveerd?\",\"a\":\"Dat spreken we per opdracht af. Bij RVS dat buiten of in een vochtige omgeving komt, adviseren we het altijd.\"},{\"q\":\"Wat moeten we aanleveren?\",\"a\":\"Een tekening (pdf of dwg) of een STEP-bestand, met materiaal, aantallen, gewenste afwerking en levertijd.\"},{\"q\":\"Kunnen jullie ook seriewerk en prototypes maken?\",\"a\":\"Ja. We maken een eerste exemplaar, verwerken jouw feedback en zetten het daarna om naar seriewerk met mallen.\"},{\"q\":\"Doen jullie ook reparaties op locatie?\",\"a\":\"Ja, in de werkplaats of bij jou op locatie, afhankelijk van de klus.\"},{\"q\":\"Wat kost laswerk?\",\"a\":\"Dat hangt vooral af van de tijd: het aantal lasnaden, de zichtlassen en de afwerking. Stuur je tekening, dan krijg je een prijs.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop werken we voor bedrijven in heel Zuid-Holland en de rest van de Randstad, onder andere in Alphen aan den Rijn, Gouda, Leiden, Zoetermeer, Den Haag, Delft, Rotterdam en Utrecht.\",\"alts\":[\"TIG-laswerk aan RVS bij FerroWorks\"],\"short\":\"Industrie\",\"sidebar\":\"Laswerk nodig?\",\"button\":\"Stuur je tekening\",\"links\":[[\"/blog/verzinken-of-rvs\",\"Verzinken of RVS? Kijk verder dan de kiloprijs\"],[\"/blog/tig-laswerk-uitbesteden\",\"RVS- of aluminium laswerk uitbesteden: zo krijg je wat je verwacht\"],[\"/blog/rvs-304-of-316\",\"RVS 304 of 316: welke zet je in je bestek of offerte?\"],[\"/blog/prijs-rvs-laswerk\",\"Wat bepaalt de prijs van RVS-laswerk?\"],[\"/projecten?category=Industrie\",\"Projecten · Industrie\"]],\"image\":\"/blog-images/tig-laswerk-uitbesteden.webp\",\"imageAlt\":\"strakke TIG-las op een RVS-leuning, dichtbij\",\"photo2\":\"/blog-images/prijs-rvs-laswerk.webp\",\"photoAlt\":\"RVS-onderdelen en een tekening op een werkbank\",\"status\":\"Gepubliceerd\"},{\"path\":\"/sectoren/scheepsbouw\",\"seoTitle\":\"Aluminium en RVS voor jacht- en scheepsbouw | FerroWorks\",\"seoDescription\":\"Aluminium decking, railingwerk en storage-uitrusting voor jacht- en scheepswerven. Zeewaterbestendig maatwerk in aluminium en RVS uit Boskoop.\",\"title\":\"Metaalwerk voor jacht- en scheepsbouw\",\"intro\":\"FerroWorks maakt aluminium en RVS maatwerk voor jacht- en scheepswerven: aluminium decking, railingwerk en storage-uitrusting. Op deze pagina lees je wat je bij ons kunt laten maken, waarom ervaring in de jachtbouw telt, wat je aanlevert en wat de prijs bepaalt.\",\"body\":[\"##Metaalwerk voor de jacht- en scheepsbouw\",\"Aan boord van een jacht of schip zit veel meer metaalwerk dan je op het eerste gezicht ziet. Naast de romp en de opbouw gaat het om dekdelen en platforms, relingen en steunen, frames en rekken voor opslag, beugels, luiken en bevestigingen. Al die onderdelen moeten licht zijn, bestand tegen zout water en precies passen in een schip waar geen enkele hoek recht is.\",\"##Waarom ervaring in de jachtbouw telt\",\"Werk aan boord is anders dan werk in de bouw. De ruimtes zijn krap, er is weinig recht, en alles moet passen tussen het werk van andere partijen. De eisen aan afwerking zijn hoog, ook op plekken die je pas ziet als een luik opengaat. En elke werf werkt met eigen voorschriften voor materiaal, bevestigingen en documentatie.\",\"Onze manier van werken komt uit de luxe jachtbouw, waar elke millimeter en elke las telt. We weten welke vragen we vooraf moeten stellen, zodat er aan boord niets hoeft te worden aangepast. Daar wordt het namelijk duur.\",\"##Aluminium decking\",\"Aluminium decking zijn de dekdelen, platforms en loopvlakken van een jacht of schip. Aluminium is daarvoor heel geschikt, omdat het licht en sterk is en niet roest. Elke kilo die aan boord wordt bespaard, komt ten goede aan het vaargedrag en het verbruik. Afhankelijk van de plek krijgt het decking een antislip-oppervlak of een coating, of wordt het later belegd met teak of een kunststof dekbedekking. Wij maken de onderconstructie op maat, zodat de dekbedekking er strak op past.\",\"##Railingwerk\",\"Railingwerk omvat de relingen, steunen, leuningen en handgrepen aan dek. Die moeten sterk genoeg zijn om iemand op te vangen, en tegelijk strak en mooi afgewerkt, omdat ze zo zichtbaar zijn. Railingwerk maken we meestal in RVS 316, omdat dat bestand is tegen zout water. Soms kiezen we aluminium om gewicht te besparen. De lassen worden strak geslepen en het RVS wordt geborsteld, gepolijst of gebeitst, zodat het na jaren nog mooi is.\",\"##Storage-uitrusting\",\"Aan boord is ruimte schaars, en alles moet vastzitten als het schip beweegt. Storage- uitrusting zijn de frames, rekken, beugels en bevestigingen waarmee spullen veilig worden opgeborgen: van rekken voor fenders en lijnen tot frames voor tenders, duikflessen of technische installaties. We maken dit meestal van aluminium profielen, zodat het licht blijft, en precies afgestemd op de ruimte waar het in moet passen.\",[[\"Toepassing\",\"Materiaal\",\"Afwerking\"],[\"Decking en platforms\",\"zeewaterbestendig aluminium\",\"blank, gestraald of gecoat\"],[\"Railingwerk\",\"RVS 316 of aluminium\",\"geborsteld, gepolijst of gebeitst\"],[\"Storage en frames\",\"aluminium profielen\",\"blank of gepoedercoat\"]],\"De werf of de constructeur legt de exacte materiaalsoort vast. Wij werken volgens die specificatie.\",\"##Aluminium en RVS samen\",\"Aan boord komen aluminium en RVS vaak samen, bijvoorbeeld bij een RVS railing op een aluminium voet. Raken die metalen elkaar in zout water, dan gaat het aluminium corroderen. Dat heet galvanische corrosie en is na een paar seizoenen al te zien. Wij isoleren de metalen daarom van elkaar met kunststof tussenlagen, ringen en de juiste bevestigers. Dat nemen we al mee in het ontwerp, niet pas bij de montage.\",\"##Wat lever je aan?\",\"Stuur de tekeningen of STEP-bestanden van de werf, met de plek aan boord. Voeg de specificatie van de werf toe: materiaal, afwerking, bevestigingen en welke documentatie er bij oplevering nodig is. Gelden er eisen van een klassebureau, geef dat dan vooraf aan. Is de situatie aan boord nog niet goed bekend, bijvoorbeeld bij een refit, dan meten we aan boord in.\",\"##Wat bepaalt de prijs?\",\"De prijs hangt vooral af van de hoeveelheid werk en de afwerking. Zichtwerk dat strak geslepen en gepolijst moet worden, kost meer tijd dan een onderdeel dat later wordt weggewerkt. Daarnaast spelen het materiaal, de complexiteit van de vorm en de aantallen mee. Het monteren aan boord is een aparte post, omdat dat afhangt van de bereikbaarheid en de planning van de werf.\",\"##Van tekening tot oplevering\",\"We werken vanaf de tekeningen of STEP-bestanden van de werf, of we meten aan boord in. Daarna maken we de werktekeningen en stemmen de details af met de werf. Alles wordt in onze werkplaats in Boskoop gemaakt en afgewerkt tot het zichtwerk is. We stemmen de planning af op de bouwfases van de werf, zodat de onderdelen op het juiste moment klaarliggen. Tot slot leveren we ze klaar voor montage, of monteren we ze zelf aan boord als de werf dat wil.\"],\"faqTitle\":\"Veelgestelde vragen over metaalwerk voor de scheepsbouw\",\"faqs\":[{\"q\":\"Welke materialen gebruiken jullie aan boord?\",\"a\":\"Zeewaterbestendig aluminium en RVS 316. De keuze hangt af van de plek aan boord, het gewicht en de gewenste afwerking. De werf legt de exacte soort vast.\"},{\"q\":\"Waarom RVS 316 en geen 304 aan boord?\",\"a\":\"RVS 316 is veel beter bestand tegen zout water. RVS 304 krijgt aan boord al snel bruine vlekken.\"},{\"q\":\"Kunnen aluminium en RVS samen worden gebruikt?\",\"a\":\"Ja, mits ze goed van elkaar worden geïsoleerd. Anders gaat het aluminium corroderen. Daar houden we in het ontwerp rekening mee.\"},{\"q\":\"Kunnen jullie aan boord inmeten?\",\"a\":\"Ja. Bij een refit of als de situatie niet goed bekend is, meten we aan boord in voordat we gaan maken.\"},{\"q\":\"Monteren jullie ook aan boord?\",\"a\":\"Ja, als de werf dat wil. We kunnen ook alleen leveren, klaar voor montage door de werf.\"},{\"q\":\"Kunnen jullie werken volgens de tekeningen van de werf?\",\"a\":\"Ja. We werken vanaf de tekeningen of STEP-bestanden van de werf en stemmen details vooraf af.\"}],\"area\":\"Vanuit onze werkplaats in Boskoop leveren we aan werven in heel Nederland, met de nadruk op Zuid-Holland en de werven langs de rivieren en de kust.\",\"alts\":[\"Aluminium railingwerk voor de jachtbouw door FerroWorks\"],\"short\":\"Scheepsbouw\",\"sidebar\":\"Metaalwerk voor aan boord nodig?\",\"button\":\"Stuur je tekening\",\"links\":[[\"/blog/aluminium-maatwerk-jachtbouw\",\"Aluminium en RVS maatwerk voor de jachtbouw uitbesteden: waar let je op?\"],[\"/sectoren/industrie\",\"Metaalwerk voor de industrie\"],[\"/projecten?category=Scheepsbouw\",\"Projecten · Scheepsbouw\"]],\"image\":\"/blog-images/aluminium-maatwerk-jachtbouw.webp\",\"imageAlt\":\"aluminium onderdeel voor een jacht, in de werkplaats\",\"photo2\":\"/blog-images/tig-laswerk-uitbesteden.webp\",\"photoAlt\":\"strakke TIG-las op een RVS-leuning, dichtbij\",\"status\":\"Gepubliceerd\"}]");
+//#endregion
 //#region src/pages/HomepageContentEditor.jsx
 function HomepageContentEditor({ page = "home" }) {
 	const { cms, updateCms, loading } = useCms();
@@ -5437,20 +8287,21 @@ function HomepageContentEditor({ page = "home" }) {
 	const fields = [];
 	function visit(node, path) {
 		if (!node || typeof node !== "object") return;
+		path = node.editorPath ?? path;
 		if (node.children?.length && node.children.every((c) => typeof c === "string") && node.children.join("").trim()) fields.push({
 			path,
 			type: "text",
 			value: node.children.join("")
 		});
-		if (node.richContent) fields.push({
+		if (node.richContent != null) fields.push({
 			path,
 			type: "richContent",
 			value: node.richContent
 		});
-		if (node.mediaURL || node.attrs?.src) fields.push({
+		if (node.mediaURL != null || node.attrs?.src != null || node.attrs?.class?.split(" ").includes("ph")) fields.push({
 			path,
-			type: node.mediaURL ? "mediaURL" : "src",
-			value: node.mediaURL || node.attrs.src
+			type: node.tag === "img" ? "src" : "mediaURL",
+			value: node.mediaURL || node.attrs.src || ""
 		});
 		if (node.attrs?.href) fields.push({
 			path,
@@ -5473,13 +8324,15 @@ function HomepageContentEditor({ page = "home" }) {
 	}));
 	async function save() {
 		saving(true);
-		status(await updateCms(sectionKey, {
+		const ok = await updateCms(sectionKey, {
 			...cms[sectionKey],
 			referenceContent: {
 				...cms[sectionKey]?.referenceContent,
 				...changes
 			}
-		}) ? "Opgeslagen. Bekijk de homepage om uw wijzigingen te zien." : "Opslaan mislukt. Probeer opnieuw.");
+		});
+		if (ok) change({});
+		status(ok ? "Wijzigingen opgeslagen." : "Opslaan mislukt. Probeer opnieuw.");
 		saving(false);
 	}
 	if (loading) return /* @__PURE__ */ jsx("p", { children: "Inhoud laden…" });
@@ -5560,7 +8413,7 @@ function HomepageContentEditor({ page = "home" }) {
 								srcDoc: "<!doctype html><html><head><link href='https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap' rel='stylesheet'></head><body style='margin:0'></body></html>",
 								onLoad: (e) => setFrame(e.currentTarget.contentDocument)
 							}),
-							frame && createPortal(/* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("style", { children: [reference_styles_default[page], `body{margin:0}.editor-section{position:relative;cursor:pointer}.editor-section:hover{outline:3px solid #f4073b;outline-offset:-3px}.editor-section.selected{outline:3px solid #f4073b;outline-offset:-3px}`] }), /* @__PURE__ */ jsx("div", {
+							frame && createPortal(/* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("style", { children: [reference_styles_default[page], `body{margin:0}.editor-section{position:relative;cursor:pointer}.editor-section:hover{outline:3px solid #f4073b;outline-offset:-3px}.editor-section.selected{outline:3px solid #f4073b;outline-offset:-3px}`] }), /* @__PURE__ */ jsx("div", {
 								className: "fw-reference",
 								children: preview.children.filter((n) => n?.tag === "section").map((node, i) => /* @__PURE__ */ jsx("div", {
 									id: `preview-section-${i}`,
@@ -5593,6 +8446,7 @@ function HomepageContentEditor({ page = "home" }) {
 									children: [
 										field.type === "href" ? "Link" : ["src", "mediaURL"].includes(field.type) ? "Afbeelding URL / upload" : "Tekst",
 										/* @__PURE__ */ jsx("textarea", {
+											disabled: busy,
 											rows: field.type === "text" || field.type === "richContent" ? 3 : 1,
 											style: {
 												padding: 12,
@@ -5604,6 +8458,7 @@ function HomepageContentEditor({ page = "home" }) {
 										}),
 										["src", "mediaURL"].includes(field.type) && /* @__PURE__ */ jsx("input", {
 											type: "file",
+											disabled: busy,
 											accept: "image/*",
 											onChange: async (e) => {
 												const file = e.target.files?.[0];
@@ -5948,17 +8803,19 @@ function SecondaryButton({ children, ...props }) {
 		children
 	});
 }
-function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
+function ImageUpload({ onUploadingChange, label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
 	const [uploading, setUploading] = useState(false);
 	const handleFile = async (event) => {
 		const file = event.target.files?.[0];
 		if (!file) return;
+		onUploadingChange?.(true);
 		setUploading(true);
 		try {
 			onChange((await api.uploadCmsMedia(file)).publicUrl);
 		} catch (error) {
 			window.alert(error.message || "Upload mislukt.");
 		} finally {
+			onUploadingChange?.(false);
 			setUploading(false);
 		}
 	};
@@ -5990,7 +8847,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*"
 					objectFit: "contain",
 					borderRadius: "4px"
 				}
-			}) : /* @__PURE__ */ jsxs(Fragment, { children: [
+			}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
 				/* @__PURE__ */ jsx(SvgIcon, {
 					d: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4 M17 8l-5-5-5 5 M12 3v12",
 					size: 28,
@@ -6013,6 +8870,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*"
 				})
 			] }), /* @__PURE__ */ jsx("input", {
 				type: "file",
+				disabled: uploading,
 				accept,
 				onChange: handleFile,
 				style: {
@@ -6077,7 +8935,7 @@ function FileUpload({ label = "Bestand", value, onChange, accept = ".pdf", helpe
 				position: "relative",
 				transition: "border-color .15s"
 			},
-			children: [value ? /* @__PURE__ */ jsxs(Fragment, { children: [
+			children: [value ? /* @__PURE__ */ jsxs(Fragment$1, { children: [
 				/* @__PURE__ */ jsx(SvgIcon, {
 					d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8",
 					size: 28,
@@ -6100,7 +8958,7 @@ function FileUpload({ label = "Bestand", value, onChange, accept = ".pdf", helpe
 					},
 					children: "Klik om bestand te vervangen"
 				})
-			] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+			] }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
 				/* @__PURE__ */ jsx(SvgIcon, {
 					d: "M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z M14 2v6h6 M12 18v-6 M9 15l3-3 3 3",
 					size: 28,
@@ -6268,6 +9126,12 @@ var NAV_GROUPS = [
 				label: "Pages",
 				permission: "content.pages",
 				d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+			},
+			{
+				to: "/admin/productpagina",
+				label: "Productpagina's",
+				permission: "content.pages",
+				d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
 			}
 		]
 	},
@@ -6376,6 +9240,11 @@ function pageMeta(pathname) {
 			match: "/admin/pages",
 			title: "Pages",
 			sub: "Beheer pagina-meta, indexatie en statische pagina-inhoud"
+		},
+		{
+			match: "/admin/productpagina",
+			title: "Productpagina's",
+			sub: "Bewerk zes pagina's en bepaal welke online zijn"
 		},
 		{
 			match: "/admin/seo",
@@ -6843,6 +9712,7 @@ function LoginScreen() {
 }
 function AdminShell() {
 	const { user, loading, logout } = useAuth();
+	const { ready, error, refreshCms } = useCms();
 	const [collapsed, setCollapsed] = useState(false);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const sidebarWidth = collapsed ? 72 : 240;
@@ -6892,13 +9762,19 @@ function AdminShell() {
 					setCollapsed,
 					mobileOpen,
 					setMobileOpen
-				}), /* @__PURE__ */ jsx("main", {
+				}), /* @__PURE__ */ jsxs("main", {
 					style: {
 						flex: 1,
 						overflowY: "auto",
 						padding: "28px 32px"
 					},
-					children: /* @__PURE__ */ jsx(Outlet, {})
+					children: [error && /* @__PURE__ */ jsx("p", {
+						role: "alert",
+						children: error
+					}), ready ? /* @__PURE__ */ jsx(Outlet, {}) : error ? /* @__PURE__ */ jsx("button", {
+						onClick: refreshCms,
+						children: "Opnieuw laden"
+					}) : /* @__PURE__ */ jsx("p", { children: "Inhoud laden..." })]
 				})]
 			})
 		]
@@ -7896,21 +10772,37 @@ function BlogListPage({ type = "blog" }) {
 						alignItems: "center"
 					},
 					children: [
-						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+						/* @__PURE__ */ jsxs("div", {
 							style: {
-								fontFamily: "Arial Black, Arial, sans-serif",
-								fontSize: "13px",
-								color: "#1c1c1c",
-								marginBottom: "5px"
+								display: "flex",
+								alignItems: "center",
+								gap: "14px"
 							},
-							children: post.title || `Item ${idx + 1}`
-						}), /* @__PURE__ */ jsx("div", {
-							style: {
-								fontSize: "12px",
-								color: "#888"
-							},
-							children: stripHtml(itemExcerpt).slice(0, 120)
-						})] }),
+							children: [post.image ? /* @__PURE__ */ jsx("img", {
+								src: post.image,
+								alt: post.imageAlt || post.title || "Blogafbeelding",
+								style: {
+									width: "88px",
+									height: "64px",
+									objectFit: "cover",
+									flex: "0 0 auto"
+								}
+							}) : null, /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
+								style: {
+									fontFamily: "Arial Black, Arial, sans-serif",
+									fontSize: "13px",
+									color: "#1c1c1c",
+									marginBottom: "5px"
+								},
+								children: post.title || `Item ${idx + 1}`
+							}), /* @__PURE__ */ jsx("div", {
+								style: {
+									fontSize: "12px",
+									color: "#888"
+								},
+								children: stripHtml(itemExcerpt).slice(0, 120)
+							})] })]
+						}),
 						/* @__PURE__ */ jsx("div", {
 							style: {
 								color: "#666",
@@ -7927,10 +10819,20 @@ function BlogListPage({ type = "blog" }) {
 							},
 							children: post.status || "Gepubliceerd"
 						}),
-						/* @__PURE__ */ jsx(CollectionRowActions, {
-							editTo: `${config.baseAdminPath}/${itemSlug}/edit`,
-							publicTo: `${config.publicBasePath}/${itemSlug}`,
-							onDelete: () => handleDelete(itemSlug)
+						/* @__PURE__ */ jsxs("div", {
+							style: {
+								display: "flex",
+								alignItems: "center",
+								gap: "10px"
+							},
+							children: [!isProjects && post.status === "Concept" && /* @__PURE__ */ jsx(Link, {
+								to: `/admin/blog/${itemSlug}/preview`,
+								children: "Preview"
+							}), /* @__PURE__ */ jsx(CollectionRowActions, {
+								editTo: `${config.baseAdminPath}/${itemSlug}/edit`,
+								publicTo: post.status === "Concept" ? void 0 : `${config.publicBasePath}/${itemSlug}`,
+								onDelete: () => handleDelete(itemSlug)
+							})]
 						})
 					]
 				}, itemSlug);
@@ -8372,8 +11274,15 @@ function BlogFormPage({ type = "blog" }) {
 		seoTitle: "",
 		seoDescription: ""
 	});
+	const [uploading, setUploading] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [message, setMessage] = useState("");
+	const editableBody = (value) => Array.isArray(value) ? value.map((block) => {
+		if (typeof block === "string") return `<p>${block}</p>`;
+		if (block.type === "h2") return `<h2>${block.text || ""}</h2>`;
+		if (block.type === "table") return `<table><thead><tr>${(block.headers || []).map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${(block.rows || []).map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+		return `<p>${block.text || block.content || ""}</p>`;
+	}).join("") : value || "";
 	useEffect(() => {
 		if (!enabledLocales.includes(locale)) setLocale("nl");
 	}, [enabledLocales, locale]);
@@ -8388,7 +11297,7 @@ function BlogFormPage({ type = "blog" }) {
 			status: source.status || "Gepubliceerd",
 			featured: Boolean(source.featured),
 			excerpt: source.excerpt || source.desc || source.description || "",
-			body: source.body || source.desc || source.description || "",
+			body: editableBody(source.body || source.desc || source.description || ""),
 			tags: toTagInput(source.tags),
 			image: source.image || "",
 			seoTitle: source.seoTitle || "",
@@ -8416,6 +11325,7 @@ function BlogFormPage({ type = "blog" }) {
 		const finalSlug = locale === "nl" ? makeSlug(form.slug || form.title, config.slugFallback) : source?.slug || source?.id || slug;
 		const payload = {
 			...form,
+			body: source && Array.isArray(source.body) && form.body === editableBody(source.body) ? source.body : form.body,
 			id: finalSlug,
 			slug: finalSlug,
 			desc: form.excerpt || form.body,
@@ -8495,7 +11405,7 @@ function BlogFormPage({ type = "blog" }) {
 							value: form.regio,
 							onChange: setField("regio"),
 							placeholder: "Amsterdam / Boskoop"
-						}) : /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(FormField, {
+						}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(FormField, {
 							label: "Datum",
 							value: form.date,
 							onChange: setField("date"),
@@ -8544,6 +11454,7 @@ function BlogFormPage({ type = "blog" }) {
 					placeholder: "Lassen, EN-1090, Kwaliteit"
 				}),
 				/* @__PURE__ */ jsx(ImageUpload, {
+					onUploadingChange: setUploading,
 					label: "Uitgelichte afbeelding",
 					value: form.image,
 					onChange: setField("image")
@@ -8584,7 +11495,7 @@ function BlogFormPage({ type = "blog" }) {
 				})
 			]
 		}), /* @__PURE__ */ jsx(SaveBar, {
-			saving,
+			saving: saving || uploading,
 			message,
 			onSave: save,
 			saveLabel: editing ? "Wijzigingen opslaan" : `${config.singular} aanmaken`
@@ -8613,6 +11524,7 @@ function ServiceFormPage() {
 		seoTitle: "",
 		seoDescription: ""
 	});
+	const [uploading, setUploading] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [message, setMessage] = useState("");
 	useEffect(() => {
@@ -8731,6 +11643,7 @@ function ServiceFormPage() {
 					onChange: setField("body")
 				}),
 				/* @__PURE__ */ jsx(ImageUpload, {
+					onUploadingChange: setUploading,
 					label: "Afbeelding",
 					value: form.image,
 					onChange: setField("image")
@@ -8771,7 +11684,7 @@ function ServiceFormPage() {
 				})
 			]
 		}), /* @__PURE__ */ jsx(SaveBar, {
-			saving,
+			saving: saving || uploading,
 			message,
 			onSave: save,
 			saveLabel: editing ? "Wijzigingen opslaan" : "Dienst aanmaken"
@@ -8800,6 +11713,7 @@ function SectorFormPage() {
 		seoTitle: "",
 		seoDescription: ""
 	});
+	const [uploading, setUploading] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [message, setMessage] = useState("");
 	useEffect(() => {
@@ -8844,7 +11758,7 @@ function SectorFormPage() {
 		if (ok) {
 			setMessage("Sector opgeslagen.");
 			navigate("/admin/sectoren");
-		}
+		} else setMessage("Opslaan mislukt.");
 	};
 	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(SectionHeader, {
 		title: editing ? "Sector Bewerken" : "Nieuwe Sector",
@@ -8912,6 +11826,7 @@ function SectorFormPage() {
 					rows: 6
 				}),
 				/* @__PURE__ */ jsx(ImageUpload, {
+					onUploadingChange: setUploading,
 					label: "Afbeelding",
 					value: form.image,
 					onChange: setField("image")
@@ -8952,7 +11867,7 @@ function SectorFormPage() {
 				})
 			]
 		}), /* @__PURE__ */ jsx(SaveBar, {
-			saving,
+			saving: saving || uploading,
 			message,
 			onSave: save,
 			saveLabel: editing ? "Wijzigingen opslaan" : "Sector aanmaken"
@@ -9120,6 +12035,33 @@ function PagesPage() {
 						value: activePage.heroImage || "",
 						onChange: (value) => updatePage("heroImage", value)
 					}),
+					activePage.key === "quality" ? /* @__PURE__ */ jsxs(Card, {
+						style: {
+							padding: 18,
+							background: "#fafafa"
+						},
+						children: [
+							/* @__PURE__ */ jsx("h3", { children: "Certificaten en documenten" }),
+							/* @__PURE__ */ jsx(FileUpload, {
+								label: "EN 1090-certificaat",
+								value: activePage.certificateEn1090 || "",
+								onChange: (value) => updatePage("certificateEn1090", value),
+								accept: ".pdf,application/pdf"
+							}),
+							/* @__PURE__ */ jsx(FileUpload, {
+								label: "VCA-certificaat",
+								value: activePage.certificateVca || "",
+								onChange: (value) => updatePage("certificateVca", value),
+								accept: ".pdf,application/pdf"
+							}),
+							/* @__PURE__ */ jsx(FileUpload, {
+								label: "Voorbeeld opleverdossier",
+								value: activePage.exampleDossier || "",
+								onChange: (value) => updatePage("exampleDossier", value),
+								accept: ".pdf,application/pdf"
+							})
+						]
+					}) : null,
 					isLegalPage ? /* @__PURE__ */ jsx(Card, {
 						style: {
 							padding: "18px",
@@ -9210,6 +12152,263 @@ function PagesPage() {
 			})]
 		}) })]
 	});
+}
+function ProductPagesPage() {
+	const { cms, updateCms } = useCms();
+	const [preview, setPreview] = useState(false);
+	const [items, setItems] = useState(cms.productPages || []);
+	const [activePath, setActivePath] = useState((cms.productPages || [])[0]?.path || "");
+	const [message, setMessage] = useState("");
+	const [saving, setSaving] = useState(false);
+	useEffect(() => setItems(cms.productPages || []), [cms.productPages]);
+	const active = items.find((item) => item.path === activePath) || items[0];
+	const draft = productDrafts_default.find((item) => item.path === active?.path);
+	const setField = (key, value) => setItems((prev) => prev.map((item) => item.path === active.path ? {
+		...item,
+		[key]: value
+	} : item));
+	const save = async () => {
+		setSaving(true);
+		const ok = await updateCms("productPages", items);
+		setSaving(false);
+		setMessage(ok ? "Pagina opgeslagen." : "Opslaan mislukt.");
+	};
+	if (!active) return /* @__PURE__ */ jsx(SectionHeader, {
+		title: "Productpagina's",
+		sub: "Geen pagina's beschikbaar."
+	});
+	return /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(SectionHeader, {
+		title: "Productpagina's",
+		sub: "Pas tekst, foto's, projecten, FAQ en SEO aan. Conceptpagina's blijven offline."
+	}), /* @__PURE__ */ jsxs("div", {
+		style: {
+			display: "grid",
+			gridTemplateColumns: "260px minmax(0,1fr)",
+			gap: 24
+		},
+		children: [/* @__PURE__ */ jsx(Card, { children: items.map((item) => /* @__PURE__ */ jsxs("button", {
+			type: "button",
+			onClick: () => setActivePath(item.path),
+			style: {
+				display: "block",
+				width: "100%",
+				textAlign: "left",
+				padding: 16,
+				border: 0,
+				borderBottom: "1px solid #eee",
+				background: item.path === active.path ? "#f8fbeb" : "#fff",
+				cursor: "pointer"
+			},
+			children: [/* @__PURE__ */ jsx("strong", { children: item.title }), /* @__PURE__ */ jsxs("small", {
+				style: {
+					display: "block",
+					color: "#777"
+				},
+				children: [
+					item.path,
+					" · ",
+					item.status
+				]
+			})]
+		}, item.path)) }), /* @__PURE__ */ jsxs(Card, {
+			style: { padding: 28 },
+			children: [
+				/* @__PURE__ */ jsxs("div", {
+					style: {
+						display: "grid",
+						gap: 18
+					},
+					children: [
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(FieldLabel, { children: "URL" }), /* @__PURE__ */ jsx("div", {
+							style: {
+								...baseInputStyle(),
+								background: "#f7f7f7"
+							},
+							children: active.path
+						})] }),
+						draft && /* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => setPreview(!preview),
+							children: preview ? "Sluiten" : "PDF-concept bekijken"
+						}), /* @__PURE__ */ jsx("button", {
+							type: "button",
+							onClick: () => {
+								if (window.confirm("PDF-tekst in het formulier laden? Controleer de foto’s en status voor je opslaat.")) {
+									setItems((prev) => prev.map((row) => row.path === active.path ? {
+										...row,
+										...draft,
+										status: row.status,
+										image: row.image || draft.image,
+										imageAlt: row.imageAlt || row.title
+									} : row));
+									setPreview(false);
+								}
+							},
+							children: "PDF-tekst in formulier laden"
+						})] }),
+						/* @__PURE__ */ jsx(SelectField, {
+							label: "Status",
+							value: active.status || "Concept",
+							onChange: (value) => setField("status", value),
+							options: [{
+								value: "Concept",
+								label: "Concept (offline)"
+							}, {
+								value: "Gepubliceerd",
+								label: "Gepubliceerd"
+							}]
+						}),
+						/* @__PURE__ */ jsx(FormField, {
+							label: "Titel / H1",
+							value: active.title || "",
+							onChange: (value) => setField("title", value)
+						}),
+						/* @__PURE__ */ jsx(FormField, {
+							label: "Korte intro",
+							value: active.intro || "",
+							onChange: (value) => setField("intro", value),
+							multiline: true,
+							rows: 3
+						}),
+						/* @__PURE__ */ jsx(ImageUpload, {
+							label: "Hoofdfoto",
+							value: active.image || "",
+							onChange: (value) => setField("image", value)
+						}),
+						active.faqTitle && /* @__PURE__ */ jsxs(Fragment$1, { children: [
+							/* @__PURE__ */ jsx(FormField, {
+								label: "Alt hoofdbeeld",
+								value: active.imageAlt || "",
+								onChange: (v) => setField("imageAlt", v)
+							}),
+							/* @__PURE__ */ jsx(ImageUpload, {
+								label: "Tweede foto",
+								value: active.photo2 || "",
+								onChange: (v) => setField("photo2", v)
+							}),
+							/* @__PURE__ */ jsx(FormField, {
+								label: "Alt tweede foto",
+								value: active.photoAlt || "",
+								onChange: (v) => setField("photoAlt", v)
+							}),
+							active.body.map((block, i) => {
+								const change = (v) => setField("body", active.body.map((b, j) => i === j ? v : b));
+								if (Array.isArray(block)) return /* @__PURE__ */ jsx("div", { children: block.map((row, r) => /* @__PURE__ */ jsx("div", {
+									style: {
+										display: "flex",
+										gap: 8
+									},
+									children: row.map((cell, c) => /* @__PURE__ */ jsx(FormField, {
+										label: block[0][c] || "Kolom",
+										value: cell,
+										onChange: (v) => change(block.map((cells, k) => k === r ? cells.map((x, l) => l === c ? v : x) : cells))
+									}, c))
+								}, r)) }, i);
+								const heading = block.startsWith("##");
+								return /* @__PURE__ */ jsx(FormField, {
+									label: heading ? "H2" : "Tekst",
+									multiline: !heading,
+									rows: 4,
+									value: heading ? block.slice(2) : block,
+									onChange: (v) => change(heading ? "##" + v : v)
+								}, i);
+							}),
+							/* @__PURE__ */ jsx(FormField, {
+								label: "Projectvoorbeeld",
+								multiline: true,
+								value: active.example || "",
+								onChange: (v) => setField("example", v)
+							}),
+							/* @__PURE__ */ jsx(FormField, {
+								label: "Werkgebied",
+								multiline: true,
+								value: active.area,
+								onChange: (v) => setField("area", v)
+							})
+						] }),
+						!active.faqTitle && /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(FormField, {
+							label: "Wat we maken (één per regel)",
+							value: (active.makes || []).join("\n"),
+							onChange: (value) => setField("makes", value.split("\n").filter(Boolean)),
+							multiline: true,
+							rows: 5
+						}), /* @__PURE__ */ jsx(FormField, {
+							label: "Project-slugs (één per regel)",
+							value: (active.projects || []).join("\n"),
+							onChange: (value) => setField("projects", value.split("\n").filter(Boolean)),
+							multiline: true,
+							rows: 4
+						})] }),
+						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx(FieldLabel, { children: "Veelgestelde vragen" }), (active.faqs || []).map((faq, index) => /* @__PURE__ */ jsxs("div", {
+							style: {
+								display: "grid",
+								gap: 8,
+								marginBottom: 16
+							},
+							children: [/* @__PURE__ */ jsx(FormField, {
+								label: `Vraag ${index + 1}`,
+								value: faq.q || "",
+								onChange: (value) => setField("faqs", active.faqs.map((row, i) => i === index ? {
+									...row,
+									q: value
+								} : row))
+							}), /* @__PURE__ */ jsx(FormField, {
+								label: "Antwoord",
+								value: faq.a || "",
+								onChange: (value) => setField("faqs", active.faqs.map((row, i) => i === index ? {
+									...row,
+									a: value
+								} : row)),
+								multiline: true,
+								rows: 2
+							})]
+						}, index))] }),
+						/* @__PURE__ */ jsx(FormField, {
+							label: "SEO title",
+							value: active.seoTitle || "",
+							onChange: (value) => setField("seoTitle", value)
+						}),
+						/* @__PURE__ */ jsx(FormField, {
+							label: "Meta description",
+							value: active.seoDescription || "",
+							onChange: (value) => setField("seoDescription", value),
+							multiline: true,
+							rows: 3
+						})
+					]
+				}),
+				/* @__PURE__ */ jsx(SaveBar, {
+					saving,
+					message,
+					onSave: save
+				}),
+				preview && draft && /* @__PURE__ */ jsxs("div", {
+					className: "fw-reference",
+					style: {
+						position: "fixed",
+						inset: 0,
+						overflow: "auto",
+						background: "white",
+						zIndex: 9999
+					},
+					children: [/* @__PURE__ */ jsx("button", {
+						type: "button",
+						style: {
+							position: "sticky",
+							top: 0,
+							zIndex: 2,
+							padding: 15
+						},
+						onClick: () => setPreview(false),
+						children: "← Terug naar beheer"
+					}), /* @__PURE__ */ jsx(ProductArticle, {
+						page: active.faqTitle ? active : draft,
+						site: cms.site
+					})]
+				})
+			]
+		})]
+	})] });
 }
 function StaffPage() {
 	const [staff, setStaff] = useState([]);
@@ -10507,6 +13706,26 @@ function AdminPage() {
 				})
 			}),
 			/* @__PURE__ */ jsx(Route, {
+				path: "blog/:slug/preview",
+				element: /* @__PURE__ */ jsx(PermissionRoute, {
+					permission: "collections.blog",
+					children: /* @__PURE__ */ jsxs("div", {
+						className: "fw-reference",
+						children: [/* @__PURE__ */ jsx(Link, {
+							to: "/admin/blog",
+							style: {
+								display: "block",
+								padding: "18px 32px"
+							},
+							children: "← Terug naar blogbeheer"
+						}), /* @__PURE__ */ jsx(ContentDetail, {
+							type: "blog",
+							allowDraft: true
+						})]
+					})
+				})
+			}),
+			/* @__PURE__ */ jsx(Route, {
 				path: "blog/new",
 				element: /* @__PURE__ */ jsx(PermissionRoute, {
 					permission: "collections.blog",
@@ -10580,7 +13799,7 @@ function AdminPage() {
 				path: "over-ons",
 				element: /* @__PURE__ */ jsx(PermissionRoute, {
 					permission: "content.about",
-					children: /* @__PURE__ */ jsx(HomepageContentEditor, { page: "over-ons" })
+					children: /* @__PURE__ */ jsx(HomepageContentEditor, { page: "over-ons" }, "over-ons")
 				})
 			}),
 			/* @__PURE__ */ jsx(Route, {
@@ -10588,6 +13807,13 @@ function AdminPage() {
 				element: /* @__PURE__ */ jsx(PermissionRoute, {
 					permission: "content.pages",
 					children: /* @__PURE__ */ jsx(PagesPage, {})
+				})
+			}),
+			/* @__PURE__ */ jsx(Route, {
+				path: "productpagina",
+				element: /* @__PURE__ */ jsx(PermissionRoute, {
+					permission: "content.pages",
+					children: /* @__PURE__ */ jsx(ProductPagesPage, {})
 				})
 			}),
 			/* @__PURE__ */ jsx(Route, {
@@ -10619,4 +13845,4 @@ function AdminPage() {
 	}) });
 }
 //#endregion
-export { getActiveLocales as C, localizePath as D, getLocaleFromPathname as E, normalizePathname as O, api as S, getCanonicalPathname as T, useCms as _, ExactReferencePage as a, LanguageProvider as b, ferroworks_logo_default as c, about_us1_default as d, hero_background_default as f, CmsProvider as g, templates_default as h, getFontOption as i, PROJECT_IMAGES as l, stripHtml as m, AuthProvider as n, ReferenceLayout as o, RichTextContent as p, DEFAULT_THEME_SETTINGS as r, michel_default as s, AdminPage_exports as t, about_us2_default as u, resolveMediaUrl as v, isLocalizationEnabled as w, useLanguage as x, DEFAULT_CMS as y };
+export { normalizePathname as S, getActiveLocales as _, ContentDetail as a, getLocaleFromPathname as b, ProductArticle as c, stripHtml as d, CmsProvider as f, useLanguage as g, LanguageProvider as h, getFontOption as i, DesignSupplement as l, resolveMediaUrl as m, AuthProvider as n, ExactReferencePage as o, useCms as p, DEFAULT_THEME_SETTINGS as r, ReferenceLayout as s, AdminPage_exports as t, ferroworks_logo_default as u, isLocalizationEnabled as v, localizePath as x, getCanonicalPathname as y };

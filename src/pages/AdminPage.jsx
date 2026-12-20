@@ -31,6 +31,9 @@ import FeaturedCaseStudy, { fallbackProjects } from "../components/FeaturedCaseS
 import { PROJECT_IMAGES } from "./ProjectenPage.jsx";
 import CtaSection from "../components/CtaSection.jsx";
 import SeoToolsPage from "./SeoToolsPage.jsx";
+import ContentDetail from "../redesign/ContentDetail.jsx";
+import ProductArticle from "../redesign/ProductArticle.jsx";
+import productDrafts from "../cms/productDrafts.json";
 import heroBg from "../assets/hero-background.jpeg";
 import HomepageContentEditor from './HomepageContentEditor';
 import imgAbout1 from "../assets/about/about-us1.jpeg";
@@ -339,7 +342,7 @@ function SecondaryButton({ children, ...props }) {
   );
 }
 
-function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
+function ImageUpload({ onUploadingChange, label = "Afbeelding", value, onChange, accept = "image/*", helper = "PNG, JPG, WEBP" }) {
   const [uploading, setUploading] = useState(false);
 
   const handleFile = async (event) => {
@@ -348,6 +351,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*"
       return;
     }
 
+    onUploadingChange?.(true);
     setUploading(true);
     try {
       const asset = await api.uploadCmsMedia(file);
@@ -355,6 +359,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*"
     } catch (error) {
       window.alert(error.message || "Upload mislukt.");
     } finally {
+      onUploadingChange?.(false);
       setUploading(false);
     }
   };
@@ -372,7 +377,7 @@ function ImageUpload({ label = "Afbeelding", value, onChange, accept = "image/*"
             <span style={{ fontSize: "11px", color: "#ccc" }}>{helper}</span>
           </>
         )}
-        <input type="file" accept={accept} onChange={handleFile} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }} />
+        <input type="file" disabled={uploading} accept={accept} onChange={handleFile} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer", width: "100%", height: "100%" }} />
       </label>
       {value ? (
         <button type="button" onClick={() => onChange("")} style={{ marginTop: "8px", fontSize: "11px", color: "#dc2626", background: "none", border: "none", cursor: "pointer", fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, padding: 0 }}>
@@ -472,6 +477,7 @@ const NAV_GROUPS = [
       { to: "/admin/homepage", label: "Homepage Blocks", permission: "content.homepage", d: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10" },
       { to: "/admin/over-ons", label: "Over Ons", permission: "content.about", d: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
       { to: "/admin/pages", label: "Pages", permission: "content.pages", d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
+      { to: "/admin/productpagina", label: "Productpagina's", permission: "content.pages", d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
     ],
   },
   {
@@ -510,6 +516,7 @@ function pageMeta(pathname) {
     { match: "/admin/homepage", title: "Homepage Blocks", sub: "Bewerk homepage-secties zonder het design te wijzigen" },
     { match: "/admin/over-ons", title: "Over Ons", sub: "Bewerk de content van de Over Ons-pagina" },
     { match: "/admin/pages", title: "Pages", sub: "Beheer pagina-meta, indexatie en statische pagina-inhoud" },
+    { match: "/admin/productpagina", title: "Productpagina's", sub: "Bewerk zes pagina's en bepaal welke online zijn" },
     { match: "/admin/seo", title: "SEO Toolkit", sub: "Optimaliseer zoekresultaten, social previews en technische SEO" },
     { match: "/admin/staff", title: "Staff", sub: "Beheer accounts, rollen en toegangsrechten" },
     { match: "/admin/instellingen", title: "Settings", sub: "Website, robots en e-mailconfiguratie" },
@@ -707,6 +714,7 @@ function LoginScreen() {
 
 function AdminShell() {
   const { user, loading, logout } = useAuth();
+  const { ready, error, refreshCms } = useCms();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarWidth = collapsed ? 72 : 240;
@@ -726,7 +734,8 @@ function AdminShell() {
       <div className="admin-main-wrapper" style={{ flex: 1, marginLeft: sidebarWidth, transition: "margin-left .2s ease", display: "flex", flexDirection: "column", minWidth: 0, minHeight: "100vh" }}>
         <TopBar onLogout={logout} collapsed={collapsed} setCollapsed={setCollapsed} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} />
         <main style={{ flex: 1, overflowY: "auto", padding: "28px 32px" }}>
-          <Outlet />
+          {error && <p role="alert">{error}</p>}
+          {ready ? <Outlet /> : error ? <button onClick={refreshCms}>Opnieuw laden</button> : <p>Inhoud laden...</p>}
         </main>
       </div>
     </div>
@@ -1166,13 +1175,18 @@ function BlogListPage({ type = "blog" }) {
           const itemExcerpt = post.excerpt || post.desc || post.description || "";
           return (
             <div key={itemSlug} className="admin-table-row" style={{ padding: "18px 22px", borderBottom: "1px solid #f5f5f5", alignItems: "center" }}>
-              <div>
-                <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{post.title || `Item ${idx + 1}`}</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                {post.image ? <img src={post.image} alt={post.imageAlt || post.title || "Blogafbeelding"} style={{ width: "88px", height: "64px", objectFit: "cover", flex: "0 0 auto" }} /> : null}
+                <div><div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontSize: "13px", color: "#1c1c1c", marginBottom: "5px" }}>{post.title || `Item ${idx + 1}`}</div>
                 <div style={{ fontSize: "12px", color: "#888" }}>{stripHtml(itemExcerpt).slice(0, 120)}</div>
+                </div>
               </div>
               <div style={{ color: "#666", fontSize: "13px" }}>{post.category || (type === "projects" ? "Maatwerk" : "Vakmanschap")}</div>
               <div style={{ color: (post.status || "Gepubliceerd") === "Gepubliceerd" ? "#10b981" : "#999", fontSize: "11px", fontFamily: "Arial Black, Arial, sans-serif", textTransform: "uppercase" }}>{post.status || "Gepubliceerd"}</div>
-              <CollectionRowActions editTo={`${config.baseAdminPath}/${itemSlug}/edit`} publicTo={`${config.publicBasePath}/${itemSlug}`} onDelete={() => handleDelete(itemSlug)} />
+              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                {!isProjects && post.status === "Concept" && <Link to={`/admin/blog/${itemSlug}/preview`}>Preview</Link>}
+                <CollectionRowActions editTo={`${config.baseAdminPath}/${itemSlug}/edit`} publicTo={post.status === "Concept" ? undefined : `${config.publicBasePath}/${itemSlug}`} onDelete={() => handleDelete(itemSlug)} />
+              </div>
             </div>
           );
         })}
@@ -1423,8 +1437,15 @@ function BlogFormPage({ type = "blog" }) {
     seoTitle: "",
     seoDescription: "",
   });
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const editableBody = (value) => Array.isArray(value) ? value.map((block) => {
+    if (typeof block === 'string') return `<p>${block}</p>`;
+    if (block.type === 'h2') return `<h2>${block.text || ''}</h2>`;
+    if (block.type === 'table') return `<table><thead><tr>${(block.headers || []).map((cell) => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${(block.rows || []).map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    return `<p>${block.text || block.content || ''}</p>`;
+  }).join('') : value || '';
 
   useEffect(() => {
     if (!enabledLocales.includes(locale)) {
@@ -1444,7 +1465,7 @@ function BlogFormPage({ type = "blog" }) {
         status: source.status || "Gepubliceerd",
         featured: Boolean(source.featured),
         excerpt: source.excerpt || source.desc || source.description || "",
-        body: source.body || source.desc || source.description || "",
+        body: editableBody(source.body || source.desc || source.description || ""),
         tags: toTagInput(source.tags),
         image: source.image || "",
         seoTitle: source.seoTitle || "",
@@ -1471,6 +1492,7 @@ function BlogFormPage({ type = "blog" }) {
       : (source?.slug || source?.id || slug);
     const payload = {
       ...form,
+      body: source && Array.isArray(source.body) && form.body === editableBody(source.body) ? source.body : form.body,
       id: finalSlug,
       slug: finalSlug,
       desc: form.excerpt || form.body,
@@ -1524,7 +1546,7 @@ function BlogFormPage({ type = "blog" }) {
           <FormField label="Korte samenvatting (Excerpt)" value={form.excerpt} onChange={setField("excerpt")} multiline rows={3} />
           <RichTextEditor label="Volledige beschrijving / inhoud" value={form.body} onChange={setField("body")} />
           <FormField label="Tags" value={form.tags} onChange={setField("tags")} placeholder="Lassen, EN-1090, Kwaliteit" />
-          <ImageUpload label="Uitgelichte afbeelding" value={form.image} onChange={setField("image")} />
+          <ImageUpload onUploadingChange={setUploading} label="Uitgelichte afbeelding" value={form.image} onChange={setField("image")} />
           <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
             <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", marginBottom: "16px" }}>SEO Meta Info</div>
             <div style={{ display: "grid", gap: "16px" }}>
@@ -1533,7 +1555,7 @@ function BlogFormPage({ type = "blog" }) {
             </div>
           </Card>
         </div>
-        <SaveBar saving={saving} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : `${config.singular} aanmaken`} />
+        <SaveBar saving={saving || uploading} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : `${config.singular} aanmaken`} />
       </Card>
     </div>
   );
@@ -1561,6 +1583,7 @@ function ServiceFormPage() {
     seoTitle: "",
     seoDescription: "",
   });
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -1636,7 +1659,7 @@ function ServiceFormPage() {
           <FormField label="Korte beschrijving" value={form.excerpt} onChange={setField("excerpt")} multiline rows={3} />
           <FormField label="Checklist (één per regel)" value={form.checklist} onChange={setField("checklist")} multiline rows={6} />
           <RichTextEditor label="Beschrijving" value={form.body} onChange={setField("body")} />
-          <ImageUpload label="Afbeelding" value={form.image} onChange={setField("image")} />
+          <ImageUpload onUploadingChange={setUploading} label="Afbeelding" value={form.image} onChange={setField("image")} />
           <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
             <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", marginBottom: "16px" }}>SEO Meta Info</div>
             <div style={{ display: "grid", gap: "16px" }}>
@@ -1645,7 +1668,7 @@ function ServiceFormPage() {
             </div>
           </Card>
         </div>
-        <SaveBar saving={saving} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : "Dienst aanmaken"} />
+        <SaveBar saving={saving || uploading} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : "Dienst aanmaken"} />
       </Card>
     </div>
   );
@@ -1673,6 +1696,7 @@ function SectorFormPage() {
     seoTitle: "",
     seoDescription: "",
   });
+  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -1726,7 +1750,7 @@ function SectorFormPage() {
     if (ok) {
       setMessage("Sector opgeslagen.");
       navigate("/admin/sectoren");
-    }
+    } else setMessage("Opslaan mislukt.");
   };
 
   return (
@@ -1747,7 +1771,7 @@ function SectorFormPage() {
           <RichTextEditor label="Korte beschrijving" value={form.description} onChange={setField("description")} />
           <RichTextEditor label="Intro" value={form.intro} onChange={setField("intro")} />
           <FormField label="USP / items (één per regel)" value={form.items} onChange={setField("items")} multiline rows={6} />
-          <ImageUpload label="Afbeelding" value={form.image} onChange={setField("image")} />
+          <ImageUpload onUploadingChange={setUploading} label="Afbeelding" value={form.image} onChange={setField("image")} />
           <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
             <div style={{ fontFamily: "Arial Black, Arial, sans-serif", fontWeight: 900, fontSize: "12px", textTransform: "uppercase", color: "#1c1c1c", marginBottom: "16px" }}>SEO Meta Info</div>
             <div style={{ display: "grid", gap: "16px" }}>
@@ -1756,7 +1780,7 @@ function SectorFormPage() {
             </div>
           </Card>
         </div>
-        <SaveBar saving={saving} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : "Sector aanmaken"} />
+        <SaveBar saving={saving || uploading} message={message} onSave={save} saveLabel={editing ? "Wijzigingen opslaan" : "Sector aanmaken"} />
       </Card>
     </div>
   );
@@ -3578,6 +3602,12 @@ function PagesPage() {
               <FormField label="Hero subtitle" value={activePage.heroSubtitle} onChange={(value) => updatePage("heroSubtitle", value)} />
             </div>
             <ImageUpload label="Hero achtergrond afbeelding" value={activePage.heroImage || ""} onChange={(value) => updatePage("heroImage", value)} />
+            {activePage.key === "quality" ? <Card style={{ padding: 18, background: "#fafafa" }}>
+              <h3>Certificaten en documenten</h3>
+              <FileUpload label="EN 1090-certificaat" value={activePage.certificateEn1090 || ""} onChange={(value) => updatePage("certificateEn1090", value)} accept=".pdf,application/pdf" />
+              <FileUpload label="VCA-certificaat" value={activePage.certificateVca || ""} onChange={(value) => updatePage("certificateVca", value)} accept=".pdf,application/pdf" />
+              <FileUpload label="Voorbeeld opleverdossier" value={activePage.exampleDossier || ""} onChange={(value) => updatePage("exampleDossier", value)} accept=".pdf,application/pdf" />
+            </Card> : null}
             {isLegalPage ? (
               <Card style={{ padding: "18px", background: "#fafafa", boxShadow: "none" }}>
                 <div style={{ display: "grid", gap: "16px" }}>
@@ -3613,6 +3643,75 @@ function PagesPage() {
       </div>
     </div>
   );
+}
+
+function ProductPagesPage() {
+  const { cms, updateCms } = useCms();
+  const [preview, setPreview] = useState(false);
+  const [items, setItems] = useState(cms.productPages || []);
+  const [activePath, setActivePath] = useState((cms.productPages || [])[0]?.path || "");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setItems(cms.productPages || []), [cms.productPages]);
+  const active = items.find(item => item.path === activePath) || items[0];
+  const draft = productDrafts.find(item => item.path === active?.path);
+  const setField = (key, value) => setItems(prev => prev.map(item => item.path === active.path ? { ...item, [key]: value } : item));
+  const save = async () => {
+    setSaving(true);
+    const ok = await updateCms("productPages", items);
+    setSaving(false);
+    setMessage(ok ? "Pagina opgeslagen." : "Opslaan mislukt.");
+  };
+  if (!active) return <SectionHeader title="Productpagina's" sub="Geen pagina's beschikbaar." />;
+  return <div>
+    <SectionHeader title="Productpagina's" sub="Pas tekst, foto's, projecten, FAQ en SEO aan. Conceptpagina's blijven offline." />
+    <div style={{ display: "grid", gridTemplateColumns: "260px minmax(0,1fr)", gap: 24 }}>
+      <Card>{items.map(item => <button key={item.path} type="button" onClick={() => setActivePath(item.path)} style={{ display: "block", width: "100%", textAlign: "left", padding: 16, border: 0, borderBottom: "1px solid #eee", background: item.path === active.path ? "#f8fbeb" : "#fff", cursor: "pointer" }}><strong>{item.title}</strong><small style={{ display: "block", color: "#777" }}>{item.path} · {item.status}</small></button>)}</Card>
+      <Card style={{ padding: 28 }}>
+        <div style={{ display: "grid", gap: 18 }}>
+          <div><FieldLabel>URL</FieldLabel><div style={{ ...baseInputStyle(), background: "#f7f7f7" }}>{active.path}</div></div>
+          {draft && <div>
+            <button type="button" onClick={()=>setPreview(!preview)}>{preview?'Sluiten':'PDF-concept bekijken'}</button>
+            <button type="button" onClick={()=>{
+              if (window.confirm('PDF-tekst in het formulier laden? Controleer de foto’s en status voor je opslaat.')) {
+                setItems(prev=>prev.map(row=>row.path===active.path?{...row,...draft,status:row.status,image:row.image || draft.image,imageAlt:row.imageAlt || row.title}:row))
+                setPreview(false)
+              }
+            }}>PDF-tekst in formulier laden</button>
+          </div>}
+          <SelectField label="Status" value={active.status || "Concept"} onChange={value => setField("status", value)} options={[{ value: "Concept", label: "Concept (offline)" }, { value: "Gepubliceerd", label: "Gepubliceerd" }]} />
+          <FormField label="Titel / H1" value={active.title || ""} onChange={value => setField("title", value)} />
+          <FormField label="Korte intro" value={active.intro || ""} onChange={value => setField("intro", value)} multiline rows={3} />
+          <ImageUpload label="Hoofdfoto" value={active.image || ""} onChange={value => setField("image", value)} />
+          {active.faqTitle && <>
+            <FormField label="Alt hoofdbeeld" value={active.imageAlt || ""} onChange={v=>setField("imageAlt",v)}/>
+            <ImageUpload label="Tweede foto" value={active.photo2 || ""} onChange={v=>setField("photo2",v)}/>
+            <FormField label="Alt tweede foto" value={active.photoAlt || ""} onChange={v=>setField("photoAlt",v)}/>
+            {active.body.map((block,i)=>{
+              const change=v=>setField("body",active.body.map((b,j)=>i===j?v:b))
+              if(Array.isArray(block)) return <div key={i}>{block.map((row,r)=><div key={r} style={{display:'flex',gap:8}}>{row.map((cell,c)=><FormField key={c} label={block[0][c] || 'Kolom'} value={cell} onChange={v=>change(block.map((cells,k)=>k===r?cells.map((x,l)=>l===c?v:x):cells))}/>)}</div>)}</div>
+              const heading=block.startsWith('##')
+              return <FormField key={i} label={heading?'H2':'Tekst'} multiline={!heading} rows={4} value={heading?block.slice(2):block} onChange={v=>change(heading?'##'+v:v)}/>
+            })}
+            <FormField label="Projectvoorbeeld" multiline value={active.example || ""} onChange={v=>setField("example",v)}/>
+            <FormField label="Werkgebied" multiline value={active.area} onChange={v=>setField("area",v)}/>
+          </>}
+          {!active.faqTitle && <>
+          <FormField label="Wat we maken (één per regel)" value={(active.makes || []).join("\n")} onChange={value => setField("makes", value.split("\n").filter(Boolean))} multiline rows={5} />
+          <FormField label="Project-slugs (één per regel)" value={(active.projects || []).join("\n")} onChange={value => setField("projects", value.split("\n").filter(Boolean))} multiline rows={4} />
+          </>}
+          <div><FieldLabel>Veelgestelde vragen</FieldLabel>{(active.faqs || []).map((faq, index) => <div key={index} style={{ display: "grid", gap: 8, marginBottom: 16 }}><FormField label={`Vraag ${index + 1}`} value={faq.q || ""} onChange={value => setField("faqs", active.faqs.map((row, i) => i === index ? { ...row, q: value } : row))} /><FormField label="Antwoord" value={faq.a || ""} onChange={value => setField("faqs", active.faqs.map((row, i) => i === index ? { ...row, a: value } : row))} multiline rows={2} /></div>)}</div>
+          <FormField label="SEO title" value={active.seoTitle || ""} onChange={value => setField("seoTitle", value)} />
+          <FormField label="Meta description" value={active.seoDescription || ""} onChange={value => setField("seoDescription", value)} multiline rows={3} />
+        </div>
+        <SaveBar saving={saving} message={message} onSave={save} />
+        {preview && draft && <div className="fw-reference" style={{position:'fixed',inset:0,overflow:'auto',background:'white',zIndex:9999}}>
+          <button type="button" style={{position:'sticky',top:0,zIndex:2,padding:15}} onClick={()=>setPreview(false)}>← Terug naar beheer</button>
+          <ProductArticle page={active.faqTitle?active:draft} site={cms.site}/>
+        </div>}
+      </Card>
+    </div>
+  </div>;
 }
 
 function StaffPage() {
@@ -4123,6 +4222,7 @@ export default function AdminPage() {
         <Route path="projecten/new" element={<PermissionRoute permission="collections.blog"><BlogFormPage type="projects" /></PermissionRoute>} />
         <Route path="projecten/:slug/edit" element={<PermissionRoute permission="collections.blog"><BlogFormPage type="projects" /></PermissionRoute>} />
         <Route path="blog" element={<PermissionRoute permission="collections.blog"><BlogListPage /></PermissionRoute>} />
+        <Route path="blog/:slug/preview" element={<PermissionRoute permission="collections.blog"><div className="fw-reference"><Link to="/admin/blog" style={{ display: "block", padding: "18px 32px" }}>← Terug naar blogbeheer</Link><ContentDetail type="blog" allowDraft /></div></PermissionRoute>} />
         <Route path="blog/new" element={<PermissionRoute permission="collections.blog"><BlogFormPage /></PermissionRoute>} />
         <Route path="blog/:slug/edit" element={<PermissionRoute permission="collections.blog"><BlogFormPage /></PermissionRoute>} />
         <Route path="diensten" element={<PermissionRoute permission="collections.services"><ServiceListPage /></PermissionRoute>} />
@@ -4133,8 +4233,9 @@ export default function AdminPage() {
         <Route path="sectoren/:slug/edit" element={<PermissionRoute permission="collections.sectors"><SectorFormPage /></PermissionRoute>} />
         <Route path="leads" element={<PermissionRoute permission="leads.view"><LeadsPage /></PermissionRoute>} />
         <Route path="homepage" element={<PermissionRoute permission="content.homepage"><HomepageContentEditor /></PermissionRoute>} />
-        <Route path="over-ons" element={<PermissionRoute permission="content.about"><HomepageContentEditor page="over-ons" /></PermissionRoute>} />
+        <Route path="over-ons" element={<PermissionRoute permission="content.about"><HomepageContentEditor key="over-ons" page="over-ons" /></PermissionRoute>} />
         <Route path="pages" element={<PermissionRoute permission="content.pages"><PagesPage /></PermissionRoute>} />
+        <Route path="productpagina" element={<PermissionRoute permission="content.pages"><ProductPagesPage /></PermissionRoute>} />
         <Route path="seo" element={<PermissionRoute permission="settings.manage"><SeoToolsPage /></PermissionRoute>} />
         <Route path="staff" element={<PermissionRoute permission="staff.manage"><StaffPage /></PermissionRoute>} />
         <Route path="instellingen" element={<PermissionRoute permission="settings.manage"><SettingsPage /></PermissionRoute>} />

@@ -1,0 +1,22 @@
+.fw-reference .pa{background:white;color:#303134;font:400 18px/1.7 Barlow,sans-serif}
+.pa .pa-grid{max-width:1280px;margin:auto;padding:72px 32px;display:grid;grid-template-columns:minmax(0,100fr) minmax(320px,44fr);gap:64px;align-items:start}
+.pa>header{background:#1e1f21;color:white}
+.pa>header .pa-grid{grid-template-columns:1.1fr 1fr;align-items:center}
+.pa nav{font-size:14px}
+.fw-reference .pa nav a{color:#ddd}
+.pa h1{font:700 clamp(36px,4vw,64px)/1 Barlow,sans-serif;text-transform:uppercase;margin:30px 0;overflow-wrap:anywhere}
+.pa h1 span{color:#f4073b}
+.pa img{width:100%;aspect-ratio:2;object-fit:cover}
+.pa header img{aspect-ratio:1.43}
+.pa h2{font:700 34px/1.13 Barlow,sans-serif;margin:52px 0 18px}
+.pa h2:first-child,.pa h3{margin-top:0}
+.pa h2:before{content:'';display:block;background:#f4073b;width:40px;height:3px;margin-bottom:18px}
+.pa aside{position:sticky;top:100px;font-size:16px}
+.pa aside div{background:#2e2f31;color:white;padding:30px;border-top:4px solid #f4073b}
+.pa aside section{background:#ececea;margin-top:18px;padding:28px}
+.pa aside .btn{width:100%;justify-content:space-between;margin-top:12px}
+.pa-scroll{overflow:auto}
+.pa table{border-collapse:collapse;text-align:left;width:100%;min-width:560px;font-size:16px}
+.pa thead{background:#2e2f31;color:white}
+.pa :is(td,th){padding:12px;border-bottom:1px solid #ddd}
+@media(max-width:850px){.pa .pa-grid,.pa>header .pa-grid{grid-template-columns:minmax(0,1fr);gap:32px;padding:40px 20px}.pa aside{position:static}.pa h2{font-size:28px}}

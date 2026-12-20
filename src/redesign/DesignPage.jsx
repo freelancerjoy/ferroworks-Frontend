@@ -1,4 +1,4 @@
-﻿import { createElement, useState } from 'react'
+﻿import { createElement, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import templates from './templates.json'
 import { useCms } from '../cms/CmsContext'
@@ -13,6 +13,7 @@ import heroImage from '../assets/hero-background.jpeg'
 import workshop from '../assets/about/about-us1.jpeg'
 import detailImage from '../assets/about/about-us2.jpeg'
 import teamImage from '../assets/about/about-us3.jpeg'
+import industryImage from '../assets/past work/Offshore-constructie-300x190.webp'
 import './reference.css'
 import './redesign.css'
 
@@ -95,11 +96,11 @@ export function Header() {
   const { localizePath } = useLanguage()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  return <header className="fw-header"><div className="fw-container fw-nav"><Link to={localizePath('/')} className="fw-brand" aria-label="FerroWorks home"><img className="fw-brand-image" src={brandLogo} alt="FerroWorks" width="651" height="316"/></Link><button className="fw-menu" aria-expanded={open} aria-controls="fw-navigation" onClick={() => setOpen(!open)}>{open ? 'Sluiten ×' : 'Menu ☰'}</button><nav id="fw-navigation" className={open ? 'is-open' : ''} aria-label="Hoofdnavigatie">{routeNames.slice(0,6).map(([label,url]) => <Link key={url} to={localizePath(url)} aria-current={pathname === localizePath(url) ? 'page' : undefined} onClick={() => setOpen(false)}>{label.charAt(0).toUpperCase()+label.slice(1)}</Link>)}</nav><div className="fw-nav-contact"><a href={`tel:${(cms.site?.tel || '+31620875037').replace(/[^+\d]/g,'')}`}>{cms.site?.tel || '06 20 87 50 37'}</a><Link to={localizePath('/contact')} className="btn">Neem contact op</Link></div></div></header>
+  return <header className="fw-header"><div className="fw-container fw-nav"><Link to={localizePath('/')} className="fw-brand" aria-label="FerroWorks home"><img className="fw-brand-image" src={brandLogo} alt="FerroWorks" width="651" height="316"/></Link><button className="fw-menu" aria-expanded={open} aria-controls="fw-navigation" onClick={() => setOpen(!open)}>{open ? 'Sluiten ×' : 'Menu ☰'}</button><nav id="fw-navigation" className={open ? 'is-open' : ''} aria-label="Hoofdnavigatie">{routeNames.slice(0,6).map(([label,url]) => <Link key={url} to={localizePath(url)} aria-current={pathname === localizePath(url) ? 'page' : undefined} onClick={() => setOpen(false)}>{label.charAt(0).toUpperCase()+label.slice(1)}</Link>)}</nav><div className="fw-nav-contact"><a href="tel:+31620875037">{cms.site?.tel || '06 20 87 50 37'}</a><Link to={localizePath('/contact')} className="btn">Neem contact op</Link></div></div></header>
 }
 export function Footer() {
   const { cms } = useCms(); const { localizePath } = useLanguage(); const site = cms.site || {}
-  return <footer className="fw-footer"><div className="fw-container fw-footer-grid"><div><Link to={localizePath('/')} className="fw-brand" aria-label="FerroWorks home"><img className="fw-brand-image" src={brandLogo} alt="FerroWorks" width="651" height="316"/></Link><p>Staalbouw & metaalmaatwerk.<br/>Van tekening tot montage.</p></div><div><h3>FerroWorks</h3>{routeNames.slice(0,6).map(([label,url]) => <Link key={url} to={localizePath(url)}>{label.charAt(0).toUpperCase()+label.slice(1)}</Link>)}</div><div><h3>Contact</h3><p>{site.adres || 'Rijneveld 83a, 2771 XW Boskoop'}</p><a href={`tel:${(site.tel || '+31620875037').replace(/[^+\d]/g,'')}`}>{site.tel || '06 20 87 50 37'}</a><a href={`mailto:${site.email || 'info@ferro.works'}`}>{site.email || 'info@ferro.works'}</a></div></div><div className="fw-container fw-footer-bottom"><span>© {new Date().getFullYear()} FerroWorks</span><div><Link to={localizePath('/privacy-policy')}>Privacyverklaring</Link><Link to={localizePath('/algemene-voorwaarden')}>Algemene voorwaarden</Link></div></div></footer>
+  return <footer className="fw-footer"><div className="fw-container fw-footer-grid"><div><Link to={localizePath('/')} className="fw-brand" aria-label="FerroWorks home"><img className="fw-brand-image" src={brandLogo} alt="FerroWorks" width="651" height="316"/></Link><p>Staalbouw & metaalmaatwerk.<br/>Van tekening tot montage.</p></div><div><h3>FerroWorks</h3>{routeNames.slice(0,6).map(([label,url]) => <Link key={url} to={localizePath(url)}>{label.charAt(0).toUpperCase()+label.slice(1)}</Link>)}</div><div><h3>Contact</h3><p>{site.adres || 'Rijneveld 83a, 2771 XW Boskoop'}</p><a href="tel:+31620875037">{site.tel || '06 20 87 50 37'}</a><a href={`mailto:${site.email || 'info@ferro.works'}`}>{site.email || 'info@ferro.works'}</a></div></div><div className="fw-container fw-footer-bottom"><span>© {new Date().getFullYear()} FerroWorks</span><div><Link to={localizePath('/privacy-policy')}>Privacyverklaring</Link><Link to={localizePath('/algemene-voorwaarden')}>Algemene voorwaarden</Link></div></div></footer>
 }
 export function DesignLayout() {
   const { pathname } = useLocation()
@@ -133,6 +134,31 @@ function Projects({ featured = false }) {
   const filter = s => { setSlide(0); const next = new URLSearchParams(params); if(s === 'Alles') next.delete('category'); else next.set('category',s); setParams(next,{replace:true}) }
   return <section className="fw-container fw-section"><div className="fw-section-heading"><div>{featured && <div className="lbl">Wat we maken</div>}{!featured && <h1>Projecten</h1>}</div>{featured && <div className="fw-slide-controls"><span>{list.length ? (slide % list.length)+1 : 0} / {list.length}</span><button aria-label="Vorig project" disabled={!list.length} onClick={() => setSlide((slide+list.length-1)%list.length)}>←</button><button aria-label="Volgend project" disabled={!list.length} onClick={() => setSlide((slide+1)%list.length)}>→</button></div>}</div><Filters items={categories} active={active} onChange={filter}/>{featured && current ? <div className="fw-featured"><div className="fw-featured-copy"><div className="mono">{current.category} · {current.regio}</div><h2>{current.title}</h2><p>{stripHtml(current.excerpt)}</p><Link to={localizePath(`/projecten/${current.slug}`)}>Bekijk het project <span>→</span></Link></div><Photo src={current.image || PROJECT_IMAGES[slide % PROJECT_IMAGES.length]} alt={current.title}/></div> : <div className="fw-card-grid">{list.map((p,i) => <ProjectCard key={p.slug} project={p} index={i}/>)}</div>}{!list.length && <p role="status">Geen projecten in deze categorie.</p>}</section>
 }
+const sectorCards = [
+  { title: 'Utiliteit en woningbouw', image: PROJECT_IMAGES[0], intro: 'Kies wat je zoekt', anchor: 'utiliteit-en-woningbouw', items: ['Staalconstructies', 'Balkons', 'Trappen', 'Hekwerken'] },
+  { title: 'Industrie', image: industryImage, anchor: 'industrie', items: ['TIG-laswerk', 'Machineframes', 'Seriewerk', 'Reparaties'] },
+  { title: 'Scheepsbouw', anchor: 'scheepsbouw', items: ['Aluminium decking', 'Railingwerk', 'Storage-uitrusting'] },
+]
+export function WhoWeAre() {
+ const { localizePath } = useLanguage()
+ return <section className="fw-container fw-home-about"><div><div className="lbl">Wie we zijn</div><h2>Precisie uit de<br/>jachtbouw</h2></div><div><p>FerroWorks is een metaalbedrijf uit Boskoop. We maken staalconstructies, balkons, trappen en hekwerken op maat, en laswerk in RVS en aluminium.</p><p>In de jachtbouw leerden we nauwkeurig werken, en dat doen we nog steeds. We denken vooraf met je mee en blijven betrokken tot het staat.</p><Link to={localizePath('/over-ons')}>Meer over ons <span>→</span></Link></div></section>
+}
+export function ActiveIn() {
+ const { localizePath } = useLanguage()
+ const { cms } = useCms()
+ const cards = sectorCards.map((card, index) => index === 0 ? { ...card, image: getProjects(cms)[0]?.image || card.image } : card)
+ const linkFor = () => '/sectoren#utiliteit-en-woningbouw'
+ return <section className="fw-container fw-home-sectors"><div className="lbl">Actief in</div><div className="fw-home-section-title"><h2>Bouw, industrie en scheepsbouw</h2><p>Maatwerk in staal, RVS en aluminium.</p></div><div className="fw-home-sector-grid">{cards.map((card, index) => <article key={card.title}><div className={`fw-home-sector-photo ${card.image ? '' : 'is-placeholder'}`}>{card.image && <img src={card.image} alt="" loading="lazy"/>}<div><h3>{card.title}</h3>{index === 0 ? <span>{card.intro}</span> : <Link to={localizePath(`/sectoren#${card.anchor}`)}>Lees meer →</Link>}</div></div><ul>{card.items.map(item => <li key={item}>{index === 0 ? <Link to={localizePath(linkFor(item))}>{item}<span>→</span></Link> : <span>{item}</span>}</li>)}</ul></article>)}</div></section>
+}
+export function HowWeWork() {
+ const { localizePath } = useLanguage()
+ const steps = [
+  { title:'Engineering & Ontwerp', description:'Van eerste schets tot goedgekeurde productietekening', image:detailImage },
+  { title:'Productie & Bewerking', description:'Zagen, lasersnijden, zetten en gecertificeerd laswerk in eigen werkplaats', image:workshop },
+  { title:'Montage en reparatie op locatie', description:'Plaatsen, lassen en herstellen', image:PROJECT_IMAGES[1] },
+ ]
+ return <section className="fw-home-process"><div className="fw-container"><div className="lbl">Van tekening tot montage</div><div className="fw-home-section-title"><h2>Zo werken we</h2><p>Eén partij voor het hele traject. Je kunt ons voor één stap inschakelen, of voor alles.</p></div><div className="fw-home-steps">{steps.map((step,i) => <article key={step.title}><div className="fw-home-step-photo"><img src={step.image} alt="" loading="lazy"/><span>{String(i+1).padStart(2,'0')}</span></div><h3>{step.title}</h3><p>{step.description}</p></article>)}</div><div className="fw-home-credentials"><div><h3>EN 1090</h3><p>EXC2 en CE-markering voor constructief staal.</p></div><div><h3>VCA</h3><p>Veilig en volgens de regels werken op de bouwplaats.</p></div><div><h3>Metaalunie</h3><p>Lid, met heldere afspraken over levering en garantie.</p></div></div><Link className="btn" to={localizePath('/kwaliteit')}>Meer over kwaliteit →</Link></div></section>
+}
 function Blog() {
  const { cms } = useCms(); const { localizePath } = useLanguage(); const [params,setParams] = useSearchParams(); const active = params.get('category') || 'Alles'
  const posts = (cms.blogPosts || cms.blog || []).filter(p => p.isPublished !== false && !['draft','concept','Concept'].includes(p.status)); const list = posts.filter(p => active === 'Alles' || (p.category || 'Kennis') === active)
@@ -153,6 +179,11 @@ function Faq() {
 }
 export default function DesignPage({ page = 'home' }) {
  const source = templates[page] || templates.home
+ if (page === 'home') {
+  const sections = children(source)
+  const named = name => sections.find(n => n.section === name)
+  return <><Template node={named('HERO')} page="home"/><WhoWeAre/><ActiveIn/><Projects featured/><HowWeWork/><Template node={named('OPDRACHTGEVERS')} page="home"/><Faq/><Cta/></>
+ }
  return <>{children(source).filter(n => n.tag !== 'header' && n.tag !== 'footer').map((n,i) => {
   if(n.section === 'CONTACT') return <Cta key={i}/>
   if(page === 'diensten' && i === 1) return <Services key={i}/>
@@ -191,9 +222,20 @@ export function DesignDetail({ type }) {
 }
 
 export function DesignSupplement({ sectors = false }) {
- const { cms } = useCms(); const { pathname } = useLocation(); const { localizePath } = useLanguage()
+ const { cms } = useCms(); const { pathname, hash } = useLocation(); const { localizePath } = useLanguage()
+ useEffect(() => { if (sectors && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView() }, [sectors, hash])
  const canonical = pathname.replace('/en/terms-and-conditions','/algemene-voorwaarden').replace('/en/privacy-policy','/privacy-policy')
  const config = (cms.pages || []).find(p => p.path === canonical) || {}
  const title = sectors ? 'Actief in jouw sector.' : config.heroTitle || config.name || 'Pagina niet gevonden'
- return <><section className="fw-supplement-hero"><div className="fw-container"><div className="lbl">FerroWorks · Boskoop</div><h1>{title}</h1><p>{sectors ? 'Staal, RVS en aluminium op maat. Van ontwerp en engineering tot montage op locatie.' : config.heroSubtitle || config.metaDescription}</p></div></section><section className="fw-container fw-section">{sectors ? <div className="fw-service-grid">{(cms.sectoren || []).map((sector,i) => <article className="fw-card" key={sector.id || i}><Photo src={sector.image || PROJECT_IMAGES[i%PROJECT_IMAGES.length]} alt={sector.naam || sector.title}/><div className="fw-card-body"><div className="lbl">{sector.nr || String(i+1).padStart(2,'0')}</div><h2>{sector.naam || sector.title}</h2><p>{stripHtml(sector.intro || sector.omschrijving || sector.tagline || sector.desc || '')}</p>{sector.items && <ul>{sector.items.split('\n').map(t => <li key={t}>{t}</li>)}</ul>}<Link className="fw-read" to={localizePath('/contact')}>Bespreek je project →</Link></div></article>)}</div> : <article className="fw-legal"><RichTextContent content={config.body || 'Neem contact op voor meer informatie.'}/>{config.pdfUrl && <a className="btn" href={config.pdfUrl} target="_blank" rel="noopener noreferrer">{config.pdfLabel || 'Bekijk document'} ↗</a>}</article>}</section><Cta/></>
+ const sourceSectors = cms.sectoren || []
+ const design = sourceSectors.find(item => item.id === 'architectuur')
+ const sectorList = [
+  sourceSectors.find(item => ['bouw','utiliteit-en-woningbouw'].includes(item.id)),
+  sourceSectors.find(item => item.id === 'industrie'),
+  sourceSectors.find(item => ['maritiem','scheepsbouw'].includes(item.id)),
+ ].filter(Boolean).map((item, i) => i === 0 ? { ...item, naam: 'Utiliteit en woningbouw', items: [item.items, design?.items].filter(Boolean).join('\n') } : i === 2 ? { ...item, naam: 'Scheepsbouw', intro: 'Voor scheepsbouw en maritieme toepassingen maken we onderdelen in staal, RVS en aluminium. We denken mee over uitvoering en montage.' } : item)
+ return <><section className="fw-supplement-hero"><div className="fw-container"><div className="lbl">FerroWorks · Boskoop</div><h1>{title}</h1><p>{sectors ? 'Staal, RVS en aluminium op maat. Van ontwerp en engineering tot montage op locatie.' : config.heroSubtitle || config.metaDescription}</p></div></section><section className="fw-container fw-section">{sectors ? <div className="fw-service-grid">{sectorList.map((sector,i) => <article id={i === 0 ? "utiliteit-en-woningbouw" : i === 1 ? "industrie" : "scheepsbouw"} className="fw-card fw-sector-card" key={sector.id || i}>{i === 2 && !sector.image ? <div className="fw-photo fw-sector-photo-pending"><span>Scheepsbouw</span><small>Projectfoto volgt</small></div> : <Photo src={sector.image || PROJECT_IMAGES[i%PROJECT_IMAGES.length]} alt={sector.naam || sector.title}/>}<div className="fw-card-body"><div className="lbl">{String(i+1).padStart(2,'0')}</div><h2>{sector.naam || sector.title}</h2><p>{stripHtml(sector.intro || sector.omschrijving || sector.tagline || sector.desc || '')}</p>{sector.items && <ul>{sector.items.split('\n').map(t => <li key={t}>{t}</li>)}</ul>}<Link className="fw-read" to={localizePath('/contact')}>Bespreek je project →</Link></div></article>)}</div> : <article className="fw-legal"><RichTextContent content={config.body || 'Neem contact op voor meer informatie.'}/>{config.pdfUrl && <a className="btn" href={config.pdfUrl} target="_blank" rel="noopener noreferrer">{config.pdfLabel || 'Bekijk document'} ↗</a>}</article>}</section><Cta/></>
 }
+
+
+
