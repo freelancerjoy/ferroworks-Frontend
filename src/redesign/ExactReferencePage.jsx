@@ -8,7 +8,8 @@ import { useCms } from '../cms/CmsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { sanitizeRichText } from '../components/RichTextContent'
 import { bindReference } from './bindContent'
-import { WhoWeAre, ActiveIn, HowWeWork } from './DesignPage'
+import { ActiveIn } from './DesignPage'
+import { homeSections } from './homeSections'
 import './exact-reference.css'
 import './redesign.css'
 
@@ -69,6 +70,7 @@ export function ReferenceNode({node,form,footer=false,onAction}) {
  const { localizePath } = useLanguage()
  if(typeof node==='string')return node
  const {tag,attrs,children}=node
+ if(tag==='img' && !attrs.src)return null
  if(tag==='header')return <ReferenceHeader node={node}/>
  if(tag==='script')return null
  if(tag==='form')return <ReferenceForm node={node}/>
@@ -128,8 +130,7 @@ export default function ExactReferencePage({page='home'}) {
  }
  const sections=elements(source).filter(n=>n.tag!=='header'&&n.tag!=='footer')
  if(page==='home') {
-  const named=name=>sections.find(node=>node.section===name)
-  return <><ReferenceNode node={named('HERO')} onAction={onAction}/><div className="fw-redesign"><WhoWeAre/><ActiveIn/></div><ReferenceNode node={named('UITGELICHT PROJECT')} onAction={onAction}/><div className="fw-redesign"><HowWeWork/></div>{['OPDRACHTGEVERS','FAQ','CONTACT'].map(name=><ReferenceNode key={name} node={named(name)} onAction={onAction}/>)}</>
+  return homeSections(source,cms).map(node=><HomeSection key={node.section} node={node} onAction={onAction}/>)
  }
  if(page==='diensten') return sections.map((node,i) => i === 3 ? <div className="fw-redesign" key="actief-in"><ActiveIn/></div> : <ReferenceNode key={i} node={node} onAction={onAction}/> )
  if(page==='project-voorbeeld') {
@@ -137,4 +138,9 @@ export default function ExactReferencePage({page='home'}) {
   return sections.flatMap((node,i) => node.section === 'CONTACT' && product ? [<div key="product-link" className="reference-product-link"><Link to={product.path}>Bekijk {product.title.toLowerCase()} →</Link></div>,<ReferenceNode key={i} node={node} onAction={onAction}/>] : [<ReferenceNode key={i} node={node} onAction={onAction}/>])
  }
  return sections.map((node,i)=><ReferenceNode key={i} node={node} onAction={onAction}/>)
+}
+
+export function HomeSection({node,onAction}) {
+ const content=<ReferenceNode node={node} onAction={onAction}/>
+ return node.redesign?<div className="fw-redesign">{content}</div>:content
 }

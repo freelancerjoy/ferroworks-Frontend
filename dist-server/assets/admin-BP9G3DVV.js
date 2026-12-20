@@ -4351,27 +4351,6 @@ var sectorCards = [
 		]
 	}
 ];
-function WhoWeAre() {
-	const { localizePath } = useLanguage();
-	return /* @__PURE__ */ jsxs("section", {
-		className: "fw-container fw-home-about",
-		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("div", {
-			className: "lbl",
-			children: "Wie we zijn"
-		}), /* @__PURE__ */ jsxs("h2", { children: [
-			"Precisie uit de",
-			/* @__PURE__ */ jsx("br", {}),
-			"jachtbouw"
-		] })] }), /* @__PURE__ */ jsxs("div", { children: [
-			/* @__PURE__ */ jsx("p", { children: "FerroWorks is een metaalbedrijf uit Boskoop. We maken staalconstructies, balkons, trappen en hekwerken op maat, en laswerk in RVS en aluminium." }),
-			/* @__PURE__ */ jsx("p", { children: "In de jachtbouw leerden we nauwkeurig werken, en dat doen we nog steeds. We denken vooraf met je mee en blijven betrokken tot het staat." }),
-			/* @__PURE__ */ jsxs(Link, {
-				to: localizePath("/over-ons"),
-				children: ["Meer over ons ", /* @__PURE__ */ jsx("span", { children: "→" })]
-			})
-		] })]
-	});
-}
 function ActiveIn() {
 	const { localizePath } = useLanguage();
 	const { cms } = useCms();
@@ -4409,70 +4388,6 @@ function ActiveIn() {
 				}) : /* @__PURE__ */ jsx("span", { children: item }) }, item)) })] }, card.title))
 			})
 		]
-	});
-}
-function HowWeWork() {
-	const { localizePath } = useLanguage();
-	const steps = [
-		{
-			title: "Engineering & Ontwerp",
-			description: "Van eerste schets tot goedgekeurde productietekening",
-			image: about_us2_default
-		},
-		{
-			title: "Productie & Bewerking",
-			description: "Zagen, lasersnijden, zetten en gecertificeerd laswerk in eigen werkplaats",
-			image: about_us1_default
-		},
-		{
-			title: "Montage en reparatie op locatie",
-			description: "Plaatsen, lassen en herstellen",
-			image: PROJECT_IMAGES[1]
-		}
-	];
-	return /* @__PURE__ */ jsx("section", {
-		className: "fw-home-process",
-		children: /* @__PURE__ */ jsxs("div", {
-			className: "fw-container",
-			children: [
-				/* @__PURE__ */ jsx("div", {
-					className: "lbl",
-					children: "Van tekening tot montage"
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "fw-home-section-title",
-					children: [/* @__PURE__ */ jsx("h2", { children: "Zo werken we" }), /* @__PURE__ */ jsx("p", { children: "Eén partij voor het hele traject. Je kunt ons voor één stap inschakelen, of voor alles." })]
-				}),
-				/* @__PURE__ */ jsx("div", {
-					className: "fw-home-steps",
-					children: steps.map((step, i) => /* @__PURE__ */ jsxs("article", { children: [
-						/* @__PURE__ */ jsxs("div", {
-							className: "fw-home-step-photo",
-							children: [/* @__PURE__ */ jsx("img", {
-								src: step.image,
-								alt: "",
-								loading: "lazy"
-							}), /* @__PURE__ */ jsx("span", { children: String(i + 1).padStart(2, "0") })]
-						}),
-						/* @__PURE__ */ jsx("h3", { children: step.title }),
-						/* @__PURE__ */ jsx("p", { children: step.description })
-					] }, step.title))
-				}),
-				/* @__PURE__ */ jsxs("div", {
-					className: "fw-home-credentials",
-					children: [
-						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "EN 1090" }), /* @__PURE__ */ jsx("p", { children: "EXC2 en CE-markering voor constructief staal." })] }),
-						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "VCA" }), /* @__PURE__ */ jsx("p", { children: "Veilig en volgens de regels werken op de bouwplaats." })] }),
-						/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", { children: "Metaalunie" }), /* @__PURE__ */ jsx("p", { children: "Lid, met heldere afspraken over levering en garantie." })] })
-					]
-				}),
-				/* @__PURE__ */ jsx(Link, {
-					className: "btn",
-					to: localizePath("/kwaliteit"),
-					children: "Meer over kwaliteit →"
-				})
-			]
-		})
 	});
 }
 function Services({ compact = false }) {
@@ -5253,6 +5168,114 @@ function bindReference(page, cms, { category = "Alles", slide = 0, slug: current
 	return source;
 }
 //#endregion
+//#region src/redesign/homeSections.js
+function homeSections(source, cms) {
+	const saved = cms.hero?.referenceContent || {};
+	const node = (tag, attrs, ...children) => ({
+		tag,
+		attrs,
+		children
+	});
+	const div = (name, ...children) => node("div", { class: name }, ...children);
+	function field(id, tag, text, attrs = {}) {
+		const path = "home." + id;
+		for (const key of ["href", "src"]) if (key in attrs) attrs[key] = saved[path + ":" + key] ?? attrs[key];
+		return {
+			...node(tag, attrs, ...tag === "img" ? [] : [saved[path + ":text"] ?? text]),
+			editorPath: path
+		};
+	}
+	const image = (id, src) => field(id, "img", "", {
+		src,
+		alt: "",
+		loading: "lazy"
+	});
+	const link = (id, text, href, cls = "") => field(id, "a", text, {
+		href,
+		class: cls
+	});
+	const title = (id, label, heading, description) => [field(id + "Label", "div", label, { class: "lbl" }), div("fw-home-section-title", field(id + "Title", "h2", heading), field(id + "Intro", "p", description))];
+	const section = (section, cls, ...children) => ({
+		...node("section", { class: cls }, ...children),
+		section,
+		redesign: true
+	});
+	const about = section("Wie we zijn", "fw-container fw-home-about", div("", field("aboutLabel", "div", "Wie we zijn", { class: "lbl" }), field("aboutTitle", "h2", "Precisie uit de\njachtbouw", { style: "white-space:pre-line" })), div("", field("aboutIntro", "p", "FerroWorks is een metaalbedrijf uit Boskoop. We maken staalconstructies, balkons, trappen en hekwerken op maat, en laswerk in RVS en aluminium."), field("aboutBody", "p", "In de jachtbouw leerden we nauwkeurig werken, en dat doen we nog steeds. We denken vooraf met je mee en blijven betrokken tot het staat."), link("aboutLink", "Meer over ons →", "/over-ons")));
+	const sectors = [
+		[
+			"Utiliteit en woningbouw",
+			getProjects(cms)[0]?.image || PROJECT_IMAGES[0],
+			"utiliteit-en-woningbouw",
+			[
+				"Staalconstructies",
+				"Balkons",
+				"Trappen",
+				"Hekwerken"
+			]
+		],
+		[
+			"Industrie",
+			Offshore_constructie_300x190_default,
+			"industrie",
+			[
+				"TIG-laswerk",
+				"Machineframes",
+				"Seriewerk",
+				"Reparaties"
+			]
+		],
+		[
+			"Scheepsbouw",
+			"",
+			"scheepsbouw",
+			[
+				"Aluminium decking",
+				"Railingwerk",
+				"Storage-uitrusting"
+			]
+		]
+	];
+	const active = section("Actief in", "fw-container fw-home-sectors", ...title("sectors", "Actief in", "Bouw, industrie en scheepsbouw", "Maatwerk in staal, RVS en aluminium."), div("fw-home-sector-grid", ...sectors.map(([name, src, id, items], i) => {
+		const photo = image(id + "Image", src);
+		const url = "/sectoren#" + id;
+		return node("article", {}, div("fw-home-sector-photo" + (photo.attrs.src ? "" : " is-placeholder"), photo, div("", field(id + "Title", "h3", name), i ? link(id + "Link", "Lees meer →", url) : field(id + "Intro", "span", "Kies wat je zoekt"))), node("ul", {}, ...items.map((item, j) => node("li", {}, i ? field(id + j, "span", item) : link(id + j, item + " →", url)))));
+	})));
+	const steps = [
+		[
+			"Engineering & Ontwerp",
+			"Van eerste schets tot goedgekeurde productietekening",
+			about_us2_default
+		],
+		[
+			"Productie & Bewerking",
+			"Zagen, lasersnijden, zetten en gecertificeerd laswerk in eigen werkplaats",
+			about_us1_default
+		],
+		[
+			"Montage en reparatie op locatie",
+			"Plaatsen, lassen en herstellen",
+			PROJECT_IMAGES[1]
+		]
+	];
+	const credentials = [
+		["EN 1090", "EXC2 en CE-markering voor constructief staal."],
+		["VCA", "Veilig en volgens de regels werken op de bouwplaats."],
+		["Metaalunie", "Lid, met heldere afspraken over levering en garantie."]
+	];
+	const process = section("Zo werken we", "fw-home-process", div("fw-container", ...title("process", "Van tekening tot montage", "Zo werken we", "Eén partij voor het hele traject. Je kunt ons voor één stap inschakelen, of voor alles."), div("fw-home-steps", ...steps.map(([name, description, src], i) => node("article", {}, div("fw-home-step-photo", image("stepImage" + i, src), field("stepNumber" + i, "span", "0" + (i + 1))), field("stepTitle" + i, "h3", name), field("stepText" + i, "p", description)))), div("fw-home-credentials", ...credentials.map(([name, description], i) => div("", field("certTitle" + i, "h3", name), field("certText" + i, "p", description)))), link("qualityLink", "Meer over kwaliteit →", "/kwaliteit", "btn")));
+	const named = (name) => source.children.find((n) => n.section === name);
+	return [
+		named("HERO"),
+		about,
+		active,
+		named("UITGELICHT PROJECT"),
+		process,
+		named("OPDRACHTGEVERS"),
+		named("FAQ"),
+		named("CONTACT")
+	];
+}
+//#endregion
 //#region src/redesign/ExactReferencePage.jsx
 var elements = (node) => node.children.filter((child) => typeof child !== "string");
 var nodeText = (node) => typeof node === "string" ? node : node.children.map(nodeText).join(" ");
@@ -5406,6 +5429,7 @@ function ReferenceNode({ node, form, footer = false, onAction }) {
 	const { localizePath } = useLanguage();
 	if (typeof node === "string") return node;
 	const { tag, attrs, children } = node;
+	if (tag === "img" && !attrs.src) return null;
 	if (tag === "header") return /* @__PURE__ */ jsx(ReferenceHeader, { node });
 	if (tag === "script") return null;
 	if (tag === "form") return /* @__PURE__ */ jsx(ReferenceForm, { node });
@@ -5552,35 +5576,10 @@ function ExactReferencePage({ page = "home" }) {
 		}
 	};
 	const sections = elements(source).filter((n) => n.tag !== "header" && n.tag !== "footer");
-	if (page === "home") {
-		const named = (name) => sections.find((node) => node.section === name);
-		return /* @__PURE__ */ jsxs(Fragment$1, { children: [
-			/* @__PURE__ */ jsx(ReferenceNode, {
-				node: named("HERO"),
-				onAction
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "fw-redesign",
-				children: [/* @__PURE__ */ jsx(WhoWeAre, {}), /* @__PURE__ */ jsx(ActiveIn, {})]
-			}),
-			/* @__PURE__ */ jsx(ReferenceNode, {
-				node: named("UITGELICHT PROJECT"),
-				onAction
-			}),
-			/* @__PURE__ */ jsx("div", {
-				className: "fw-redesign",
-				children: /* @__PURE__ */ jsx(HowWeWork, {})
-			}),
-			[
-				"OPDRACHTGEVERS",
-				"FAQ",
-				"CONTACT"
-			].map((name) => /* @__PURE__ */ jsx(ReferenceNode, {
-				node: named(name),
-				onAction
-			}, name))
-		] });
-	}
+	if (page === "home") return homeSections(source, cms).map((node) => /* @__PURE__ */ jsx(HomeSection, {
+		node,
+		onAction
+	}, node.section));
 	if (page === "diensten") return sections.map((node, i) => i === 3 ? /* @__PURE__ */ jsx("div", {
 		className: "fw-redesign",
 		children: /* @__PURE__ */ jsx(ActiveIn, {})
@@ -5612,6 +5611,16 @@ function ExactReferencePage({ page = "home" }) {
 		node,
 		onAction
 	}, i));
+}
+function HomeSection({ node, onAction }) {
+	const content = /* @__PURE__ */ jsx(ReferenceNode, {
+		node,
+		onAction
+	});
+	return node.redesign ? /* @__PURE__ */ jsx("div", {
+		className: "fw-redesign",
+		children: content
+	}) : content;
 }
 //#endregion
 //#region src/redesign/ContentDetail.jsx
@@ -8271,7 +8280,18 @@ function HomepageContentEditor({ page = "home" }) {
 	const [frame, setFrame] = useState(null);
 	const [mobile, setMobile] = useState(false);
 	const sectionKey = page === "home" ? "hero" : "overOns";
-	const preview = bindReference(page, {
+	const [width, setWidth] = useState(0);
+	const [canvas, setCanvas] = useState(null);
+	useEffect(() => {
+		if (!canvas) return;
+		const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+		observer.observe(canvas);
+		return () => observer.disconnect();
+	}, [canvas]);
+	const home = page === "home";
+	const viewport = mobile ? 390 : Math.max(1440, width);
+	const scale = width ? Math.min(1, width / viewport) : 1;
+	const previewCms = {
 		...cms,
 		[sectionKey]: {
 			...cms[sectionKey],
@@ -8280,9 +8300,19 @@ function HomepageContentEditor({ page = "home" }) {
 				...changes
 			}
 		}
-	}, {});
-	const tree = bindReference(page, cms, {});
-	const sections = tree.children.filter((n) => n?.tag === "section");
+	};
+	const preview = bindReference(page, previewCms);
+	const tree = bindReference(page, cms);
+	const getSections = (source, data) => home ? homeSections(source, data) : source.children.filter((n) => n?.tag === "section");
+	const sections = getSections(tree, cms);
+	const visible = getSections(preview, previewCms);
+	function loadFrame(event) {
+		const doc = event.currentTarget.contentDocument;
+		if (doc.documentElement.dataset.editorReady) return;
+		doc.documentElement.dataset.editorReady = "true";
+		document.querySelectorAll("link[rel=\"stylesheet\"],style[data-vite-dev-id]").forEach((el) => doc.head.appendChild(el.cloneNode(true)));
+		setFrame(doc);
+	}
 	const section = sections[selected];
 	const fields = [];
 	function visit(node, path) {
@@ -8317,7 +8347,7 @@ function HomepageContentEditor({ page = "home" }) {
 			else visit(child, `${path}.${i}`);
 		});
 	}
-	if (section) visit(section, String(tree.children.indexOf(section)));
+	if (!loading && section) visit(section, String(tree.children.indexOf(section)));
 	const set = (field, value) => change((prev) => ({
 		...prev,
 		[`${field.path}:${field.type}`]: value
@@ -8364,9 +8394,9 @@ function HomepageContentEditor({ page = "home" }) {
 								page === "home" ? [
 									"Hero",
 									"Wie we zijn",
+									"Actief in",
 									"Uitgelicht project",
-									"Diensten",
-									"Kwaliteit",
+									"Zo werken we",
 									"Opdrachtgevers",
 									"FAQ",
 									"Contact"
@@ -8384,6 +8414,7 @@ function HomepageContentEditor({ page = "home" }) {
 					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "home-builder-canvas",
+						ref: setCanvas,
 						children: [
 							/* @__PURE__ */ jsxs("div", {
 								className: "home-builder-toolbar",
@@ -8401,30 +8432,43 @@ function HomepageContentEditor({ page = "home" }) {
 									/* @__PURE__ */ jsx("span", { children: "● LIVE PREVIEW" })
 								]
 							}),
-							/* @__PURE__ */ jsx("iframe", {
-								title: "Page live preview",
+							/* @__PURE__ */ jsx("div", {
 								style: {
-									width: mobile ? 390 : "100%",
-									maxWidth: "100%",
 									height: "72vh",
-									border: 0,
-									background: "#fff"
+									overflow: "hidden"
 								},
-								srcDoc: "<!doctype html><html><head><link href='https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap' rel='stylesheet'></head><body style='margin:0'></body></html>",
-								onLoad: (e) => setFrame(e.currentTarget.contentDocument)
-							}),
-							frame && createPortal(/* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("style", { children: [reference_styles_default[page], `body{margin:0}.editor-section{position:relative;cursor:pointer}.editor-section:hover{outline:3px solid #f4073b;outline-offset:-3px}.editor-section.selected{outline:3px solid #f4073b;outline-offset:-3px}`] }), /* @__PURE__ */ jsx("div", {
-								className: "fw-reference",
-								children: preview.children.filter((n) => n?.tag === "section").map((node, i) => /* @__PURE__ */ jsx("div", {
-									id: `preview-section-${i}`,
-									className: `editor-section ${selected === i ? "selected" : ""}`,
-									onClickCapture: (e) => {
-										e.preventDefault();
-										e.stopPropagation();
-										select(i);
+								children: /* @__PURE__ */ jsx("iframe", {
+									title: "Page live preview",
+									style: {
+										display: "block",
+										width: viewport,
+										maxWidth: "none",
+										height: 72 / scale + "vh",
+										transform: "scale(" + scale + ")",
+										transformOrigin: "top left",
+										border: 0,
+										background: "#fff"
 									},
-									children: /* @__PURE__ */ jsx(ReferenceNode, { node })
-								}, i))
+									srcDoc: "<!doctype html><html lang='nl'><head></head><body style='margin:0'></body></html>",
+									onLoad: loadFrame
+								})
+							}),
+							frame && createPortal(/* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsxs("style", { children: [reference_styles_default[page], "body{margin:0}.editor-section{cursor:pointer;scroll-margin-top:80px}.editor-section:hover,.editor-section.selected{outline:3px solid #f4073b;outline-offset:-3px}"] }), /* @__PURE__ */ jsxs("div", {
+								className: "fw-reference",
+								onClickCapture: (e) => e.preventDefault(),
+								children: [
+									home && /* @__PURE__ */ jsx(ReferenceNode, { node: preview.children.find((n) => n.tag === "header") }),
+									/* @__PURE__ */ jsx("main", { children: visible.map((node, i) => /* @__PURE__ */ jsx("div", {
+										id: "preview-section-" + i,
+										className: "editor-section " + (selected === i ? "selected" : ""),
+										onClickCapture: (e) => {
+											e.stopPropagation();
+											select(i);
+										},
+										children: /* @__PURE__ */ jsx(HomeSection, { node })
+									}, i)) }),
+									home && /* @__PURE__ */ jsx(ReferenceNode, { node: preview.children.find((n) => n.tag === "footer") })
+								]
 							})] }), frame.body)
 						]
 					}),
@@ -8494,7 +8538,7 @@ function HomepageContentEditor({ page = "home" }) {
 								children: message
 							})
 						]
-					})
+					}, selected)
 				]
 			})
 		]
